@@ -29,6 +29,26 @@
  * client-side, as the assumed beacon port for peers whose session record predates the
  * master server carrying a beaconPort field.
  */
+/**
+ * The address this server should be advertised under, from
+ * [OnlineSubsystemUT] ServerAddressOverride in DefaultEngine.ini (empty = let the master
+ * server decide).
+ *
+ * UT4MasterServer always overwrites the submitted serverAddress with the source IP of the
+ * registration request (MatchmakingController.CreateGameServer). When the game server and
+ * the master server share a host, that source IP is the docker bridge gateway (172.x), so
+ * every client in the browser is handed an address it cannot reach. The master server does
+ * honour a trusted proxy header though -- appsettings.json sets
+ * ProxyClientIPHeader=X-Forwarded-For -- so a server that knows its own reachable address
+ * can state it without any master-server change.
+ */
+static FString GetServerAddressOverride()
+{
+	FString Address;
+	GConfig->GetString(TEXT("OnlineSubsystemUT"), TEXT("ServerAddressOverride"), Address, GEngineIni);
+	return Address.TrimStartAndEnd();
+}
+
 static int32 GetConfiguredBeaconPort()
 {
 	int32 BeaconPort = 7787;
@@ -1559,6 +1579,8 @@ void FOnlineSessionUT::RegisterServerWithMaster(FName SessionName, const FOnline
 	const int32 Port = (int32)GetPortFromNetDriver(UTSubsystem->GetInstanceName());
 	// UE5-PORT(ports): publish our query beacon port so clients stop assuming 15000.
 	const int32 BeaconPort = GetConfiguredBeaconPort();
+	// UE5-PORT(ports): the address clients should actually dial, if we have to state it.
+	const FString AddressOverride = GetServerAddressOverride();
 
 	// Step 1: authenticate as the dedicated-server client (client_credentials).
 	const FString AccountBase = UTSubsystem->GetServiceBaseUrl(TEXT("account"));
@@ -1578,7 +1600,7 @@ void FOnlineSessionUT::RegisterServerWithMaster(FName SessionName, const FOnline
 		// 'this' is captured so the nested POST handler can kick off the heartbeat. The
 		// session interface is owned by the subsystem and outlives these requests on a
 		// dedicated server, which is the only place this path runs.
-		[this, UtBase, ServerName, GameMode, MaxPlayers, Port, BeaconPort](FHttpRequestPtr, FHttpResponsePtr Response, bool bOk)
+		[this, UtBase, ServerName, GameMode, MaxPlayers, Port, BeaconPort, AddressOverride](FHttpRequestPtr, FHttpResponsePtr Response, bool bOk)
 		{
 			if (!bOk || !Response.IsValid() || Response->GetResponseCode() != 200)
 			{
@@ -1606,6 +1628,14 @@ void FOnlineSessionUT::RegisterServerWithMaster(FName SessionName, const FOnline
 			PostReq->SetVerb(TEXT("POST"));
 			PostReq->SetHeader(TEXT("Authorization"), FString::Printf(TEXT("bearer %s"), *Token));
 			PostReq->SetHeader(TEXT("Content-Type"), TEXT("application/json"));
+			if (!AddressOverride.IsEmpty())
+			{
+				// The master server derives serverAddress from the request source IP, which is
+				// the docker bridge gateway when it shares a host with us. State the address
+				// clients can actually reach via the proxy header it already trusts.
+				PostReq->SetHeader(TEXT("X-Forwarded-For"), AddressOverride);
+				UE_LOG_ONLINE_SESSION(Warning, TEXT("UT RegisterServer: advertising serverAddress %s"), *AddressOverride);
+			}
 			PostReq->SetContentAsString(Body);
 			PostReq->OnProcessRequestComplete().BindLambda(
 				[this, UtBase, Token](FHttpRequestPtr, FHttpResponsePtr Resp, bool bOk2)
