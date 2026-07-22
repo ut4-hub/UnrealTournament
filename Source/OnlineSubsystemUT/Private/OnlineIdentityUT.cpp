@@ -323,7 +323,10 @@ FString FOnlineIdentityUT::GetPlayerNickname(int32 LocalUserNum) const
 	FUniqueNetIdPtr UniqueId = GetUniquePlayerId(LocalUserNum);
 	if (UniqueId.IsValid())
 	{
-		return UniqueId->ToString();
+		// UE5-PORT(identity): login already stores the account's displayName in
+		// USER_ATTR_DISPLAYNAME; returning the raw account id here is what made players
+		// show up in game as a UUID instead of their username.
+		return GetPlayerNickname(*UniqueId);
 	}
 
 	return TEXT("UTUser");
@@ -331,6 +334,16 @@ FString FOnlineIdentityUT::GetPlayerNickname(int32 LocalUserNum) const
 
 FString FOnlineIdentityUT::GetPlayerNickname(const FUniqueNetId& UserId) const
 {
+	TSharedPtr<FUserOnlineAccount> Account = GetUserAccount(UserId);
+	if (Account.IsValid())
+	{
+		FString Nickname;
+		if (Account->GetUserAttribute(USER_ATTR_DISPLAYNAME, Nickname) && !Nickname.IsEmpty())
+		{
+			return Nickname;
+		}
+	}
+
 	return UserId.ToString();
 }
 
