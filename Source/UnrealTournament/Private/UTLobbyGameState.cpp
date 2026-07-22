@@ -551,7 +551,19 @@ void AUTLobbyGameState::LaunchGameInstance(AUTLobbyMatchInfo* MatchOwner, FStrin
 		FGuid LaunchGuid = FGuid::NewGuid();
 		FString InstanceLogFile = FString::Printf(TEXT("Instance_%s.log"), *LaunchGuid.ToString());
 
-		FString ExecPath = FPlatformProcess::GenerateApplicationPath(FApp::GetName(), FApp::GetBuildConfiguration());
+		// UE5-PORT(hub): GenerateApplicationPath builds an ENGINE-relative path
+		// (Engine/Binaries/<Platform>/UnrealTournamentServer), but a packaged game ships its
+		// server under UnrealTournament/Binaries/<Platform>/. Spawning therefore failed with
+		// "CreateProc: File does not exist" and the hub logged only "Could not start an
+		// instance (the ProcHandle is Invalid)" -- so every attempt to start a match died
+		// silently from the player's point of view.
+		// We are already the right executable, so launch another copy of ourselves.
+		FString ExecPath = FPlatformProcess::ExecutablePath();
+		if (ExecPath.IsEmpty() || !FPaths::FileExists(ExecPath))
+		{
+			ExecPath = FPlatformProcess::GenerateApplicationPath(FApp::GetName(), FApp::GetBuildConfiguration());
+		}
+		UE_LOG(UT, Log, TEXT("Launching instance using executable: %s"), *ExecPath);
 		FString Options = FString::Printf(TEXT("UnrealTournament %s -server -port=%i -log -log=%s"), *GameURL, InstancePort, *InstanceLogFile);
 		
 		// Add in additional command line params
