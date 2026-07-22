@@ -637,6 +637,35 @@ bool FOnlineSessionUT::FindSessions(int32 SearchingPlayerNum, const TSharedRef<F
 						// default (the value we ourselves register with).
 						int32 BeaconPort = 0;
 						(*Obj)->TryGetNumberField(TEXT("beaconPort"), BeaconPort);
+
+						// UE5-PORT(browser): read back what we registered in "attributes". Without
+						// GAMEMODE the browser cannot tell a hub from a plain server: it compares
+						// FServerData::GameModePath (sourced from SETTING_GAMEMODE) against
+						// LOBBY_GAME_PATH in SUTServerBrowserPanel, so an unset value meant a hub
+						// silently landed in the Servers list and the Hubs tab was always empty.
+						const TSharedPtr<FJsonObject>* Attributes = nullptr;
+						if ((*Obj)->TryGetObjectField(TEXT("attributes"), Attributes) && Attributes != nullptr)
+						{
+							FString GameModePath;
+							if ((*Attributes)->TryGetStringField(TEXT("GAMEMODE_s"), GameModePath) && !GameModePath.IsEmpty())
+							{
+								Result.Session.SessionSettings.Set(SETTING_GAMEMODE, GameModePath, EOnlineDataAdvertisementType::ViaOnlineService);
+							}
+
+							FString AttrServerName;
+							if ((*Attributes)->TryGetStringField(TEXT("UT_SERVERNAME_s"), AttrServerName) && !AttrServerName.IsEmpty())
+							{
+								Result.Session.SessionSettings.Set(FName(TEXT("UT_SERVERNAME")), AttrServerName, EOnlineDataAdvertisementType::ViaOnlineService);
+							}
+
+							// The master server drops unknown top-level fields, so the beacon port
+							// survives only in attributes.
+							if (BeaconPort <= 0)
+							{
+								(*Attributes)->TryGetNumberField(TEXT("BEACONPORT_i"), BeaconPort);
+							}
+						}
+
 						if (BeaconPort <= 0)
 						{
 							BeaconPort = GetConfiguredBeaconPort();
