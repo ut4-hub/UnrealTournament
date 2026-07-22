@@ -58,6 +58,14 @@ protected:
 	AUTServerBeaconHost* BeaconHost;
 
 public:
+
+	/**
+	 * The shared beacon listener. Exposed so other systems (the hub's lobby beacon) can
+	 * register their own AOnlineBeaconHostObject on it rather than binding a second UDP
+	 * port. Null until InitHostBeacon has run.
+	 */
+	AOnlineBeaconHost* GetBeaconHostListener() const { return BeaconHostListener; }
+
 	UPROPERTY(Config)
 	TArray<FBanInfo> BannedUsers;
 

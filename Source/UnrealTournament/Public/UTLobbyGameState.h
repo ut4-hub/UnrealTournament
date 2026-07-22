@@ -158,6 +158,18 @@ protected:
 	AUTServerBeaconLobbyHostListener* LobbyBeacon_Listener;
 	AUTServerBeaconLobbyHostObject* LobbyBeacon_Object;
 
+	/**
+	 * Register the lobby beacon on the query beacon's listener instead of binding a second
+	 * UDP port, collapsing the hub from 3 listeners (game + query + lobby) to 2.
+	 * Off by default -- see AUTLobbyGameState::SetupLobbyBeacons for the startup ordering
+	 * caveat. Set in [/Script/UnrealTournament.UTLobbyGameState] of Game.ini.
+	 */
+	UPROPERTY(GlobalConfig)
+	bool bShareQueryBeaconPort;
+
+	/** Retry counter for waiting on the query beacon when bShareQueryBeaconPort is set. */
+	int32 ShareBeaconRetryCount;
+
 	void CheckInstanceHealth();
 
 	AUTLobbyMatchInfo* FindMatchPlayerIsIn(FString PlayerID);

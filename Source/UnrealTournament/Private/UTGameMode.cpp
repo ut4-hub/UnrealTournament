@@ -274,7 +274,14 @@ void AUTGameMode::InitGame( const FString& MapName, const FString& Options, FStr
 	RedTeamSkill = GameDifficulty;
 	BlueTeamSkill = GameDifficulty;
 
-	HostLobbyListenPort = UGameplayStatics::GetIntOption(Options, TEXT("HostPort"), 14000);
+	// UE5-PORT(ports): the hub passes ?HostPort=, but the fallback used to be a bare 14000
+	// literal, so an admin who moved the lobby beacon in ini got a child instance that
+	// still dialled 14000 and never reported in. Fall back to the configured listen port.
+	{
+		int32 DefaultLobbyPort = 14000;
+		GConfig->GetInt(TEXT("/Script/UnrealTournament.UTServerBeaconLobbyHostListener"), TEXT("ListenPort"), DefaultLobbyPort, GEngineIni);
+		HostLobbyListenPort = UGameplayStatics::GetIntOption(Options, TEXT("HostPort"), DefaultLobbyPort);
+	}
 	InOpt = UGameplayStatics::ParseOption(Options, TEXT("ForceRespawn"));
 	bForceRespawn = EvalBoolOptions(InOpt, bForceRespawn);
 

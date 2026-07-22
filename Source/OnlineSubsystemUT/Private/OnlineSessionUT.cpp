@@ -20,7 +20,21 @@
 #include "OnlineSubsystemUtils.h"
 #endif //WITH_ENGINE
 #include "SocketSubsystem.h"
+#include "Online/OnlineSessionNames.h"
 
+
+/**
+ * The UDP port our query beacon (AOnlineBeaconHost) listens on, as configured in
+ * DefaultEngine.ini. Used both when registering ourselves with the master server and,
+ * client-side, as the assumed beacon port for peers whose session record predates the
+ * master server carrying a beaconPort field.
+ */
+static int32 GetConfiguredBeaconPort()
+{
+	int32 BeaconPort = 7787;
+	GConfig->GetInt(TEXT("/Script/OnlineSubsystemUtils.OnlineBeaconHost"), TEXT("ListenPort"), BeaconPort, GEngineIni);
+	return BeaconPort > 0 ? BeaconPort : 7787;
+}
 
 
 FOnlineSessionInfoUT::FOnlineSessionInfoUT() :
@@ -595,6 +609,20 @@ bool FOnlineSessionUT::FindSessions(int32 SearchingPlayerNum, const TSharedRef<F
 						Result.Session.SessionSettings.Set(FName(TEXT("UT_SERVERNAME")), ServerName, EOnlineDataAdvertisementType::ViaOnlineService);
 						Result.Session.SessionSettings.Set(FName(TEXT("UT_SERVERADDR")), ServerAddr, EOnlineDataAdvertisementType::ViaOnlineService);
 						Result.Session.SessionSettings.Set(FName(TEXT("UT_SERVERPORT")), ServerPort, EOnlineDataAdvertisementType::ViaOnlineService);
+
+						// UE5-PORT(ports): advertise the query beacon port. Without this the engine
+						// falls back to DEFAULT_BEACON_PORT (15000) in OnlineSubsystem.cpp, so every
+						// server-browser beacon ping went to a port nothing listens on. Prefer what
+						// the master server reports; otherwise assume the peer runs our configured
+						// default (the value we ourselves register with).
+						int32 BeaconPort = 0;
+						(*Obj)->TryGetNumberField(TEXT("beaconPort"), BeaconPort);
+						if (BeaconPort <= 0)
+						{
+							BeaconPort = GetConfiguredBeaconPort();
+						}
+						Result.Session.SessionSettings.Set(SETTING_BEACONPORT, BeaconPort, EOnlineDataAdvertisementType::ViaOnlineService);
+
 						Result.PingInMs = (int32)((FPlatformTime::Seconds() - SessionSearchStartInSeconds) * 1000);
 
 						// Populate host address so JoinSession/GetResolvedConnectString can travel.
@@ -1450,6 +1478,8 @@ void FOnlineSessionUT::RegisterServerWithMaster(FName SessionName, const FOnline
 	}
 	const int32 MaxPlayers = Settings.NumPublicConnections > 0 ? Settings.NumPublicConnections : 32;
 	const int32 Port = (int32)GetPortFromNetDriver(UTSubsystem->GetInstanceName());
+	// UE5-PORT(ports): publish our query beacon port so clients stop assuming 15000.
+	const int32 BeaconPort = GetConfiguredBeaconPort();
 
 	// Step 1: authenticate as the dedicated-server client (client_credentials).
 	const FString AccountBase = UTSubsystem->GetServiceBaseUrl(TEXT("account"));
@@ -1466,7 +1496,7 @@ void FOnlineSessionUT::RegisterServerWithMaster(FName SessionName, const FOnline
 	UE_LOG_ONLINE_SESSION(Warning, TEXT("UT RegisterServer: auth (client_credentials) name='%s' port=%d max=%d"), *ServerName, Port, MaxPlayers);
 
 	AuthReq->OnProcessRequestComplete().BindLambda(
-		[UtBase, ServerName, GameMode, MaxPlayers, Port](FHttpRequestPtr, FHttpResponsePtr Response, bool bOk)
+		[UtBase, ServerName, GameMode, MaxPlayers, Port, BeaconPort](FHttpRequestPtr, FHttpResponsePtr Response, bool bOk)
 		{
 			if (!bOk || !Response.IsValid() || Response->GetResponseCode() != 200)
 			{
@@ -1482,9 +1512,12 @@ void FOnlineSessionUT::RegisterServerWithMaster(FName SessionName, const FOnline
 			const FString Token = Json->GetStringField(TEXT("access_token"));
 
 			// Step 2: POST the game server. serverAddress is set by the master from our IP.
+			// beaconPort is also mirrored into attributes as BEACONPORT_i so a master server
+			// that passes attributes through verbatim carries it even before it learns the
+			// top-level field.
 			const FString Body = FString::Printf(
-				TEXT("{\"serverName\":\"%s\",\"serverPort\":%d,\"maxPublicPlayers\":%d,\"attributes\":{\"UT_SERVERNAME_s\":\"%s\",\"GAMEMODE_s\":\"%s\",\"UT_GAMEINSTANCE_i\":0}}"),
-				*ServerName, Port, MaxPlayers, *ServerName, *GameMode);
+				TEXT("{\"serverName\":\"%s\",\"serverPort\":%d,\"beaconPort\":%d,\"maxPublicPlayers\":%d,\"attributes\":{\"UT_SERVERNAME_s\":\"%s\",\"GAMEMODE_s\":\"%s\",\"UT_GAMEINSTANCE_i\":0,\"BEACONPORT_i\":%d}}"),
+				*ServerName, Port, BeaconPort, MaxPlayers, *ServerName, *GameMode, BeaconPort);
 
 			TSharedRef<IHttpRequest, ESPMode::ThreadSafe> PostReq = FHttpModule::Get().CreateRequest();
 			PostReq->SetURL(UtBase + TEXT("/ut/api/matchmaking/session"));
