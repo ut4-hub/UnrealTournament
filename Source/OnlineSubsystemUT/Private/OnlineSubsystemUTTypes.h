@@ -9,7 +9,18 @@
 class FOnlineSubsystemUT;
 
 // from OnlineSubsystemTypes.h
-TEMP_UNIQUENETIDSTRING_SUBCLASS(FUniqueNetIdUT, NULL_SUBSYSTEM);
+//
+// UE5-PORT(online): this must be the UT subsystem name, not NULL_SUBSYSTEM.
+// FOnlineSubsystemUT registers itself as FName("UT"), but every id it minted was stamped
+// "NULL:", so AGameModeBase::PreLogin rejected every connection with
+// "incompatible_unique_net_id" -- IsCompatibleUniqueNetId compares the id type against the
+// server default subsystem. The effect was subtle: the server browser and the query beacon
+// both worked (neither validates the id type), so a hub was visible and pingable but could
+// never actually be joined.
+#ifndef UT_SUBSYSTEM
+#define UT_SUBSYSTEM FName(TEXT("UT"))
+#endif
+TEMP_UNIQUENETIDSTRING_SUBCLASS(FUniqueNetIdUT, UT_SUBSYSTEM);
 
 /** 
  * Implementation of session information

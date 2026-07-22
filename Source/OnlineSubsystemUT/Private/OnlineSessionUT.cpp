@@ -652,6 +652,30 @@ bool FOnlineSessionUT::FindSessions(int32 SearchingPlayerNum, const TSharedRef<F
 								Result.Session.SessionSettings.Set(SETTING_GAMEMODE, GameModePath, EOnlineDataAdvertisementType::ViaOnlineService);
 							}
 
+							// UE5-PORT(browser): SUTServerBrowserPanel::FoundServer drops any result
+							// whose SETTING_SERVERVERSION does not equal the local network version --
+							// it never even reaches the ping list, so it can appear in neither the
+							// Hubs nor the Servers tab. We never published or read it, so every entry
+							// was silently discarded.
+							FString ServerVersion;
+							if ((*Attributes)->TryGetStringField(TEXT("UT_SERVERVERSION_s"), ServerVersion) && !ServerVersion.IsEmpty())
+							{
+								Result.Session.SessionSettings.Set(FName(TEXT("UT_SERVERVERSION")), ServerVersion, EOnlineDataAdvertisementType::ViaOnlineService);
+							}
+
+							// The browser reads SETTING_SERVERNAME (not our UT_SERVERNAME key) plus
+							// map/player counts for the list columns.
+							FString AttrMapName;
+							if ((*Attributes)->TryGetStringField(TEXT("UT_SERVERMAP_s"), AttrMapName) && !AttrMapName.IsEmpty())
+							{
+								Result.Session.SessionSettings.Set(SETTING_MAPNAME, AttrMapName, EOnlineDataAdvertisementType::ViaOnlineService);
+							}
+							{
+								int32 PlayersOnline = 0;
+								(*Attributes)->TryGetNumberField(TEXT("UT_PLAYERONLINE_i"), PlayersOnline);
+								Result.Session.SessionSettings.Set(FName(TEXT("UT_PLAYERONLINE")), PlayersOnline, EOnlineDataAdvertisementType::ViaOnlineService);
+							}
+
 							FString AttrServerName;
 							if ((*Attributes)->TryGetStringField(TEXT("UT_SERVERNAME_s"), AttrServerName) && !AttrServerName.IsEmpty())
 							{
@@ -1608,6 +1632,15 @@ void FOnlineSessionUT::RegisterServerWithMaster(FName SessionName, const FOnline
 	const int32 Port = (int32)GetPortFromNetDriver(UTSubsystem->GetInstanceName());
 	// UE5-PORT(ports): publish our query beacon port so clients stop assuming 15000.
 	const int32 BeaconPort = GetConfiguredBeaconPort();
+	// UE5-PORT(browser): the server browser discards any entry whose SETTING_SERVERVERSION
+	// does not match the client local network version, before it is even pinged. Publish
+	// ours so clients on the same build can see us at all.
+	const FString NetVersion = FString::FromInt(FNetworkVersion::GetLocalNetworkVersion());
+	FString MapName;
+	if (!Settings.Get(FName(TEXT("UT_SERVERMAP")), MapName) || MapName.IsEmpty())
+	{
+		MapName = TEXT("UT-Entry");
+	}
 	// UE5-PORT(ports): the address clients should actually dial, if we have to state it.
 	const FString AddressOverride = GetServerAddressOverride();
 
@@ -1629,7 +1662,7 @@ void FOnlineSessionUT::RegisterServerWithMaster(FName SessionName, const FOnline
 		// 'this' is captured so the nested POST handler can kick off the heartbeat. The
 		// session interface is owned by the subsystem and outlives these requests on a
 		// dedicated server, which is the only place this path runs.
-		[this, UtBase, ServerName, GameMode, MaxPlayers, Port, BeaconPort, AddressOverride](FHttpRequestPtr, FHttpResponsePtr Response, bool bOk)
+		[this, UtBase, ServerName, GameMode, MaxPlayers, Port, BeaconPort, AddressOverride, NetVersion, MapName](FHttpRequestPtr, FHttpResponsePtr Response, bool bOk)
 		{
 			if (!bOk || !Response.IsValid() || Response->GetResponseCode() != 200)
 			{
@@ -1649,8 +1682,9 @@ void FOnlineSessionUT::RegisterServerWithMaster(FName SessionName, const FOnline
 			// that passes attributes through verbatim carries it even before it learns the
 			// top-level field.
 			const FString Body = FString::Printf(
-				TEXT("{\"serverName\":\"%s\",\"serverPort\":%d,\"beaconPort\":%d,\"maxPublicPlayers\":%d,\"attributes\":{\"UT_SERVERNAME_s\":\"%s\",\"GAMEMODE_s\":\"%s\",\"UT_GAMEINSTANCE_i\":0,\"BEACONPORT_i\":%d}}"),
-				*ServerName, Port, BeaconPort, MaxPlayers, *ServerName, *GameMode, BeaconPort);
+				TEXT("{\"serverName\":\"%s\",\"serverPort\":%d,\"beaconPort\":%d,\"maxPublicPlayers\":%d,\"attributes\":{\"UT_SERVERNAME_s\":\"%s\",\"GAMEMODE_s\":\"%s\",\"UT_GAMEINSTANCE_i\":0,\"BEACONPORT_i\":%d,\"UT_SERVERVERSION_s\":\"%s\",\"UT_SERVERMAP_s\":\"%s\",\"UT_PLAYERONLINE_i\":0}}"),
+				*ServerName, Port, BeaconPort, MaxPlayers, *ServerName, *GameMode, BeaconPort,
+				*NetVersion, *MapName);
 
 			TSharedRef<IHttpRequest, ESPMode::ThreadSafe> PostReq = FHttpModule::Get().CreateRequest();
 			PostReq->SetURL(UtBase + TEXT("/ut/api/matchmaking/session"));
