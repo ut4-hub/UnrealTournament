@@ -37,7 +37,7 @@ struct FSelectedBot
 	GENERATED_USTRUCT_BODY()
 
 	UPROPERTY()
-	FStringAssetReference BotAsset;
+	FSoftObjectPath BotAsset;
 	/** team to place them on - note that 255 is valid even for team games (placed on any team) */
 	UPROPERTY()
 	uint8 Team;
@@ -45,7 +45,7 @@ struct FSelectedBot
 	FSelectedBot()
 		: Team(255)
 	{}
-	FSelectedBot(const FStringAssetReference& InAssetPath, uint8 InTeam)
+	FSelectedBot(const FSoftObjectPath& InAssetPath, uint8 InTeam)
 		: BotAsset(InAssetPath), Team(InTeam)
 	{}
 };
@@ -423,7 +423,7 @@ public:
 		float EndOfMatchMessageDelay;
 
 
-	TAssetSubclassOf<AUTWeapon> ImpactHammerObject;
+	TSoftClassPtr<AUTWeapon> ImpactHammerObject;
 
 	UPROPERTY()
 		TSubclassOf<AUTWeapon> ImpactHammerClass;
@@ -439,7 +439,7 @@ public:
 	UPROPERTY(EditDefaultsOnly, BlueprintReadWrite, Category="Game")
 		bool bPlayersStartWithArmor;
 
-	TAssetSubclassOf<class AUTArmor> StartingArmorObject;
+	TSoftClassPtr<class AUTArmor> StartingArmorObject;
 
 	UPROPERTY(EditDefaultsOnly, BlueprintReadWrite, Category = "Game")
 		TSubclassOf<class AUTArmor> StartingArmorClass;
@@ -616,7 +616,7 @@ protected:
 	virtual class AUTBotPlayer* AddBot(uint8 TeamNum = 255);
 
 	virtual class AUTBotPlayer* AddNamedBot(const FString& BotName, uint8 TeamNum = 255);
-	virtual class AUTBotPlayer* AddAssetBot(const FStringAssetReference& BotAssetPath, uint8 TeamNum = 255);
+	virtual class AUTBotPlayer* AddAssetBot(const FSoftObjectPath& BotAssetPath, uint8 TeamNum = 255);
 	/** check for adding/removing bots to satisfy BotFillCount */
 	virtual void CheckBotCount();
 
@@ -1000,7 +1000,7 @@ public:
 	virtual void PreloadClientAssets(TArray<UObject*>& ObjList) const;
 
 	UPROPERTY(EditDefaultsOnly, Meta = (MetaClass = "UObject"))
-	TArray<FStringClassReference> AssetsToPreloadOnClients;
+	TArray<FSoftClassPath> AssetsToPreloadOnClients;
 
 	UPROPERTY()
 	uint32 bDebugHitScanReplication : 1;

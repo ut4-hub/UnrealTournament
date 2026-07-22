@@ -103,7 +103,7 @@ AUTFlagRunGame::AUTFlagRunGame(const FObjectInitializer& ObjectInitializer)
 	bNoDefaultLeaderHat = true;
 	bSlowFlagCarrier = false;
 
-	ActivatedPowerupPlaceholderObject = FStringAssetReference(TEXT("/Game/RestrictedAssets/Pickups/Powerups/BP_ActivatedPowerup_UDamage.BP_ActivatedPowerup_UDamage_C"));
+	ActivatedPowerupPlaceholderObject = FSoftObjectPath(TEXT("/Game/RestrictedAssets/Pickups/Powerups/BP_ActivatedPowerup_UDamage.BP_ActivatedPowerup_UDamage_C"));
 
 	static ConstructorHelpers::FObjectFinder<USoundBase> RampUpMusicFinderC(TEXT("SoundWave'/Game/RestrictedAssets/Audio/Stingers/RampUpMusicC.RampUpMusicC'")); // Pre-round
 	RampUpMusic.Add(RampUpMusicFinderC.Object);

@@ -40,7 +40,7 @@ class UNREALTOURNAMENT_API AUTCTFBaseGame : public AUTTeamGameMode
 
 	virtual int32 IntermissionTeamToView(AUTPlayerController* PC);
 
-	TAssetSubclassOf<AUTWeapon> TranslocatorObject;
+	TSoftClassPtr<AUTWeapon> TranslocatorObject;
 
 	UPROPERTY()
 		TSubclassOf<AUTWeapon> TranslocatorClass;

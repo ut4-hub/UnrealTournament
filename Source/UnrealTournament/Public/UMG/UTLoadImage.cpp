@@ -95,7 +95,7 @@ void UUTLazyImage::ReleaseSlateResources(bool bReleaseChildren)
 	}
 }
 
-void UUTLazyImage::SetBrushFromLazyTexture(const TAssetPtr<UTexture2D>& LazyTexture, bool bMatchSize)
+void UUTLazyImage::SetBrushFromLazyTexture(const TSoftObjectPtr<UTexture2D>& LazyTexture, bool bMatchSize)
 {
 	if (!LazyTexture.IsNull())
 	{
@@ -122,7 +122,7 @@ void UUTLazyImage::SetBrushFromLazyTexture(const TAssetPtr<UTexture2D>& LazyText
 	}
 }
 
-void UUTLazyImage::SetBrushFromLazyMaterial(const TAssetPtr<UMaterialInterface>& LazyMaterial)
+void UUTLazyImage::SetBrushFromLazyMaterial(const TSoftObjectPtr<UMaterialInterface>& LazyMaterial)
 {
 	if (!LazyMaterial.IsNull())
 	{
@@ -177,7 +177,7 @@ void UUTLazyImage::SetBrushFromItemDefinition(const UUtMcpDefinition* ItemDefini
 #endif
 }
 
-void UUTLazyImage::SetBrushFromLazyDisplayAsset(const TAssetPtr<UObject>& LazyObject, bool bMatchTextureSize)
+void UUTLazyImage::SetBrushFromLazyDisplayAsset(const TSoftObjectPtr<UObject>& LazyObject, bool bMatchTextureSize)
 {
 #if WITH_PROFILE
 	if (!LazyObject.IsNull())
@@ -223,7 +223,7 @@ void UUTLazyImage::SetBrushFromLazyDisplayAsset(const TAssetPtr<UObject>& LazyOb
 #endif
 }
 
-void UUTLazyImage::SetTextureParamFromLazyAsset(const FName& TextureParamName, const TAssetPtr<UObject>& LazyObject)
+void UUTLazyImage::SetTextureParamFromLazyAsset(const FName& TextureParamName, const TSoftObjectPtr<UObject>& LazyObject)
 {
 #if WITH_PROFILE
 	if (!LazyObject.IsNull())

@@ -54,26 +54,26 @@ FAutoConsoleVariableSink MipBiasSink(FConsoleCommandDelegate::CreateStatic(&MipB
 UUTGameEngine::UUTGameEngine(const FObjectInitializer& ObjectInitializer)
 : Super(ObjectInitializer)
 {
-	TAssetSubclassOf<AUTWeapon> WeaponRef;
-	WeaponRef = FStringAssetReference(TEXT("/Game/RestrictedAssets/Weapons/Enforcer/Enforcer.Enforcer_C"));
+	TSoftClassPtr<AUTWeapon> WeaponRef;
+	WeaponRef = FSoftObjectPath(TEXT("/Game/RestrictedAssets/Weapons/Enforcer/Enforcer.Enforcer_C"));
 	AlwaysLoadedWeaponsStringRefs.Add(WeaponRef);
-	WeaponRef = FStringAssetReference(TEXT("/Game/RestrictedAssets/Weapons/Flak/BP_FlakCannon.BP_FlakCannon_C"));
+	WeaponRef = FSoftObjectPath(TEXT("/Game/RestrictedAssets/Weapons/Flak/BP_FlakCannon.BP_FlakCannon_C"));
 	AlwaysLoadedWeaponsStringRefs.Add(WeaponRef);
-	WeaponRef = FStringAssetReference(TEXT("/Game/RestrictedAssets/Weapons/ImpactHammer/BP_ImpactHammer.BP_ImpactHammer_C"));
+	WeaponRef = FSoftObjectPath(TEXT("/Game/RestrictedAssets/Weapons/ImpactHammer/BP_ImpactHammer.BP_ImpactHammer_C"));
 	AlwaysLoadedWeaponsStringRefs.Add(WeaponRef);
-	WeaponRef = FStringAssetReference(TEXT("/Game/RestrictedAssets/Weapons/LinkGun/BP_LinkGun.BP_LinkGun_C"));
+	WeaponRef = FSoftObjectPath(TEXT("/Game/RestrictedAssets/Weapons/LinkGun/BP_LinkGun.BP_LinkGun_C"));
 	AlwaysLoadedWeaponsStringRefs.Add(WeaponRef);
-	WeaponRef = FStringAssetReference(TEXT("/Game/RestrictedAssets/Weapons/Minigun/BP_Minigun.BP_Minigun_C"));
+	WeaponRef = FSoftObjectPath(TEXT("/Game/RestrictedAssets/Weapons/Minigun/BP_Minigun.BP_Minigun_C"));
 	AlwaysLoadedWeaponsStringRefs.Add(WeaponRef);
-	WeaponRef = FStringAssetReference(TEXT("/Game/RestrictedAssets/Weapons/RocketLauncher/BP_RocketLauncher.BP_RocketLauncher_C"));
+	WeaponRef = FSoftObjectPath(TEXT("/Game/RestrictedAssets/Weapons/RocketLauncher/BP_RocketLauncher.BP_RocketLauncher_C"));
 	AlwaysLoadedWeaponsStringRefs.Add(WeaponRef);
-	WeaponRef = FStringAssetReference(TEXT("/Game/RestrictedAssets/Weapons/ShockRifle/ShockRifle.ShockRifle_C"));
+	WeaponRef = FSoftObjectPath(TEXT("/Game/RestrictedAssets/Weapons/ShockRifle/ShockRifle.ShockRifle_C"));
 	AlwaysLoadedWeaponsStringRefs.Add(WeaponRef);
-	WeaponRef = FStringAssetReference(TEXT("/Game/RestrictedAssets/Weapons/Sniper/BP_Sniper.BP_Sniper_C"));
+	WeaponRef = FSoftObjectPath(TEXT("/Game/RestrictedAssets/Weapons/Sniper/BP_Sniper.BP_Sniper_C"));
 	AlwaysLoadedWeaponsStringRefs.Add(WeaponRef);
-	WeaponRef = FStringAssetReference(TEXT("/Game/RestrictedAssets/Weapons/LightningRifle/BP_LightningRifle.BP_LightningRifle_C"));
+	WeaponRef = FSoftObjectPath(TEXT("/Game/RestrictedAssets/Weapons/LightningRifle/BP_LightningRifle.BP_LightningRifle_C"));
 	AlwaysLoadedWeaponsStringRefs.Add(WeaponRef);
-	WeaponRef = FStringAssetReference(TEXT("/Game/RestrictedAssets/Weapons/GrenadeLauncher/BP_GrenadeLauncher.BP_GrenadeLauncher_C"));
+	WeaponRef = FSoftObjectPath(TEXT("/Game/RestrictedAssets/Weapons/GrenadeLauncher/BP_GrenadeLauncher.BP_GrenadeLauncher_C"));
 	AlwaysLoadedWeaponsStringRefs.Add(WeaponRef);
 
 	static ConstructorHelpers::FObjectFinder<UTexture2D> DefaultLevelScreenshotObj(TEXT("Texture2D'/Game/RestrictedAssets/Textures/_T_NSA_2_D._T_NSA_2_D'"));

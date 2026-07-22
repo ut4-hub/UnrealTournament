@@ -251,12 +251,12 @@ public:
 
 	// This is a list of hud widgets that are defined in DefaultGame.ini to be loaded.  NOTE: you can use 
 	// embedded JSON to set their position.  See BuildHudWidget().
-	UPROPERTY(Config = Game)
+	UPROPERTY(Config)
 	TArray<FString> RequiredHudWidgetClasses;
 
 	// This is a list of hud widgets that are defined in DefaultGame.ini to be loaded for spectators.  NOTE: you can use 
 	// embedded JSON to set their position.  See BuildHudWidget().
-	UPROPERTY(Config = Game)
+	UPROPERTY(Config)
 		TArray<FString> SpectatorHudWidgetClasses;
 
 	virtual void AddSpectatorWidgets();

@@ -41,7 +41,7 @@ AUTCTFBaseGame::AUTCTFBaseGame(const FObjectInitializer& ObjectInitializer)
 	FlagCapScore = 1;
 
 	//Add the translocator here for now :(
-	TranslocatorObject = FStringAssetReference(TEXT("/Game/RestrictedAssets/Weapons/Translocator/BP_Translocator.BP_Translocator_C"));
+	TranslocatorObject = FSoftObjectPath(TEXT("/Game/RestrictedAssets/Weapons/Translocator/BP_Translocator.BP_Translocator_C"));
 	bGameHasTranslocator = true;
 }
 

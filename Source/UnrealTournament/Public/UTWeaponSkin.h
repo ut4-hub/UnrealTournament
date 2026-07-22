@@ -36,7 +36,7 @@ public:
 	UMaterialInstance* Material;
 
 	UPROPERTY(EditAnywhere, Meta = (MetaClass = "UTWeapon"))
-	FStringClassReference WeaponType;
+	FSoftClassPath WeaponType;
 
 	UPROPERTY(EditAnywhere, Meta = (MetaClass = "UTWeapon"))
 	FName WeaponSkinCustomizationTag;

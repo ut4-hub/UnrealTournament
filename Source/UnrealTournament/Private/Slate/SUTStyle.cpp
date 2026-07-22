@@ -585,7 +585,7 @@ void SUTStyle::SetCommonStyle(TSharedRef<FSlateStyleSet> StyleRef)
 
 
 
-	FStringAssetReference T_TUT_ULogo_Shadow(TEXT("/Game/RestrictedAssets/SlateLargeImages/T_TUT_ULogo_Shadow_Brush.T_TUT_ULogo_Shadow_Brush"));
+	FSoftObjectPath T_TUT_ULogo_Shadow(TEXT("/Game/RestrictedAssets/SlateLargeImages/T_TUT_ULogo_Shadow_Brush.T_TUT_ULogo_Shadow_Brush"));
 	USlateBrushAsset* T_TUT_ULogo_ShadowBrushAsset = Cast<USlateBrushAsset>(T_TUT_ULogo_Shadow.TryLoad());
 	if (T_TUT_ULogo_ShadowBrushAsset)
 	{
@@ -593,7 +593,7 @@ void SUTStyle::SetCommonStyle(TSharedRef<FSlateStyleSet> StyleRef)
 		Style.Set("UT.HomePanel.TutorialLogo", &T_TUT_ULogo_ShadowBrushAsset->Brush);
 	}
 
-	FStringAssetReference Background(TEXT("/Game/RestrictedAssets/SlateLargeImages/Background_Brush.Background_Brush"));
+	FSoftObjectPath Background(TEXT("/Game/RestrictedAssets/SlateLargeImages/Background_Brush.Background_Brush"));
 	USlateBrushAsset* BackgroundBrushAsset = Cast<USlateBrushAsset>(Background.TryLoad());
 	if (BackgroundBrushAsset)
 	{
@@ -601,7 +601,7 @@ void SUTStyle::SetCommonStyle(TSharedRef<FSlateStyleSet> StyleRef)
 		Style.Set("UT.HomePanel.Background", &BackgroundBrushAsset->Brush);
 	}
 
-	FStringAssetReference IABadge(TEXT("/Game/RestrictedAssets/SlateLargeImages/IABadge_Brush.IABadge_Brush"));
+	FSoftObjectPath IABadge(TEXT("/Game/RestrictedAssets/SlateLargeImages/IABadge_Brush.IABadge_Brush"));
 	USlateBrushAsset* IABadgeBrushAsset = Cast<USlateBrushAsset>(IABadge.TryLoad());
 	if (IABadgeBrushAsset)
 	{
@@ -609,7 +609,7 @@ void SUTStyle::SetCommonStyle(TSharedRef<FSlateStyleSet> StyleRef)
 		Style.Set("UT.HomePanel.IABadge", &IABadgeBrushAsset->Brush);
 	}
 
-	FStringAssetReference NewChallenge(TEXT("/Game/RestrictedAssets/SlateLargeImages/NewChallenge_Brush.NewChallenge_Brush"));
+	FSoftObjectPath NewChallenge(TEXT("/Game/RestrictedAssets/SlateLargeImages/NewChallenge_Brush.NewChallenge_Brush"));
 	USlateBrushAsset* NewChallengeBrushAsset = Cast<USlateBrushAsset>(NewChallenge.TryLoad());
 	if (NewChallengeBrushAsset)
 	{
@@ -699,7 +699,7 @@ void SUTStyle::SetCommonStyle(TSharedRef<FSlateStyleSet> StyleRef)
 		.SetComboButtonStyle(ComboButton)
 		);
 
-	FStringAssetReference LoadingScreen(TEXT("/Game/RestrictedAssets/SlateLargeImages/LoadingScreen_Brush.LoadingScreen_Brush"));
+	FSoftObjectPath LoadingScreen(TEXT("/Game/RestrictedAssets/SlateLargeImages/LoadingScreen_Brush.LoadingScreen_Brush"));
 	USlateBrushAsset* LoadingScreenBrushAsset = Cast<USlateBrushAsset>(LoadingScreen.TryLoad());
 	if (LoadingScreenBrushAsset)
 	{

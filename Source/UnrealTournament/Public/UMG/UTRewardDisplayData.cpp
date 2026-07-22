@@ -156,7 +156,7 @@ void UUTRewardDisplayData::GetSpecificItemDisplayInfo(const UUtMcpDefinition* Sp
 
 	DisplayDesc = SpecificItem->GetDescription();
 
-	TAssetPtr<UObject> ItemDisplayAsset = SpecificItem->GetIconAsset();
+	TSoftObjectPtr<UObject> ItemDisplayAsset = SpecificItem->GetIconAsset();
 	if (!ItemDisplayAsset.IsValid() && !ItemDisplayAsset.IsNull())
 	{
 		DisplayIcon = Cast<UTexture2D>(UUTGlobals::Get().SynchronouslyLoadAsset(ItemDisplayAsset));

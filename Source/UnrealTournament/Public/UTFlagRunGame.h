@@ -64,7 +64,7 @@ public:
 	UPROPERTY(BlueprintReadOnly, Category = Blitz)
 		class AUTCarriedObject* ActiveFlag;
 
-	TAssetSubclassOf<class AUTInventory> ActivatedPowerupPlaceholderObject;
+	TSoftClassPtr<class AUTInventory> ActivatedPowerupPlaceholderObject;
 
 	UPROPERTY()
 		TSubclassOf<class AUTInventory> ActivatedPowerupPlaceholderClass;

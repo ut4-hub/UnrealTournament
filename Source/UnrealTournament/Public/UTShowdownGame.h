@@ -52,14 +52,14 @@ protected:
 	bool bPowerupBreaker; // spawn super powerup at 60 seconds
 
 	UPROPERTY(EditDefaultsOnly, Meta = (MetaClass = "UTPickupInventory"))
-	FStringClassReference PowerupBreakerPickupClass;
+	FSoftClassPath PowerupBreakerPickupClass;
 	UPROPERTY(EditDefaultsOnly, Meta = (MetaClass = "UTTimedPowerup"))
-	FStringClassReference PowerupBreakerItemClass;
+	FSoftClassPath PowerupBreakerItemClass;
 	/** item that replaces superweapons (Redeemer, etc) */
 	UPROPERTY(EditDefaultsOnly, Meta = (MetaClass = "UTPickupInventory"))
-	FStringClassReference SuperweaponReplacementPickupClass;
+	FSoftClassPath SuperweaponReplacementPickupClass;
 	UPROPERTY(EditDefaultsOnly, Meta = (MetaClass = "UTInventory"))
-	FStringClassReference SuperweaponReplacementItemClass;
+	FSoftClassPath SuperweaponReplacementItemClass;
 
 	UPROPERTY()
 	AUTPickupInventory* BreakerPickup;

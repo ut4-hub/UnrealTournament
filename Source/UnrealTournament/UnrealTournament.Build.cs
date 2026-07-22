@@ -21,6 +21,11 @@ public class UnrealTournament : ModuleRules
 
         PublicIncludePaths.AddRange(new string[] {
             "UnrealTournament/Public/UMG",
+            // UE5 port: Party/PartyGameState/PartyMemberState stubs live here.
+            // The 4.27 port put them in the ENGINE tree, so swapping engines
+            // silently dropped them and UHT could not resolve UT4's parent
+            // classes. Keeping them in the game makes them survive upgrades.
+            "UnrealTournament/Public/Compat",
         });
 
         PrivateIncludePaths.AddRange(new string[] {

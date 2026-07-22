@@ -70,9 +70,12 @@ class UNREALTOURNAMENT_API AUTLineUpZone : public AActor
 	UPROPERTY(Instanced, EditAnywhere, Category = "Camera")
 	UCameraComponent* Camera;
 
-	/** Camera Animation to play during this line-up **/
-	UPROPERTY(EditAnywhere, Category = "Camera")
-	UCameraAnim* CameraAnimation;
+	/** Camera Animation to play during this line-up.
+	 * UE5 port: UCameraAnim was removed in UE 5.0 (superseded by Sequencer).
+	 * This property was declared but never read from C++ — it was driven from
+	 * content, and that content is unavailable. Reinstate as
+	 * TObjectPtr<ULevelSequence> if line-up camera animation is wanted back.
+	 */
 
 	/** If set, certain game modes will use this reference to pick between different Line-Ups. In CTF, this should reference the flag base of the team associated with this LineUpZone.*/
 	UPROPERTY(EditAnywhere, Category = "Team Spawn Point List")

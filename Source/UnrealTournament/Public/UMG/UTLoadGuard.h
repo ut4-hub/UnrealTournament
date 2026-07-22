@@ -43,14 +43,14 @@ public:
 	bool IsLoading() const;
 
 	UFUNCTION(BlueprintCallable, Category = LoadGuard, meta = (DisplayName = "Guard and Load Asset"))
-	void BP_GuardAndLoadAsset(const TAssetPtr<UObject>& InLazyAsset, const FOnAssetLoaded& OnAssetLoaded);
+	void BP_GuardAndLoadAsset(const TSoftObjectPtr<UObject>& InLazyAsset, const FOnAssetLoaded& OnAssetLoaded);
 
 	/** 
 	 * Displays the loading spinner until the asset is loaded
 	 * Will pass a casted pointer to the asset to the loaded object - could be nullptr if you provide an incompatible type.
 	 */
 	template <typename ObjectType>
-	void GuardAndLoadAsset(const TAssetPtr<UObject>& InLazyAsset, TFunction<void(ObjectType*)> OnAssetLoaded)
+	void GuardAndLoadAsset(const TSoftObjectPtr<UObject>& InLazyAsset, TFunction<void(ObjectType*)> OnAssetLoaded)
 	{
 		LazyAsset = InLazyAsset;
 
@@ -94,7 +94,7 @@ private:
 	void SetIsLoadingInternal(bool bInIsLoading, bool bForce = true);
 	void RefreshText();
 
-	TAssetPtr<UObject> LazyAsset;
+	TSoftObjectPtr<UObject> LazyAsset;
 
 	/** The horizontal alignment of the loading throbber & message */
 	UPROPERTY(EditAnywhere, Category = LoadGuardThrobber)

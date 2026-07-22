@@ -42,7 +42,7 @@ bool UUTLoadGuard::IsLoading() const
 	return bIsLoading;
 }
 
-void UUTLoadGuard::BP_GuardAndLoadAsset(const TAssetPtr<UObject>& InLazyAsset, const FOnAssetLoaded& OnAssetLoaded)
+void UUTLoadGuard::BP_GuardAndLoadAsset(const TSoftObjectPtr<UObject>& InLazyAsset, const FOnAssetLoaded& OnAssetLoaded)
 {
 	GuardAndLoadAsset<UObject>(InLazyAsset, 
 		[OnAssetLoaded] (UObject* Asset) 

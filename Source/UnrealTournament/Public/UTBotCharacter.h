@@ -32,24 +32,24 @@ public:
 	
 	/** character content (primary mesh/material) */
 	UPROPERTY(EditAnywhere, Meta = (MetaClass = "UTCharacterContent"), Category = Cosmetics)
-	FStringClassReference Character;
+	FSoftClassPath Character;
 
 	/** hat to use */
 	UPROPERTY(EditAnywhere, Meta = (MetaClass = "UTHat"), Category=Cosmetics)
-	FStringClassReference HatType;
+	FSoftClassPath HatType;
 	/** optional hat variant ID */
 	UPROPERTY(EditAnywhere)
 	int32 HatVariantId;
 	/** eyewear to use */
 	UPROPERTY(EditAnywhere, Meta = (MetaClass = "UTEyewear"), Category = Cosmetics)
-	FStringClassReference EyewearType;
+	FSoftClassPath EyewearType;
 	/** optional eyewear variant ID */
 	UPROPERTY(EditAnywhere)
 	int32 EyewearVariantId;
 
 	/* Voice associated with this character. */
 	UPROPERTY(EditAnywhere, Meta = (MetaClass = "UTCharacterVoice"), Category = Cosmetics)
-	FStringClassReference CharacterVoice;
+	FSoftClassPath CharacterVoice;
 
 	/** If greater than 1, can multijump. */
 	UPROPERTY(EditAnywhere, Category = Movement)

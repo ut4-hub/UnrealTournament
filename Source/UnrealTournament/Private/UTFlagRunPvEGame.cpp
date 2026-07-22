@@ -34,27 +34,27 @@ AUTFlagRunPvEGame::AUTFlagRunPvEGame(const FObjectInitializer& OI)
 	DefaultMaxPlayers = 5;
 	XPMultiplier = 1.0f;
 
-	EditableMonsterTypes.Add(FStringClassReference(TEXT("/Game/RestrictedAssets/Monsters/BronzeTaye.BronzeTaye_C")));
-	EditableMonsterTypes.Add(FStringClassReference(TEXT("/Game/RestrictedAssets/Monsters/BronzeTayeBio.BronzeTayeBio_C")));
-	EditableMonsterTypes.Add(FStringClassReference(TEXT("/Game/RestrictedAssets/Monsters/BronzeTayeFlame.BronzeTayeFlame_C")));
-	EditableMonsterTypes.Add(FStringClassReference(TEXT("/Game/RestrictedAssets/Monsters/SilverSkaarj.SilverSkaarj_C")));
-	EditableMonsterTypes.Add(FStringClassReference(TEXT("/Game/RestrictedAssets/Monsters/SilverSkaarjBoots.SilverSkaarjBoots_C")));
-	EditableMonsterTypes.Add(FStringClassReference(TEXT("/Game/RestrictedAssets/Monsters/Ghost.Ghost_C")));
-	EditableMonsterTypes.Add(FStringClassReference(TEXT("/Game/RestrictedAssets/Monsters/ShieldBot.ShieldBot_C")));
-	EditableMonsterTypes.Add(FStringClassReference(TEXT("/Game/RestrictedAssets/Monsters/Bobodemon.Bobodemon_C")));
-	EditableMonsterTypes.Add(FStringClassReference(TEXT("/Game/RestrictedAssets/Monsters/Sniper.Sniper_C")));
+	EditableMonsterTypes.Add(FSoftClassPath(TEXT("/Game/RestrictedAssets/Monsters/BronzeTaye.BronzeTaye_C")));
+	EditableMonsterTypes.Add(FSoftClassPath(TEXT("/Game/RestrictedAssets/Monsters/BronzeTayeBio.BronzeTayeBio_C")));
+	EditableMonsterTypes.Add(FSoftClassPath(TEXT("/Game/RestrictedAssets/Monsters/BronzeTayeFlame.BronzeTayeFlame_C")));
+	EditableMonsterTypes.Add(FSoftClassPath(TEXT("/Game/RestrictedAssets/Monsters/SilverSkaarj.SilverSkaarj_C")));
+	EditableMonsterTypes.Add(FSoftClassPath(TEXT("/Game/RestrictedAssets/Monsters/SilverSkaarjBoots.SilverSkaarjBoots_C")));
+	EditableMonsterTypes.Add(FSoftClassPath(TEXT("/Game/RestrictedAssets/Monsters/Ghost.Ghost_C")));
+	EditableMonsterTypes.Add(FSoftClassPath(TEXT("/Game/RestrictedAssets/Monsters/ShieldBot.ShieldBot_C")));
+	EditableMonsterTypes.Add(FSoftClassPath(TEXT("/Game/RestrictedAssets/Monsters/Bobodemon.Bobodemon_C")));
+	EditableMonsterTypes.Add(FSoftClassPath(TEXT("/Game/RestrictedAssets/Monsters/Sniper.Sniper_C")));
 
-	BoostPowerupTypes.Add(FStringClassReference(TEXT("/Game/RestrictedAssets/Pickups/Powerups/Boost_RocketSalvo.Boost_RocketSalvo_C")));
-	BoostPowerupTypes.Add(FStringClassReference(TEXT("/Game/RestrictedAssets/Pickups/Powerups/Boost_ShieldBubble.Boost_ShieldBubble_C")));
-	BoostPowerupTypes.Add(FStringClassReference(TEXT("/Game/RestrictedAssets/Pickups/Powerups/Boost_AmmoShower.Boost_AmmoShower_C")));
-	BoostPowerupTypes.Add(FStringClassReference(TEXT("/Game/RestrictedAssets/Pickups/Powerups/Boost_SlowingBurst.Boost_SlowingBurst_C")));
+	BoostPowerupTypes.Add(FSoftClassPath(TEXT("/Game/RestrictedAssets/Pickups/Powerups/Boost_RocketSalvo.Boost_RocketSalvo_C")));
+	BoostPowerupTypes.Add(FSoftClassPath(TEXT("/Game/RestrictedAssets/Pickups/Powerups/Boost_ShieldBubble.Boost_ShieldBubble_C")));
+	BoostPowerupTypes.Add(FSoftClassPath(TEXT("/Game/RestrictedAssets/Pickups/Powerups/Boost_AmmoShower.Boost_AmmoShower_C")));
+	BoostPowerupTypes.Add(FSoftClassPath(TEXT("/Game/RestrictedAssets/Pickups/Powerups/Boost_SlowingBurst.Boost_SlowingBurst_C")));
 
-	VialReplacement = FStringClassReference(TEXT("/Game/RestrictedAssets/Pickups/Energy_Small.Energy_Small_C"));
+	VialReplacement = FSoftClassPath(TEXT("/Game/RestrictedAssets/Pickups/Energy_Small.Energy_Small_C"));
 }
 
 void AUTFlagRunPvEGame::PreloadClientAssets(TArray<UObject*>& ObjList) const
 {
-	for (const FStringClassReference& Item : EditableMonsterTypes)
+	for (const FSoftClassPath& Item : EditableMonsterTypes)
 	{
 		TSubclassOf<AUTMonster> NewType = Item.TryLoadClass<AUTMonster>();
 		if (NewType != nullptr)
@@ -68,7 +68,7 @@ void AUTFlagRunPvEGame::PreloadClientAssets(TArray<UObject*>& ObjList) const
 
 void AUTFlagRunPvEGame::InitGame(const FString& MapName, const FString& Options, FString& ErrorMessage)
 {
-	for (const FStringClassReference& Item : EditableMonsterTypes)
+	for (const FSoftClassPath& Item : EditableMonsterTypes)
 	{
 		TSubclassOf<AUTMonster> NewType = Item.TryLoadClass<AUTMonster>();
 		if (NewType != nullptr)
@@ -147,7 +147,7 @@ void AUTFlagRunPvEGame::InitBoostTypes()
 {
 	AUTFlagRunPvEGameState* GS = Cast<AUTFlagRunPvEGameState>(GameState);
 	TArray<TSubclassOf<AUTInventory>> BoostList;
-	for (const FStringClassReference& Item : BoostPowerupTypes)
+	for (const FSoftClassPath& Item : BoostPowerupTypes)
 	{
 		TSubclassOf<AUTInventory> InvClass = Item.TryLoadClass<AUTInventory>();
 		if (InvClass != nullptr)
