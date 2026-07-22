@@ -663,6 +663,13 @@ bool FOnlineSessionUT::FindSessions(int32 SearchingPlayerNum, const TSharedRef<F
 								Result.Session.SessionSettings.Set(FName(TEXT("UT_SERVERVERSION")), ServerVersion, EOnlineDataAdvertisementType::ViaOnlineService);
 							}
 
+							// UE5-PORT(join): needed so a GUID join can tell instances apart.
+							FString AttrInstanceGuid;
+							if ((*Attributes)->TryGetStringField(TEXT("UT_SERVERINSTANCEGUID_s"), AttrInstanceGuid) && !AttrInstanceGuid.IsEmpty())
+							{
+								Result.Session.SessionSettings.Set(FName(TEXT("UT_SERVERINSTANCEGUID")), AttrInstanceGuid, EOnlineDataAdvertisementType::ViaOnlineService);
+							}
+
 							// The browser reads SETTING_SERVERNAME (not our UT_SERVERNAME key) plus
 							// map/player counts for the list columns.
 							FString AttrMapName;
@@ -717,7 +724,22 @@ bool FOnlineSessionUT::FindSessions(int32 SearchingPlayerNum, const TSharedRef<F
 						}
 						Result.Session.SessionInfo = MakeShareable(NewInfo);
 
-						CurrentSessionSearch->SearchResults.Add(Result);
+						// UE5-PORT(join): honour the GUID filter the caller asked for. This used to add
+						// every registered server regardless of QuerySettings, so a GUID join took the
+						// first result -- the hub -- rather than the instance it actually wanted.
+						bool bGuidMatches = true;
+						FString WantedGuid;
+						if (CurrentSessionSearch->QuerySettings.Get(FName(TEXT("UT_SERVERINSTANCEGUID")), WantedGuid) && !WantedGuid.IsEmpty())
+						{
+							FString ThisGuid;
+							Result.Session.SessionSettings.Get(FName(TEXT("UT_SERVERINSTANCEGUID")), ThisGuid);
+							bGuidMatches = ThisGuid.Equals(WantedGuid, ESearchCase::IgnoreCase);
+							UE_LOG_ONLINE_SESSION(Warning, TEXT("UT FindSessions: GUID filter want=%s got=%s match=%d"), *WantedGuid, *ThisGuid, bGuidMatches ? 1 : 0);
+						}
+						if (bGuidMatches)
+						{
+							CurrentSessionSearch->SearchResults.Add(Result);
+						}
 					}
 				}
 				UE_LOG_ONLINE_SESSION(Warning, TEXT("UT FindSessions: %d servers"), CurrentSessionSearch->SearchResults.Num());
@@ -1641,6 +1663,13 @@ void FOnlineSessionUT::RegisterServerWithMaster(FName SessionName, const FOnline
 	{
 		MapName = TEXT("UT-Entry");
 	}
+	// UE5-PORT(join): AUTBasePlayerController::AttemptGUIDJoin searches for the instance by
+	// SETTING_SERVERINSTANCEGUID. We never published it, so no search result could ever
+	// match; the client fell through to the hub's own session and travelled straight back
+	// into the lobby instead of into the match it had just launched.
+	FString InstanceGuid;
+	Settings.Get(FName(TEXT("UT_SERVERINSTANCEGUID")), InstanceGuid);
+
 	// UE5-PORT(ports): the address clients should actually dial, if we have to state it.
 	const FString AddressOverride = GetServerAddressOverride();
 
@@ -1662,7 +1691,7 @@ void FOnlineSessionUT::RegisterServerWithMaster(FName SessionName, const FOnline
 		// 'this' is captured so the nested POST handler can kick off the heartbeat. The
 		// session interface is owned by the subsystem and outlives these requests on a
 		// dedicated server, which is the only place this path runs.
-		[this, UtBase, ServerName, GameMode, MaxPlayers, Port, BeaconPort, AddressOverride, NetVersion, MapName](FHttpRequestPtr, FHttpResponsePtr Response, bool bOk)
+		[this, UtBase, ServerName, GameMode, MaxPlayers, Port, BeaconPort, AddressOverride, NetVersion, MapName, InstanceGuid](FHttpRequestPtr, FHttpResponsePtr Response, bool bOk)
 		{
 			if (!bOk || !Response.IsValid() || Response->GetResponseCode() != 200)
 			{
@@ -1682,9 +1711,9 @@ void FOnlineSessionUT::RegisterServerWithMaster(FName SessionName, const FOnline
 			// that passes attributes through verbatim carries it even before it learns the
 			// top-level field.
 			const FString Body = FString::Printf(
-				TEXT("{\"serverName\":\"%s\",\"serverPort\":%d,\"beaconPort\":%d,\"maxPublicPlayers\":%d,\"attributes\":{\"UT_SERVERNAME_s\":\"%s\",\"GAMEMODE_s\":\"%s\",\"UT_GAMEINSTANCE_i\":0,\"BEACONPORT_i\":%d,\"UT_SERVERVERSION_s\":\"%s\",\"UT_SERVERMAP_s\":\"%s\",\"UT_PLAYERONLINE_i\":0}}"),
+				TEXT("{\"serverName\":\"%s\",\"serverPort\":%d,\"beaconPort\":%d,\"maxPublicPlayers\":%d,\"attributes\":{\"UT_SERVERNAME_s\":\"%s\",\"GAMEMODE_s\":\"%s\",\"UT_GAMEINSTANCE_i\":0,\"BEACONPORT_i\":%d,\"UT_SERVERVERSION_s\":\"%s\",\"UT_SERVERMAP_s\":\"%s\",\"UT_SERVERINSTANCEGUID_s\":\"%s\",\"UT_PLAYERONLINE_i\":0}}"),
 				*ServerName, Port, BeaconPort, MaxPlayers, *ServerName, *GameMode, BeaconPort,
-				*NetVersion, *MapName);
+				*NetVersion, *MapName, *InstanceGuid);
 
 			TSharedRef<IHttpRequest, ESPMode::ThreadSafe> PostReq = FHttpModule::Get().CreateRequest();
 			PostReq->SetURL(UtBase + TEXT("/ut/api/matchmaking/session"));
