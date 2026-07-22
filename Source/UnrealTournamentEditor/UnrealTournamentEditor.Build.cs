@@ -32,7 +32,10 @@ public class UnrealTournamentEditor : ModuleRules
             "BlueprintContextEditor",
             "PakFile",
             "PerfCounters",
-            "UMG"
+            "UMG",
+            "GPULightmass",
+            "RenderCore",
+            "RHI"
         });
 
         if (!IsLicenseeBuild())
