@@ -75,7 +75,9 @@ FReply SUTDLCWarningDialog::ReportClicked()
 		if (OnlineSub)
 		{
 			IOnlineSessionPtr SessionInterface = OnlineSub->GetSessionInterface();
-			FOnlineSessionSettings* Settings = SessionInterface->GetSessionSettings(TEXT("Game"));
+			FOnlineSessionSettings* Settings = SessionInterface.IsValid()
+				? SessionInterface->GetSessionSettings(TEXT("Game"))
+				: nullptr;
 
 			if (Settings != nullptr)
 			{

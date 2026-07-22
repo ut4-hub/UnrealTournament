@@ -298,6 +298,9 @@ void AUTLobbyPC::ResetAllRedirects()
 
 void AUTLobbyPC::ClientReceiveRedirect_Implementation(const FPackageRedirectReference& Redirect)
 {
+	// NOTE: must be Add, not AddUnique -- the download only fires when
+	// AllRedirects.Num() == RedirectCount, so collapsing duplicates here silently
+	// prevents AcquireContent from ever running. Dedupe belongs on the hub side.
 	AllRedirects.Add(FPackageRedirectReference(Redirect));
 
 	if (AllRedirects.Num() == RedirectCount)

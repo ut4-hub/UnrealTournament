@@ -126,7 +126,10 @@ UUTLocalPlayer::UUTLocalPlayer(const class FObjectInitializer& ObjectInitializer
 
 	KillcamPlayback = ObjectInitializer.CreateDefaultSubobject<UUTKillcamPlayback>(this, TEXT("KillcamPlayback"));
 	LoginPhase = ELoginPhase::NotLoggedIn;
-	bSuppressDownloadDialog = false;
+	// UE5-PORT(dlc): SUTDownloadAllDialog crashes on construction (invalid TSharedPtr).
+	// Suppress the progress dialog so the redirect download itself can run; re-enable
+	// once that widget is fixed.
+	bSuppressDownloadDialog = true;
 
 	bQuickmatchOnLevelChange = false;
 	RankedEloRange = 20;
@@ -3884,7 +3887,12 @@ void UUTLocalPlayer::AcquireContent(TArray<FPackageRedirectReference>& Redirects
 	{
 		for (int32 i = 0; i < Redirects.Num(); i++)
 		{
-			if (!Redirects[i].PackageName.IsEmpty() && !ContentExists(Redirects[i]))
+			if (Redirects[i].PackageName.IsEmpty())
+			{
+				continue;
+			}
+			const bool bExists = ContentExists(Redirects[i]);
+			if (!bExists)
 			{
 				UTGameViewport->DownloadRedirect(Redirects[i]);
 			}
@@ -3899,6 +3907,13 @@ bool UUTLocalPlayer::RequiresDLCWarning()
 	if (OnlineSub)
 	{
 		IOnlineSessionPtr SessionInterface = OnlineSub->GetSessionInterface();
+		// UE5-PORT(dlc): IOnlineSessionPtr::operator-> runs check(IsValid()), so an absent
+		// session interface crashed the client outright when it asked whether the DLC
+		// warning was needed -- which is every time "Download All Content" is clicked.
+		if (!SessionInterface.IsValid())
+		{
+			return false;
+		}
 		FOnlineSessionSettings* Settings = SessionInterface->GetSessionSettings(TEXT("Game"));
 
 		if (Settings != nullptr)

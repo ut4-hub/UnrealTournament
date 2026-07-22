@@ -968,9 +968,13 @@ void UUTGameViewportClient::DownloadRedirect(FPackageRedirectReference Redirect)
 		PendingDownloads.Add(FPendingRedirect(Redirect.ToString().TrimEnd(), Redirect.PackageChecksum));
 
 		UUTLocalPlayer* FirstPlayer = Cast<UUTLocalPlayer>(GEngine->GetLocalPlayerFromControllerId(this, 0));	
-		if (FirstPlayer && FirstPlayer->RequiresDLCWarning() && !FirstPlayer->IsShowingDLCWarning())
+		if (FirstPlayer)
 		{
-			FirstPlayer->ShowDLCWarning();
+			const bool bWarn = FirstPlayer->RequiresDLCWarning();
+			if (bWarn && !FirstPlayer->IsShowingDLCWarning())
+			{
+				FirstPlayer->ShowDLCWarning();
+			}
 		}
 
 		// NOTE: The next tick will start the download process...	
@@ -1023,7 +1027,11 @@ void UUTGameViewportClient::HttpRequestProgress(FHttpRequestPtr HttpRequest, uin
 	UUTLocalPlayer* FirstPlayer = Cast<UUTLocalPlayer>(GEngine->GetLocalPlayerFromControllerId(this, 0));	
 	if (FirstPlayer && PendingDownloads.Num() > 0)
 	{
-		int32 ContentLength = HttpRequest->GetResponse()->GetContentLength();
+		// UE5-PORT(dlc): the else-branch right after ProcessRequest() calls this with a
+		// freshly-issued request, so GetResponse() is not valid yet. Dereferencing it ran
+		// check(IsValid()) and crashed the client the instant a redirect download started.
+		FHttpResponsePtr Response = HttpRequest.IsValid() ? HttpRequest->GetResponse() : nullptr;
+		int32 ContentLength = Response.IsValid() ? Response->GetContentLength() : 0;
 
 		float Perc = ContentLength > 0 ? (NumBytesRecv / float(ContentLength)) : 0.0f;
 

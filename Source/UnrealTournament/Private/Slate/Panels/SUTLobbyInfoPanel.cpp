@@ -183,7 +183,7 @@ void SUTLobbyInfoPanel::ShowMatchBrowser()
 	AUTLobbyPlayerState* PlayerState = Cast<AUTLobbyPlayerState>(GetOwnerPlayerState());
 	if (PlayerState && !bShowingMatchBrowser)
 	{
-		PlayerOwner->bSuppressDownloadDialog = false;
+		PlayerOwner->bSuppressDownloadDialog = true; // UE5-PORT(dlc): see UTLocalPlayer ctor
 
 		// Force remove the Match and Team Tabs if they still exist.
 		if (TextChatPanel.IsValid())
@@ -232,7 +232,7 @@ void SUTLobbyInfoPanel::OnShowPanel(TSharedPtr<SUTMenuBase> inParentWindow)
 }
 void SUTLobbyInfoPanel::OnHidePanel()
 {
-	PlayerOwner->bSuppressDownloadDialog = false;
+	PlayerOwner->bSuppressDownloadDialog = true; // UE5-PORT(dlc): see UTLocalPlayer ctor
 	SUTPanelBase::OnHidePanel();
 	if (TextChatPanel.IsValid()) TextChatPanel->OnHidePanel();
 }
