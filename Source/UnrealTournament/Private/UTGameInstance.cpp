@@ -1330,6 +1330,25 @@ void UUTGameInstance::AcquireTitleFilesFromMCP()
 			return;
 		}
 	}
+
+	// UE5-PORT(mcp): no title file interface. OnlineSubsystemUT deliberately returns nullptr
+	// from GetTitleFileInterface() -- Epic's MCP title storage does not exist for this fork.
+	//
+	// Falling through used to leave bReceivedTitleFiles false forever, and that flag gates far
+	// more than it looks: AUTLobbyGameState::RulesetsAreLoaded() early-outs on it, so a hub
+	// never built ANY game ruleset and "Start Match" stayed greyed out permanently, with no
+	// warning logged because the ruleset loop was never reached.
+	//
+	// Treat "no MCP" as "title files are as complete as they will ever get" and carry on with
+	// the hardcoded Epic default rulesets from UUTEpicDefaultRulesets::GetEpicRulesets().
+	UE_LOG(UT, Log, TEXT("No MCP title file interface; continuing with built-in default rulesets."));
+	bReceivedTitleFiles = true;
+
+	UUTLocalPlayer* UTLocalPlayer = Cast<UUTLocalPlayer>(GetFirstGamePlayer());
+	if (UTLocalPlayer && UTLocalPlayer->LoginPhase != ELoginPhase::LoggedIn)
+	{
+		UTLocalPlayer->FinalizeLogin();
+	}
 }
 
 void UUTGameInstance::OnEnumerateTitleFilesComplete(bool bWasSuccessful, const FString& Error)
