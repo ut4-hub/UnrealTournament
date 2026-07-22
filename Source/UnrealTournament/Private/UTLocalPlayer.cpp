@@ -5574,6 +5574,16 @@ bool UUTLocalPlayer::IsPartyLeader()
 				return true;
 			}
 
+			// UE5-PORT(party): with no Epic party/MCP service behind us, a persistent party
+			// exists but never gets a leader assigned, so this returned false and
+			// SUTMatchPanel::GetMatchButtonVis collapsed "START NEW MATCH" -- a hub could be
+			// joined but no match could ever be created. If nobody is leader, the local
+			// player leads their own party.
+			if (!PartyLeaderId.IsValid())
+			{
+				return true;
+			}
+
 			return false;
 		}
 	}
