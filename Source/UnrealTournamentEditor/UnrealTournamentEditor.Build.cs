@@ -33,10 +33,20 @@ public class UnrealTournamentEditor : ModuleRules
             "PakFile",
             "PerfCounters",
             "UMG",
-            "GPULightmass",
             "RenderCore",
             "RHI"
         });
+
+        // UE5-PORT(bake): GPULightmass drives -run=UTGPUBake on the Linux bake host, but the
+        // plugin declares itself Win64-only and its module registers shader types from static
+        // initialisers. Linking it into the Mac editor made every Mac cook die on
+        // "Assertion failed: !AreShaderTypesInitialized()" before cooking a single asset,
+        // because the module loads after shader types are initialised. Keep it off Mac; the
+        // commandlet is compiled out to match (see UTGPUBakeCommandlet.h).
+        if (Target.Platform != UnrealTargetPlatform.Mac)
+        {
+            PublicDependencyModuleNames.Add("GPULightmass");
+        }
 
         if (!IsLicenseeBuild())
         {

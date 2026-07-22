@@ -6,7 +6,12 @@
 #include "Engine/Level.h"
 #include "Engine/LevelStreaming.h"
 #include "Engine/MapBuildDataRegistry.h"
+// UE5-PORT(bake): GPULightmass is not linked on Mac (see UnrealTournamentEditor.Build.cs),
+// so the bake body is compiled out there and the commandlet just reports that it is
+// unavailable. Baking is done on the Linux host.
+#if !PLATFORM_MAC
 #include "GPULightmassSettings.h"
+#endif
 #include "Misc/CommandLine.h"
 #include "Misc/App.h"
 #include "Misc/Parse.h"
@@ -21,6 +26,16 @@
 #include "Commandlets/Commandlet.h"
 
 DEFINE_LOG_CATEGORY_STATIC(LogUTGPUBake, Log, All);
+
+#if PLATFORM_MAC
+
+void UUTGPUBakeCommandlet::PerformAdditionalOperations(UWorld* World, bool& bSavePackage)
+{
+	UE_LOGF(LogUTGPUBake, Error, "UTGPUBake is unavailable on Mac: the GPULightmass plugin is Win64-only and linking it here breaks the cook. Bake on the Linux host instead.");
+	bSavePackage = false;
+}
+
+#else
 
 void UUTGPUBakeCommandlet::PerformAdditionalOperations(UWorld* World, bool& bSavePackage)
 {
@@ -180,3 +195,5 @@ void UUTGPUBakeCommandlet::PerformAdditionalOperations(UWorld* World, bool& bSav
 
 	bSavePackage = true;
 }
+
+#endif // !PLATFORM_MAC

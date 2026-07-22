@@ -65,10 +65,6 @@
         {
             "Name": "OnlineSubsystemNull",
             "Enabled": true
-        },
-        {
-            "Name": "GPULightmass",
-            "Enabled": true
         }
     ]
 }
