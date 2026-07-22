@@ -76,7 +76,22 @@ void AUTLobbyGameState::RulesetsAreLoaded()
 	UUTGameInstance* UTGameInstance = Cast<UUTGameInstance>(GetWorld()->GetGameInstance());
 
 	// If we aren't authority, or if the GameEngine hasn't received it's title files yet, just exit out.
-	if (UTGameInstance == nullptr || GetLocalRole() != ROLE_Authority || !UTGameInstance->bReceivedTitleFiles) return;
+	//
+	// UE5-PORT(mcp): bReceivedTitleFiles only ever becomes true at the end of the MCP title
+	// file download, and OnlineSubsystemUT has no title file interface, so on this fork it
+	// stayed false forever and this returned on every tick. The hub therefore never built a
+	// single AUTReplicatedGameRuleset, AvailableGameRulesets stayed empty, and
+	// SUTLobbyInfoPanel::StartMatch silently did nothing when "START NEW MATCH" was clicked --
+	// no dialog, no error, nothing in the log.
+	//
+	// The Epic default rulesets are hardcoded in UUTEpicDefaultRulesets::GetEpicRulesets and
+	// are already in GameRulesets by this point, so once we have any rules at all there is
+	// nothing left to wait for.
+	const bool bHaveRules = (UTGameInstance != nullptr && UTGameInstance->GameRulesets.Num() > 0);
+	if (UTGameInstance == nullptr || GetLocalRole() != ROLE_Authority || (!UTGameInstance->bReceivedTitleFiles && !bHaveRules)) return;
+
+	UE_LOG(UT, Log, TEXT("RulesetsAreLoaded: building rulesets (titlefiles=%d, GameRulesets=%d)"),
+		UTGameInstance->bReceivedTitleFiles ? 1 : 0, UTGameInstance->GameRulesets.Num());
 
 	// Clear the timer that got us here
 	GetWorldTimerManager().ClearTimer(RuleWaitHandle);
