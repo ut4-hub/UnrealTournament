@@ -4534,6 +4534,22 @@ void AUTGameMode::NotifyLobbyGameIsReady()
 {
 	if (IsGameInstanceServer() && LobbyBeacon)
 	{
+		// UE5-PORT(hub): only send once the beacon connection to the hub is actually open.
+		// This used to fire the moment LobbyBeacon existed, roughly a second after LoadMap,
+		// before the connection completed -- so the RPC was silently dropped with
+		// "Client is absorbing remote function Lobby_NotifyInstanceIsReady ... RemoteRole is
+		// ROLE_None". The hub then never learned the instance was ready, never travelled any
+		// player to it, and reaped it as empty after LobbyInitialTimeoutTime. From the
+		// player's side a match simply never started.
+		if (LobbyBeacon->GetConnectionState() != EBeaconConnectionState::Open)
+		{
+			UE_LOG(UT, Log, TEXT("Lobby beacon not connected yet (state %d); retrying instance-ready notify."),
+				int32(LobbyBeacon->GetConnectionState()));
+			FTimerHandle RetryHandle;
+			GetWorldTimerManager().SetTimer(RetryHandle, this, &AUTGameMode::NotifyLobbyGameIsReady, 0.5f, false);
+			return;
+		}
+
 		UE_LOG(UT,Verbose,TEXT("Calling Lobby_NotifyInstanceIsReady with %s"), * GetWorld()->GetMapName());
 		LobbyBeacon->Lobby_NotifyInstanceIsReady(LobbyInstanceID, ServerInstanceGUID, GetWorld()->GetMapName());
 	}
