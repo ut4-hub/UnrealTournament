@@ -6,6 +6,7 @@
 #include "OnlineSessionSettings.h"
 #include "Interfaces/OnlineSessionInterface.h"
 #include "Online/LANBeacon.h"
+#include "Containers/Ticker.h"
 
 class FOnlineSubsystemUT;
 
@@ -84,6 +85,30 @@ private:
 	uint32 FindLANSession();
 	FString GetAccessToken() const;
 	void RegisterServerWithMaster(FName SessionName, const class FOnlineSessionSettings& Settings);
+
+	/**
+	 * Begin heartbeating the registered game server session. The master server drops any
+	 * game server whose LastUpdated is older than 1 minute (MatchmakingService.StaleAfter)
+	 * and ListAsync deletes them outright, so without this a server registers successfully
+	 * and then silently vanishes from the browser about a minute later.
+	 */
+	void StartServerHeartbeat(const FString& InUtBase, const FString& InSessionId, const FString& InToken);
+
+	/** Stop heartbeating and forget the registered session. */
+	void StopServerHeartbeat();
+
+	/** Master server session id we are keeping alive, empty when not registered. */
+	FString HeartbeatSessionId;
+	/** Bearer token used for heartbeats; refreshed when the master server rejects it. */
+	FString HeartbeatToken;
+	/** Cached "ut" service base url for heartbeat requests. */
+	FString HeartbeatUtBase;
+	/** Ticker driving the periodic heartbeat. */
+	FTSTicker::FDelegateHandle HeartbeatTickerHandle;
+	/** Guards against overlapping re-registration attempts. */
+	bool bHeartbeatReregisterInFlight = false;
+	/** Session name + settings kept so a reaped server can re-register itself. */
+	FName HeartbeatSessionName;
 
 	/**
 	 * Finishes searching over LAN and returns to hosting (if needed)
@@ -226,7 +251,10 @@ PACKAGE_SCOPE:
 
 public:
 
-	virtual ~FOnlineSessionUT() = default;
+	virtual ~FOnlineSessionUT()
+	{
+		StopServerHeartbeat();
+	}
 
 	virtual FUniqueNetIdPtr CreateSessionIdFromString(const FString& SessionIdStr) override;
 

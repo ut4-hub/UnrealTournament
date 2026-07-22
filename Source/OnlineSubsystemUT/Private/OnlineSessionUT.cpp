@@ -1426,6 +1426,81 @@ void FOnlineSessionUT::SetPortFromNetDriver(const FOnlineSubsystemUT& Subsystem,
 #endif //WITH_ENGINE
 }
 
+void FOnlineSessionUT::StopServerHeartbeat()
+{
+	if (HeartbeatTickerHandle.IsValid())
+	{
+		FTSTicker::GetCoreTicker().RemoveTicker(HeartbeatTickerHandle);
+		HeartbeatTickerHandle.Reset();
+	}
+	HeartbeatSessionId.Empty();
+	HeartbeatToken.Empty();
+	HeartbeatUtBase.Empty();
+}
+
+void FOnlineSessionUT::StartServerHeartbeat(const FString& InUtBase, const FString& InSessionId, const FString& InToken)
+{
+	StopServerHeartbeat();
+
+	HeartbeatUtBase = InUtBase;
+	HeartbeatSessionId = InSessionId;
+	HeartbeatToken = InToken;
+
+	// The master server considers a game server stale after 1 minute. Beat at 25s so a
+	// single dropped request does not take us out of the browser.
+	const float HeartbeatPeriodSeconds = 25.0f;
+
+	HeartbeatTickerHandle = FTSTicker::GetCoreTicker().AddTicker(
+		FTickerDelegate::CreateLambda([this](float) -> bool
+		{
+			if (HeartbeatSessionId.IsEmpty())
+			{
+				return false; // unregister the ticker
+			}
+
+			TSharedRef<IHttpRequest, ESPMode::ThreadSafe> Req = FHttpModule::Get().CreateRequest();
+			Req->SetURL(FString::Printf(TEXT("%s/ut/api/matchmaking/session/%s/heartbeat"), *HeartbeatUtBase, *HeartbeatSessionId));
+			Req->SetVerb(TEXT("POST"));
+			Req->SetHeader(TEXT("Authorization"), FString::Printf(TEXT("bearer %s"), *HeartbeatToken));
+			Req->SetHeader(TEXT("Content-Type"), TEXT("application/json"));
+			Req->SetContentAsString(TEXT("{}"));
+			Req->OnProcessRequestComplete().BindLambda(
+				[this](FHttpRequestPtr, FHttpResponsePtr Resp, bool bOk)
+				{
+					const int32 Code = (bOk && Resp.IsValid()) ? Resp->GetResponseCode() : 0;
+					if (Code == 200 || Code == 204)
+					{
+						return;
+					}
+
+					UE_LOG_ONLINE_SESSION(Warning, TEXT("UT Heartbeat: HTTP %d for session %s"), Code, *HeartbeatSessionId);
+
+					// 401/403 -> our bearer expired. 404 -> the master server already reaped us.
+					// Either way the cure is the same: register again from scratch, which mints a
+					// fresh token and session id and restarts this ticker.
+					if ((Code == 401 || Code == 403 || Code == 404) && !bHeartbeatReregisterInFlight)
+					{
+						bHeartbeatReregisterInFlight = true;
+						UE_LOG_ONLINE_SESSION(Warning, TEXT("UT Heartbeat: re-registering with master server"));
+
+						const FName SessionNameToRestore = HeartbeatSessionName;
+						StopServerHeartbeat();
+
+						if (FNamedOnlineSession* NamedSession = GetNamedSession(SessionNameToRestore))
+						{
+							RegisterServerWithMaster(SessionNameToRestore, NamedSession->SessionSettings);
+						}
+						bHeartbeatReregisterInFlight = false;
+					}
+				});
+			Req->ProcessRequest();
+			return true; // keep ticking
+		}),
+		HeartbeatPeriodSeconds);
+
+	UE_LOG_ONLINE_SESSION(Warning, TEXT("UT Heartbeat: started for session %s every %.0fs"), *HeartbeatSessionId, HeartbeatPeriodSeconds);
+}
+
 bool FOnlineSessionUT::IsHost(const FNamedOnlineSession& Session) const
 {
 	if (UTSubsystem->IsDedicated())
@@ -1460,6 +1535,10 @@ void FOnlineSessionUT::RegisterServerWithMaster(FName SessionName, const FOnline
 	{
 		return;
 	}
+
+	// Remembered so a heartbeat that comes back 404 (master server reaped us) can
+	// re-register the same session rather than leaving the server invisible.
+	HeartbeatSessionName = SessionName;
 
 	// Pull what UTOnlineGameSettings advertised (fall back to sensible defaults).
 	FString ServerName;
@@ -1496,7 +1575,10 @@ void FOnlineSessionUT::RegisterServerWithMaster(FName SessionName, const FOnline
 	UE_LOG_ONLINE_SESSION(Warning, TEXT("UT RegisterServer: auth (client_credentials) name='%s' port=%d max=%d"), *ServerName, Port, MaxPlayers);
 
 	AuthReq->OnProcessRequestComplete().BindLambda(
-		[UtBase, ServerName, GameMode, MaxPlayers, Port, BeaconPort](FHttpRequestPtr, FHttpResponsePtr Response, bool bOk)
+		// 'this' is captured so the nested POST handler can kick off the heartbeat. The
+		// session interface is owned by the subsystem and outlives these requests on a
+		// dedicated server, which is the only place this path runs.
+		[this, UtBase, ServerName, GameMode, MaxPlayers, Port, BeaconPort](FHttpRequestPtr, FHttpResponsePtr Response, bool bOk)
 		{
 			if (!bOk || !Response.IsValid() || Response->GetResponseCode() != 200)
 			{
@@ -1526,11 +1608,31 @@ void FOnlineSessionUT::RegisterServerWithMaster(FName SessionName, const FOnline
 			PostReq->SetHeader(TEXT("Content-Type"), TEXT("application/json"));
 			PostReq->SetContentAsString(Body);
 			PostReq->OnProcessRequestComplete().BindLambda(
-				[](FHttpRequestPtr, FHttpResponsePtr Resp, bool bOk2)
+				[this, UtBase, Token](FHttpRequestPtr, FHttpResponsePtr Resp, bool bOk2)
 				{
 					if (bOk2 && Resp.IsValid() && Resp->GetResponseCode() == 200)
 					{
-						UE_LOG_ONLINE_SESSION(Warning, TEXT("UT RegisterServer: registered with master server OK"));
+						// Pull the session id out so we can heartbeat it. Without a heartbeat the
+						// master server drops us after StaleAfter (1 minute) and we disappear from
+						// the server browser despite having registered successfully.
+						FString SessionId;
+						TSharedPtr<FJsonObject> RespJson;
+						TSharedRef<TJsonReader<>> RespReader = TJsonReaderFactory<>::Create(Resp->GetContentAsString());
+						if (FJsonSerializer::Deserialize(RespReader, RespJson) && RespJson.IsValid())
+						{
+							RespJson->TryGetStringField(TEXT("id"), SessionId);
+						}
+
+						if (SessionId.IsEmpty())
+						{
+							UE_LOG_ONLINE_SESSION(Warning, TEXT("UT RegisterServer: registered OK but no session id in response; cannot heartbeat, server will go stale in ~1 min. Body: %s"),
+								*Resp->GetContentAsString().Left(300));
+						}
+						else
+						{
+							UE_LOG_ONLINE_SESSION(Warning, TEXT("UT RegisterServer: registered with master server OK (session %s)"), *SessionId);
+							StartServerHeartbeat(UtBase, SessionId, Token);
+						}
 					}
 					else
 					{
