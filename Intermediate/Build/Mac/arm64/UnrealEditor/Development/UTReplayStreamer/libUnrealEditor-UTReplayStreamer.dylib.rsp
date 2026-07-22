@@ -1,0 +1,44 @@
+-fdiagnostics-absolute-paths
+-fdiagnostics-color
+-isysroot "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk"
+-L"/usr/lib/swift"
+-arch arm64
+-target arm64-apple-macos14.00
+-dead_strip
+-dynamiclib
+-headerpad_max_install_names
+-current_version 5.8.0
+-compatibility_version 5.8.0
+-rpath @loader_path/ -rpath @executable_path/
+"/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/System/Library/PrivateFrameworks/MultitouchSupport.framework/Versions/Current/MultitouchSupport.tbd"
+"../Binaries/Mac/libUnrealEditor-Core.dylib"
+-rpath "@loader_path/../../../Engine/Binaries/Mac"
+"../Binaries/Mac/libUnrealEditor-CoreUObject.dylib"
+"../Binaries/Mac/libUnrealEditor-Engine.dylib"
+"../Plugins/Online/OnlineSubsystem/Binaries/Mac/libUnrealEditor-OnlineSubsystem.dylib"
+-rpath "@loader_path/../../../Engine/Plugins/Online/OnlineSubsystem/Binaries/Mac"
+-rpath "@executable_path/../../../../../../Engine/Engine/Plugins/Online/OnlineSubsystem/Binaries/Mac"
+"../Plugins/Online/OnlineSubsystemUtils/Binaries/Mac/libUnrealEditor-OnlineSubsystemUtils.dylib"
+-rpath "@loader_path/../../../Engine/Plugins/Online/OnlineSubsystemUtils/Binaries/Mac"
+-rpath "@executable_path/../../../../../../Engine/Engine/Plugins/Online/OnlineSubsystemUtils/Binaries/Mac"
+"../Binaries/Mac/libUnrealEditor-Json.dylib"
+"../Binaries/Mac/libUnrealEditor-HTTP.dylib"
+"../Binaries/Mac/libUnrealEditor-NetworkReplayStreaming.dylib"
+"../Binaries/Mac/libUnrealEditor-HttpNetworkReplayStreaming.dylib"
+"../Binaries/Mac/libUnrealEditor-NullNetworkReplayStreaming.dylib"
+-framework "Cocoa"
+-framework "Carbon"
+-framework "IOKit"
+-framework "Security"
+-framework "UniformTypeIdentifiers"
+-framework "Network"
+-framework "ScreenCaptureKit"
+-framework "SystemConfiguration"
+-framework "Contacts"
+-framework "AVFoundation"
+-framework "CoreVideo"
+-framework "CoreMedia"
+-install_name "@rpath/libUnrealEditor-UTReplayStreamer.dylib"
+"../../UnrealTournament/Intermediate/Build/Mac/arm64/UnrealEditor/Development/UTReplayStreamer/UTReplayStreamer.cpp.o"
+"../../UnrealTournament/Intermediate/Build/Mac/arm64/UnrealEditor/Development/UTReplayStreamer/PerModuleInline.gen.cpp.o"
+-o "../../UnrealTournament/Binaries/Mac/libUnrealEditor-UTReplayStreamer.dylib"

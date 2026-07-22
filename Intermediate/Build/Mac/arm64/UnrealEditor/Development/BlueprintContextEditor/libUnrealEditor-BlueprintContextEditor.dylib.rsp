@@ -1,0 +1,44 @@
+-fdiagnostics-absolute-paths
+-fdiagnostics-color
+-isysroot "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk"
+-L"/usr/lib/swift"
+-arch arm64
+-target arm64-apple-macos14.00
+-dead_strip
+-dynamiclib
+-headerpad_max_install_names
+-current_version 5.8.0
+-compatibility_version 5.8.0
+-rpath @loader_path/ -rpath @executable_path/
+"/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/System/Library/PrivateFrameworks/MultitouchSupport.framework/Versions/Current/MultitouchSupport.tbd"
+"../Binaries/Mac/libUnrealEditor-UnrealEd.dylib"
+-rpath "@loader_path/../../../Engine/Binaries/Mac"
+"../Binaries/Mac/libUnrealEditor-GraphEditor.dylib"
+"../Binaries/Mac/libUnrealEditor-KismetCompiler.dylib"
+"../Binaries/Mac/libUnrealEditor-BlueprintGraph.dylib"
+"../Binaries/Mac/libUnrealEditor-InputCore.dylib"
+"../Binaries/Mac/libUnrealEditor-Core.dylib"
+"../Binaries/Mac/libUnrealEditor-CoreUObject.dylib"
+"../Binaries/Mac/libUnrealEditor-Engine.dylib"
+"../Binaries/Mac/libUnrealEditor-Slate.dylib"
+"../Binaries/Mac/libUnrealEditor-SlateCore.dylib"
+"../Binaries/Mac/libUnrealEditor-UMG.dylib"
+"../../UnrealTournament/Binaries/Mac/libUnrealEditor-BlueprintContext.dylib"
+-framework "Cocoa"
+-framework "Carbon"
+-framework "IOKit"
+-framework "Security"
+-framework "UniformTypeIdentifiers"
+-framework "Network"
+-framework "ScreenCaptureKit"
+-framework "SystemConfiguration"
+-framework "Contacts"
+-framework "AVFoundation"
+-framework "CoreVideo"
+-framework "CoreMedia"
+-install_name "@rpath/libUnrealEditor-BlueprintContextEditor.dylib"
+"../../UnrealTournament/Intermediate/Build/Mac/arm64/UnrealEditor/Development/BlueprintContextEditor/Module.BlueprintContextEditor.gen.cpp.o"
+"../../UnrealTournament/Intermediate/Build/Mac/arm64/UnrealEditor/Development/BlueprintContextEditor/K2Node_GetBlueprintContext.cpp.o"
+"../../UnrealTournament/Intermediate/Build/Mac/arm64/UnrealEditor/Development/BlueprintContextEditor/BlueprintContextEditorModule.cpp.o"
+"../../UnrealTournament/Intermediate/Build/Mac/arm64/UnrealEditor/Development/BlueprintContextEditor/PerModuleInline.gen.cpp.o"
+-o "../../UnrealTournament/Binaries/Mac/libUnrealEditor-BlueprintContextEditor.dylib"

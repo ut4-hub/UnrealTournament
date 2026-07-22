@@ -1,0 +1,19 @@
+{
+	"Targets": [
+		{
+			"Name": "UnrealTournament",
+			"Path": "../Source/UnrealTournament.Target.cs",
+			"Type": "Game"
+		},
+		{
+			"Name": "UnrealTournamentEditor",
+			"Path": "../Source/UnrealTournamentEditor.Target.cs",
+			"Type": "Editor"
+		},
+		{
+			"Name": "UnrealTournamentServer",
+			"Path": "../Source/UnrealTournamentServer.Target.cs",
+			"Type": "Server"
+		}
+	]
+}

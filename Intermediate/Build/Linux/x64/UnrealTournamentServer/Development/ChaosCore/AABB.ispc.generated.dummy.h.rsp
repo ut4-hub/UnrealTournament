@@ -1,0 +1,17 @@
+"Runtime/Experimental/ChaosCore/Private/Chaos/AABB.ispc"
+-h "../../UnrealTournament/Intermediate/Build/Linux/x64/UnrealTournamentServer/Development/ChaosCore/AABB.ispc.generated.dummy.h"
+-MMM "../../UnrealTournament/Intermediate/Build/Linux/x64/UnrealTournamentServer/Development/ChaosCore/AABB.ispc.txt"
+--target-os=linux
+--arch=x86-64
+--target=avx512skx-i32x8,avx2,avx,sse4
+--emit-obj
+-I"."
+-I"Runtime/Experimental/ChaosCore/Private"
+-I"Runtime/Experimental/ChaosCore/Public"
+-I"Runtime/Core/Public"
+-I"Runtime/Core/Internal"
+-I"Runtime/TraceLog/Public"
+-I"Runtime/AutoRTFM/Public"
+-I"../../UnrealTournament/Intermediate/Build/Linux/x64/UnrealTournamentServer/Development/Core"
+-I"ThirdParty/GuidelinesSupportLibrary/GSL-1144/include"
+-I"ThirdParty/AtomicQueue"

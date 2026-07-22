@@ -1,0 +1,18 @@
+-fdiagnostics-absolute-paths
+-fdiagnostics-color
+-isysroot "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk"
+-L"/usr/lib/swift"
+-arch arm64
+-target arm64-apple-macos14.00
+-dead_strip
+-dynamiclib
+-headerpad_max_install_names
+-current_version 5.8.0
+-compatibility_version 5.8.0
+-rpath @loader_path/ -rpath @executable_path/
+-undefined dynamic_lookup
+-Wl,-no_fixup_chains
+-install_name "@rpath/libUnrealEditor-UTReplayStreamer.dylib"
+"../../UnrealTournament/Intermediate/Build/Mac/arm64/UnrealEditor/Development/UTReplayStreamer/UTReplayStreamer.cpp.o"
+"../../UnrealTournament/Intermediate/Build/Mac/arm64/UnrealEditor/Development/UTReplayStreamer/PerModuleInline.gen.cpp.o"
+-o "../../UnrealTournament/Intermediate/Build/Mac/arm64/libUnrealEditor/Development/Stubs/libUnrealEditor-UTReplayStreamer.dylib"

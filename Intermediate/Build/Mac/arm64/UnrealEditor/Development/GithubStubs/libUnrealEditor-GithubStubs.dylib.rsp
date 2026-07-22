@@ -1,0 +1,36 @@
+-fdiagnostics-absolute-paths
+-fdiagnostics-color
+-isysroot "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk"
+-L"/usr/lib/swift"
+-arch arm64
+-target arm64-apple-macos14.00
+-dead_strip
+-dynamiclib
+-headerpad_max_install_names
+-current_version 5.8.0
+-compatibility_version 5.8.0
+-rpath @loader_path/ -rpath @executable_path/
+"/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/System/Library/PrivateFrameworks/MultitouchSupport.framework/Versions/Current/MultitouchSupport.tbd"
+"../Binaries/Mac/libUnrealEditor-Core.dylib"
+-rpath "@loader_path/../../../Engine/Binaries/Mac"
+"../Binaries/Mac/libUnrealEditor-CoreUObject.dylib"
+"../Binaries/Mac/libUnrealEditor-Engine.dylib"
+-framework "Cocoa"
+-framework "Carbon"
+-framework "IOKit"
+-framework "Security"
+-framework "UniformTypeIdentifiers"
+-framework "Network"
+-framework "ScreenCaptureKit"
+-framework "SystemConfiguration"
+-framework "Contacts"
+-framework "AVFoundation"
+-framework "CoreVideo"
+-framework "CoreMedia"
+-install_name "@rpath/libUnrealEditor-GithubStubs.dylib"
+"../../UnrealTournament/Intermediate/Build/Mac/arm64/UnrealEditor/Development/GithubStubs/Module.GithubStubs.gen.cpp.o"
+"../../UnrealTournament/Intermediate/Build/Mac/arm64/UnrealEditor/Development/GithubStubs/McpStubs.cpp.o"
+"../../UnrealTournament/Intermediate/Build/Mac/arm64/UnrealEditor/Development/GithubStubs/GithubStubs.cpp.o"
+"../../UnrealTournament/Intermediate/Build/Mac/arm64/UnrealEditor/Development/GithubStubs/SocialStyle.cpp.o"
+"../../UnrealTournament/Intermediate/Build/Mac/arm64/UnrealEditor/Development/GithubStubs/PerModuleInline.gen.cpp.o"
+-o "../../UnrealTournament/Binaries/Mac/libUnrealEditor-GithubStubs.dylib"
