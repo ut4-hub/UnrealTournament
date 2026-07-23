@@ -3885,10 +3885,30 @@ void UUTLocalPlayer::AcquireContent(TArray<FPackageRedirectReference>& Redirects
 	UUTGameViewportClient* UTGameViewport = Cast<UUTGameViewportClient>(ViewportClient);
 	if (UTGameViewport)
 	{
+		// UE5-PORT(dlc): map paks are per-platform (DM-Foo-LinuxNoEditor / -MacNoEditor /
+		// -WindowsNoEditor). A hub advertises a redirect for every platform, so without this
+		// filter a client downloads every platform's pak and only one is usable. Skip any
+		// redirect tagged for a different platform than the one we are running on.
+		const FString ThisPlatformTag = FString(FPlatformProperties::PlatformName()) + TEXT("NoEditor");
+		static const TCHAR* KnownPlatformTags[] = { TEXT("LinuxNoEditor"), TEXT("MacNoEditor"), TEXT("WindowsNoEditor"), TEXT("LinuxServer") };
 		for (int32 i = 0; i < Redirects.Num(); i++)
 		{
 			if (Redirects[i].PackageName.IsEmpty())
 			{
+				continue;
+			}
+			bool bForeignPlatform = false;
+			for (const TCHAR* Tag : KnownPlatformTags)
+			{
+				if (Redirects[i].PackageName.Contains(Tag) && !Redirects[i].PackageName.Contains(ThisPlatformTag))
+				{
+					bForeignPlatform = true;
+					break;
+				}
+			}
+			if (bForeignPlatform)
+			{
+				UE_LOG(UT, Log, TEXT("AcquireContent: skipping %s (not for %s)"), *Redirects[i].PackageName, *ThisPlatformTag);
 				continue;
 			}
 			const bool bExists = ContentExists(Redirects[i]);
