@@ -105,17 +105,22 @@ bool FOnlineIdentityUT::LoginInternal(int32 LocalUserNum, const FOnlineAccountCr
 
 	const FString Username = AccountCredentials.Id;
 	const FString Password = AccountCredentials.Token;
-	if (Username.IsEmpty() || Password.IsEmpty())
+	// UE5-PORT(remember-me): the game sends Type="refresh" with the saved refresh token
+	// (passed as Token) to re-auth silently on launch; otherwise it's a password login.
+	const bool bRefreshGrant = AccountCredentials.Type == TEXT("refresh");
+	if (bRefreshGrant ? Password.IsEmpty() : (Username.IsEmpty() || Password.IsEmpty()))
 	{
-		InCompletionDelegate.Execute(LocalUserNum, false, *FUniqueNetIdUT::EmptyId(), TEXT("Missing username or password"));
+		InCompletionDelegate.Execute(LocalUserNum, false, *FUniqueNetIdUT::EmptyId(), TEXT("Missing credentials"));
 		return false;
 	}
 
 	// UT4 game client credentials the master server recognizes (ClientIdentification.Game).
 	const FString BasicAuth = FBase64::Encode(TEXT("1252412dc7704a9690f6ea4611bc81ee:2ca0c925b4674852bff92b26f8322434"));
 	const FString Url = UTSubsystem->GetServiceBaseUrl(TEXT("account")) + TEXT("/account/api/oauth/token");
-	const FString Body = FString::Printf(TEXT("grant_type=password&username=%s&password=%s"),
-		*FGenericPlatformHttp::UrlEncode(Username), *FGenericPlatformHttp::UrlEncode(Password));
+	const FString Body = bRefreshGrant
+		? FString::Printf(TEXT("grant_type=refresh_token&refresh_token=%s"), *FGenericPlatformHttp::UrlEncode(Password))
+		: FString::Printf(TEXT("grant_type=password&username=%s&password=%s"),
+			*FGenericPlatformHttp::UrlEncode(Username), *FGenericPlatformHttp::UrlEncode(Password));
 
 	TSharedRef<IHttpRequest, ESPMode::ThreadSafe> Req = FHttpModule::Get().CreateRequest();
 	Req->SetURL(Url);
@@ -124,7 +129,7 @@ bool FOnlineIdentityUT::LoginInternal(int32 LocalUserNum, const FOnlineAccountCr
 	Req->SetHeader(TEXT("Content-Type"), TEXT("application/x-www-form-urlencoded"));
 	Req->SetContentAsString(Body);
 
-	UE_LOG_ONLINE_IDENTITY(Warning, TEXT("UT login: POST %s (user=%s)"), *Url, *Username);
+	UE_LOG_ONLINE_IDENTITY(Verbose, TEXT("UT login: POST %s (user=%s)"), *Url, *Username);
 
 	Req->OnProcessRequestComplete().BindLambda(
 		[this, LocalUserNum, InCompletionDelegate](FHttpRequestPtr, FHttpResponsePtr Response, bool bOk)
@@ -149,17 +154,25 @@ bool FOnlineIdentityUT::LoginInternal(int32 LocalUserNum, const FOnlineAccountCr
 			const FString AccessToken = Json->GetStringField(TEXT("access_token"));
 			FString DisplayName;
 			Json->TryGetStringField(TEXT("displayName"), DisplayName);
+			// UE5-PORT(remember-me): capture the refresh token so the game can persist it
+			// (UTLocalPlayer reads GetAuthAttribute("refresh_token")) and silently re-auth next launch.
+			FString RefreshToken;
+			Json->TryGetStringField(TEXT("refresh_token"), RefreshToken);
 
 			const FUniqueNetIdRef NewUserId = FUniqueNetIdUT::Create(AccountId);
 			TSharedRef<FUserOnlineAccountUT> Account = MakeShareable(new FUserOnlineAccountUT(AccountId));
 			Account->UserAttributes.Add(USER_ATTR_ID, AccountId);
 			Account->SetUserAttribute(TEXT("access_token"), AccessToken);
 			Account->SetUserAttribute(USER_ATTR_DISPLAYNAME, DisplayName.IsEmpty() ? AccountId : DisplayName);
+			if (!RefreshToken.IsEmpty())
+			{
+				Account->AdditionalAuthData.Add(TEXT("refresh_token"), RefreshToken);
+			}
 
 			UserAccounts.Add(NewUserId, Account);
 			UserIds.Add(LocalUserNum, NewUserId);
 
-			UE_LOG_ONLINE_IDENTITY(Warning, TEXT("UT login OK: %s (%s)"), *DisplayName, *AccountId);
+			UE_LOG_ONLINE_IDENTITY(Verbose, TEXT("UT login OK: %s (%s)"), *DisplayName, *AccountId);
 			InCompletionDelegate.Execute(LocalUserNum, true, *NewUserId, FString());
 		});
 

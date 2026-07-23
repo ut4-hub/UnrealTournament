@@ -372,6 +372,28 @@ FText UUTLocalPlayer::GetAccountSummary() const
 *
 * @Comments
 */
+// UE5-PORT(remember-me): credentials are stored per login-server endpoint so switching
+// master servers preserves each server's saved login. The endpoint identity is the
+// user-entered master URL ([OnlineSubsystemUT]MasterServerOverride in GameUserSettings.ini --
+// the same value FOnlineSubsystemUT::GetServiceBaseUrl resolves against). We sanitize it into
+// an ini-safe key suffix; an unset master URL maps to "default".
+static FString GetRememberMeEndpointKey()
+{
+	FString Ep;
+	GConfig->GetString(TEXT("OnlineSubsystemUT"), TEXT("MasterServerOverride"), Ep, GGameUserSettingsIni);
+	Ep.TrimStartAndEndInline();
+	if (Ep.IsEmpty())
+	{
+		Ep = TEXT("default");
+	}
+	FString Key;
+	for (const TCHAR C : Ep)
+	{
+		Key.AppendChar(FChar::IsAlnum(C) ? C : TEXT('_'));
+	}
+	return Key;
+}
+
 void UUTLocalPlayer::PlayerAdded(class UGameViewportClient* InViewportClient, int32 InControllerID)
 {
 #if !UE_SERVER
@@ -402,11 +424,37 @@ void UUTLocalPlayer::PlayerAdded(class UGameViewportClient* InViewportClient, in
 			// Initialize the Online Subsystem for this player
 			InitializeOnlineSubsystem();
 
+			// UE5-PORT(remember-me): SaveConfig() doesn't persist here, so we mirror the creds in
+			// GameUserSettings.ini. Load them for the current login-server endpoint (the master URL
+			// persists across launches), falling back to the global last-used keys so existing saves
+			// and first-run-after-upgrade still auto-login.
+			{
+				const FString EpKey = GetRememberMeEndpointKey();
+				GConfig->GetString(TEXT("UT.RememberMe"), *(FString(TEXT("Login_")) + EpKey), LastEpicIDLogin, GGameUserSettingsIni);
+				GConfig->GetString(TEXT("UT.RememberMe"), *(FString(TEXT("Token_")) + EpKey), LastEpicRememberMeToken, GGameUserSettingsIni);
+				if (LastEpicIDLogin.IsEmpty() || LastEpicRememberMeToken.IsEmpty())
+				{
+					GConfig->GetString(TEXT("UT.RememberMe"), TEXT("LastEpicIDLogin"), LastEpicIDLogin, GGameUserSettingsIni);
+					GConfig->GetString(TEXT("UT.RememberMe"), TEXT("LastEpicRememberMeToken"), LastEpicRememberMeToken, GGameUserSettingsIni);
+				}
+			}
+
 			if ( FParse::Param(FCommandLine::Get(), TEXT("playoffline")))
 			{
 				LoginPhase = ELoginPhase::Offline;
 				bPlayingOffline = true;
 				bInitialSignInAttempt = false;
+			}
+			// UE5-PORT(remember-me): if a refresh token was saved last session (cleared on explicit
+			// logout), silently sign back in to the last login. Takes priority over the generic
+			// command-line AutoLogin below. The identity interface is valid synchronously after
+			// InitializeOnlineSubsystem(), so this fires as soon as the menu is up.
+			else if (LastEpicIDLogin != TEXT("") && LastEpicRememberMeToken != TEXT("") && !FParse::Param(FCommandLine::Get(), TEXT("skiplastid")))
+			{
+				bInitialSignInAttempt = false;
+				LoginPhase = ELoginPhase::Auth;
+				UE_LOG(LogOnline, Log, TEXT("UTLocalPlayer: remember-me auto-login as %s"), *LastEpicIDLogin);
+				LoginOnline(LastEpicIDLogin, LastEpicRememberMeToken, true, true);
 			}
 			else if (OnlineIdentityInterface.IsValid())
 			{
@@ -415,7 +463,7 @@ void UUTLocalPlayer::PlayerAdded(class UGameViewportClient* InViewportClient, in
 				{
 					LoginPhase = ELoginPhase::Auth;
 				}
-				else
+else
 				{
 					bInitialSignInAttempt = false;
 				}
@@ -987,6 +1035,19 @@ void UUTLocalPlayer::Logout()
 {
 	bIsPendingProfileLoadFromMCP = false;
 	bIsPendingProgressionLoadFromMCP = false;
+	// UE5-PORT(remember-me): an explicit logout must stop the next-launch auto-login, so clear the
+	// saved credentials -- both the global last-used keys and the current endpoint's per-server copy.
+	LastEpicIDLogin = TEXT("");
+	LastEpicRememberMeToken = TEXT("");
+	SaveConfig();
+	{
+		const FString EpKey = GetRememberMeEndpointKey();
+		GConfig->SetString(TEXT("UT.RememberMe"), TEXT("LastEpicIDLogin"), TEXT(""), GGameUserSettingsIni);
+		GConfig->SetString(TEXT("UT.RememberMe"), TEXT("LastEpicRememberMeToken"), TEXT(""), GGameUserSettingsIni);
+		GConfig->SetString(TEXT("UT.RememberMe"), *(FString(TEXT("Login_")) + EpKey), TEXT(""), GGameUserSettingsIni);
+		GConfig->SetString(TEXT("UT.RememberMe"), *(FString(TEXT("Token_")) + EpKey), TEXT(""), GGameUserSettingsIni);
+		GConfig->Flush(false, GGameUserSettingsIni);
+	}
 
 	if (IsLoggedIn() && OnlineIdentityInterface.IsValid())
 	{
@@ -1058,6 +1119,17 @@ void UUTLocalPlayer::OnLoginComplete(int32 LocalUserNum, bool bWasSuccessful, co
 			LastEpicIDLogin = PendingLoginUserName;
 			LastEpicRememberMeToken = RememberMeToken;
 			SaveConfig();
+			// UE5-PORT(remember-me): persist creds to GameUserSettings.ini (SaveConfig above doesn't stick).
+			// Write both the global "last used" keys (default auto-login) and a per-endpoint copy keyed
+			// by the login server, so switching master servers preserves each server's login.
+			{
+				const FString EpKey = GetRememberMeEndpointKey();
+				GConfig->SetString(TEXT("UT.RememberMe"), TEXT("LastEpicIDLogin"), *LastEpicIDLogin, GGameUserSettingsIni);
+				GConfig->SetString(TEXT("UT.RememberMe"), TEXT("LastEpicRememberMeToken"), *LastEpicRememberMeToken, GGameUserSettingsIni);
+				GConfig->SetString(TEXT("UT.RememberMe"), *(FString(TEXT("Login_")) + EpKey), *LastEpicIDLogin, GGameUserSettingsIni);
+				GConfig->SetString(TEXT("UT.RememberMe"), *(FString(TEXT("Token_")) + EpKey), *LastEpicRememberMeToken, GGameUserSettingsIni);
+				GConfig->Flush(false, GGameUserSettingsIni);
+			}
 
 			// Now download initial profiles.
 			TSharedPtr<const FUniqueNetId> UserId = UniqueID.AsShared(); // param is const FUniqueNetId&
