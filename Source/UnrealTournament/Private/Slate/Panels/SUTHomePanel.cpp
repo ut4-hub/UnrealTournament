@@ -532,10 +532,10 @@ TSharedRef<SWidget> SUTHomePanel::BuildHomePanel()
 							]
 							+SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Bottom).Padding(0.0f,0.0f,0.0f,10.0f)
 							[
-								SNew(SBox).WidthOverride(400).HAlign(HAlign_Right)
+								SNew(SBox).WidthOverride(700).HAlign(HAlign_Right)
 								[
 									SNew(STextBlock)
-									.Text(FText::Format(NSLOCTEXT("Common","VersionFormat","Build {0}"), FText::FromString(BuildVersion)))
+									.Text(FText::Format(NSLOCTEXT("Common","VersionFormat","Build {0}  •  UE5.8  •  {1}"), FText::FromString(BuildVersion), FText::FromString(ANSI_TO_TCHAR(__DATE__))))
 									.TextStyle(SUTStyle::Get(), "UT.Font.NormalText.Small.Bold")
 									.ColorAndOpacity(FLinearColor(1.0f, 0.412f, 0.027f, 1.0f))
 								]
