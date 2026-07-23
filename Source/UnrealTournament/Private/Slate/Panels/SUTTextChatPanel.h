@@ -132,6 +132,29 @@ public:
 					Text = FText::Format(NSLOCTEXT("SUTTextChatPanel","TextFormatB","<UT.Font.Chat.Name>{0}</>:   {1}"), SenderName, FText::FromString(ChatMessage->Message));
 				}
 
+				// Pick the message body style. Team chat is tinted by the sender's team
+				// (TeamNum 0 == Red, 1 == Blue) using the SUTStyle team chat styles.
+				FName MessageStyle = TEXT("UT.Font.Chat.Text");
+				if (ChatMessage->Type == ChatDestinations::Whisper)
+				{
+					MessageStyle = TEXT("UT.Font.Chat.Text.Whisper");
+				}
+				else if (ChatMessage->Type == ChatDestinations::Team)
+				{
+					if (ChatMessage->TeamNum == 0)
+					{
+						MessageStyle = TEXT("UT.Font.Chat.Text.Team.Red");
+					}
+					else if (ChatMessage->TeamNum == 1)
+					{
+						MessageStyle = TEXT("UT.Font.Chat.Text.Team.Blue");
+					}
+					else
+					{
+						MessageStyle = TEXT("UT.Font.Chat.Text.Team");
+					}
+				}
+
 				ChatBox->AddSlot()
 				.AutoHeight()
 				.Padding(0.0,0.0,0.0,0.0)
@@ -159,7 +182,7 @@ public:
 							[
 								SNew(SRichTextBlock)
 								.Text(Text)
-								.TextStyle(SUTStyle::Get(), (ChatMessage->Type == ChatDestinations::Whisper) ? "UT.Font.Chat.Text.Whisper" : "UT.Font.Chat.Text")
+								.TextStyle(SUTStyle::Get(), MessageStyle)
 								.DecoratorStyleSet(&SUTStyle::Get())
 								.AutoWrapText(true)
 							]
