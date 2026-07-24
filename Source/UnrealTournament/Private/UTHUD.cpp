@@ -1493,6 +1493,25 @@ EInputMode::Type AUTHUD::GetInputMode_Implementation() const
 			AUTPlayerState* UTPlayerState = UTPlayerOwner->UTPlayerState;
 			if (UTPlayerState && (UTPlayerState->IsOnlyASpectator() || UTPlayerState->bOutOfLives) )
 			{
+				// PORTFIX instrumentation (mouse-look): this spectator/death path returns EIM_UIOnly
+				// (NoCapture -> dead mouse-look) when !bShowScores, bypassing AreMenusOpen entirely.
+				// Log why so a live match names the trigger (e.g. a disconnect/failed respawn over
+				// playit UDP leaving the DM player flagged spectator/out-of-lives). Throttled ~0.5Hz.
+				{
+					static double LastGIMDiag = -100.0;
+					const double Now = GetWorld() ? GetWorld()->GetTimeSeconds() : 0.0;
+					if (Now - LastGIMDiag > 2.0)
+					{
+						LastGIMDiag = Now;
+						UE_LOG(UT, Warning, TEXT("PORTFIX GetInputMode spectator/death path: IsOnlyASpectator=%d bOutOfLives=%d bShowScores=%d bSpectatorMouseChangesView=%d HasPawn=%d -> %s"),
+							UTPlayerState->IsOnlyASpectator() ? 1 : 0,
+							UTPlayerState->bOutOfLives ? 1 : 0,
+							bShowScores ? 1 : 0,
+							UTPlayerOwner->bSpectatorMouseChangesView ? 1 : 0,
+							(UTPlayerOwner->GetPawn() != nullptr) ? 1 : 0,
+							(bShowScores || UTPlayerOwner->bSpectatorMouseChangesView) ? TEXT("GameOnly") : TEXT("UIOnly"));
+					}
+				}
 				if (bShowScores || UTPlayerOwner->bSpectatorMouseChangesView)
 				{
 					return EInputMode::EIM_GameOnly;

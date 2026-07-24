@@ -4068,13 +4068,16 @@ void AUTPlayerState::PostRenderFor(APlayerController* PC, UCanvas* Canvas, FVect
 		float TextXL, YL;
 		float Scale = Canvas->ClipX / 1920.f;
 		UFont* ChatFont = AUTHUD::StaticClass()->GetDefaultObject<AUTHUD>()->ChatFont;
-		Canvas->TextSize(ChatFont, GetPlayerName(), TextXL, YL, Scale, Scale);
+		// GetPlayerName() returns an FString by value; fetch once and reuse for both the measure and draw.
+		const FString PlayerName = GetPlayerName();
+		Canvas->TextSize(ChatFont, PlayerName, TextXL, YL, Scale, Scale);
 		if (!bDrawNameOnDeathIndicator)
 		{
 			TextXL = 1.0f;
 		}
+		static const FString BarWidthRef(TEXT("AAAWWW"));
 		float BarWidth, Y;
-		Canvas->TextSize(ChatFont, FString("AAAWWW"), BarWidth, Y, Scale, Scale);
+		Canvas->TextSize(ChatFont, BarWidthRef, BarWidth, Y, Scale, Scale);
 		float MaxBarWidth = 2.f*BarWidth;
 		float TextScaling = FMath::Min(1.f, MaxBarWidth / TextXL);
 		TextXL *= TextScaling;
@@ -4113,7 +4116,7 @@ void AUTPlayerState::PostRenderFor(APlayerController* PC, UCanvas* Canvas, FVect
 			
 				FLinearColor BeaconTextColor = FLinearColor::White;
 				BeaconTextColor.A = 0.8f * CenterFade;
-				FUTCanvasTextItem TextItem(FVector2D(FMath::TruncToFloat(Canvas->OrgX + XPos + 0.5f*(XL - TextXL)), FMath::TruncToFloat(Canvas->OrgY + YPos - 1.2f*YL)), FText::FromString(GetPlayerName()), ChatFont, BeaconTextColor, NULL);
+				FUTCanvasTextItem TextItem(FVector2D(FMath::TruncToFloat(Canvas->OrgX + XPos + 0.5f*(XL - TextXL)), FMath::TruncToFloat(Canvas->OrgY + YPos - 1.2f*YL)), FText::FromString(PlayerName), ChatFont, BeaconTextColor, NULL);
 				TextItem.Scale = FVector2D(TextScaling*Scale, TextScaling*Scale);
 				TextItem.BlendMode = SE_BLEND_Translucent;
 				FLinearColor ShadowColor = FLinearColor::Black;

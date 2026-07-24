@@ -936,6 +936,28 @@ void UUTProfileSettings::ApplyInputSettings(UUTLocalPlayer* ProfilePlayer)
 		InputSettings->SaveConfig();
 	}
 
+	// UE5-PORT safety net: mouse-look (Turn<-MouseX, LookUp<-MouseY) is not user-rebindable and lives
+	// in DefaultInput.ini, but a degenerate/badly-deserialized profile could strip it during the rebuild
+	// above. Restore it from defaults if it went missing so look is never dead while WASD/fire survive.
+	{
+		bool bHasTurn = false, bHasLookUp = false;
+		for (const FInputAxisKeyMapping& M : PlayerInput->AxisMappings)
+		{
+			if (M.AxisName == FName(TEXT("Turn")) && M.Key == EKeys::MouseX) { bHasTurn = true; }
+			if (M.AxisName == FName(TEXT("LookUp")) && M.Key == EKeys::MouseY) { bHasLookUp = true; }
+		}
+		if (!bHasTurn)
+		{
+			UE_LOG(UT, Warning, TEXT("PORTFIX: mouse look-axis 'Turn' missing; restoring MouseX binding"));
+			PlayerInput->AxisMappings.Add(FInputAxisKeyMapping(FName(TEXT("Turn")), EKeys::MouseX, 1.0f));
+		}
+		if (!bHasLookUp)
+		{
+			UE_LOG(UT, Warning, TEXT("PORTFIX: mouse look-axis 'LookUp' missing; restoring MouseY binding"));
+			PlayerInput->AxisMappings.Add(FInputAxisKeyMapping(FName(TEXT("LookUp")), EKeys::MouseY, -1.0f));
+		}
+	}
+
 	PlayerInput->ForceRebuildingKeyMaps(false);
 
 	AUTPlayerController* PlayerController = Cast<AUTPlayerController>(BasePlayerController);

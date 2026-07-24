@@ -110,6 +110,7 @@ UUTLocalPlayer::UUTLocalPlayer(const class FObjectInitializer& ObjectInitializer
 	EarnedStars = 0;
 
 	CloudProfileMagicNumberVersion1 = 0xBEEF0001;
+	CloudProfileMagicNumberVersion2 = 0xBEEF0002;
 	CloudProfileUE4VerForUnversionedProfile = 452;
 	McpProfileManager = nullptr;
 	bShowingFriendsMenu = false;
@@ -861,33 +862,79 @@ bool UUTLocalPlayer::AreMenusOpen()
 #if !UE_SERVER
 	// TODO: Ugly hack.  We don't have a good way right now to notify the player controller that UMG wants input.  So I hack it here for
 	// tutorial menu.  Need to add a better way next build.
-	TArray<UUserWidget*> UMGWidgets;
-	UWidgetBlueprintLibrary::GetAllWidgetsOfClass(GetWorld(), UMGWidgets, UUserWidget::StaticClass(), true);
-	bool UMGWidgetsPresent = false;
-	for (int32 i = 0; i < UMGWidgets.Num(); i++)
-	{
-		if (UMGWidgets[i]->GetName().Contains(TEXT("TutFinishScreenWidget_C"),ESearchCase::IgnoreCase))
-		{
-			UMGWidgetsPresent = true;
-			break;
-		}
-
-		if (UMGWidgets[i]->IsInteractable())
-		{
-			UMGWidgetsPresent = true;
-		}
-	}
-	
 	// PORTFIX: HideMenu can bail during the loading movie and leave DesktopSlateWidget
 	// (main menu) valid after spawning into a match, so AreMenusOpen stays true and input
 	// is stuck in UIOnly (no mouse capture). Ignore the stale main menu once the player has
 	// a pawn (actively in gameplay). The ESC in-game menu uses OpenDialogs, not this widget.
 	const bool bSpawnedInMatch = (PlayerController != nullptr && PlayerController->GetPawn() != nullptr);
-	return (DesktopSlateWidget.IsValid() && !bSpawnedInMatch)
+
+	// PORTFIX (mouse-look): a "Connecting..." dialog (SUTMessageBoxDialog) left over from a prior join
+	// attempt -- e.g. the user tried the hub first and its reservation beacon timed out -- stays in
+	// OpenDialogs and keeps input stuck in UIOnly (viewport NoCapture -> cursor unlocked -> dead
+	// mouse-look) even after we've spawned into the actual match. Once a pawn is possessed the connecting
+	// dialog is stale, so dismiss it (this also clears the dangling on-screen "Connecting..." box).
+	if (bSpawnedInMatch && ConnectingDialog.IsValid())
+	{
+		CloseConnectingDialog();
+	}
+
+	TArray<UUserWidget*> UMGWidgets;
+	UWidgetBlueprintLibrary::GetAllWidgetsOfClass(GetWorld(), UMGWidgets, UUserWidget::StaticClass(), true);
+	bool bTutFinishScreen = false;
+	bool bInteractableUMG = false;
+	for (int32 i = 0; i < UMGWidgets.Num(); i++)
+	{
+		if (UMGWidgets[i]->GetName().Contains(TEXT("TutFinishScreenWidget_C"),ESearchCase::IgnoreCase))
+		{
+			bTutFinishScreen = true;
+			break;
+		}
+
+		if (UMGWidgets[i]->IsInteractable())
+		{
+			bInteractableUMG = true;
+		}
+	}
+
+	// PORTFIX (mouse-look): once actively possessing a pawn in a match, a stray interactable HUD UMG
+	// widget must NOT count as an open menu. It did, which forced input to UIOnly -> viewport NoCapture
+	// -> the cursor unlocked -> no mouse-movement deltas -> dead mouse-look (WASD/fire, which are key
+	// events, were unaffected). Genuine menus (TutFinishScreen, OpenDialogs, LoginDialog, QuickChat,
+	// DesktopSlateWidget) are still honored -- this only drops the generic IsInteractable() false
+	// positive during live gameplay, mirroring the DesktopSlateWidget guard above.
+	const bool bUMGMenu = bTutFinishScreen || (bInteractableUMG && !bSpawnedInMatch);
+
+	const bool bMenusOpen = (DesktopSlateWidget.IsValid() && !bSpawnedInMatch)
 		|| (LoginDialog.IsValid() && !IsLoggedIn())
 		|| QuickChatWindow.IsValid()
 		|| OpenDialogs.Num() > 0
-		|| UMGWidgetsPresent;
+		|| bUMGMenu;
+
+	// PORTFIX diag (throttled ~0.5Hz): if we STILL report menus-open while actively possessing a pawn,
+	// log which condition forced it so a live match can pin any remaining mouse-look-dead cause.
+	if (bMenusOpen && bSpawnedInMatch && GetWorld() != nullptr)
+	{
+		static double LastMenuDiagTime = -100.0;
+		const double Now = GetWorld()->GetTimeSeconds();
+		if (Now - LastMenuDiagTime > 2.0)
+		{
+			LastMenuDiagTime = Now;
+			FString DlgTypes;
+			for (const TSharedPtr<SUTDialogBase>& D : OpenDialogs)
+			{
+				if (D.IsValid()) { DlgTypes += D->GetType().ToString() + TEXT(" "); }
+			}
+			UE_LOG(UT, Warning, TEXT("PORTFIX AreMenusOpen TRUE in-match: Desktop=%d Login=%d QuickChat=%d Dialogs=%d [%s] TutFinish=%d InteractUMG=%d"),
+				DesktopSlateWidget.IsValid() ? 1 : 0,
+				(LoginDialog.IsValid() && !IsLoggedIn()) ? 1 : 0,
+				QuickChatWindow.IsValid() ? 1 : 0,
+				OpenDialogs.Num(),
+				*DlgTypes,
+				bTutFinishScreen ? 1 : 0,
+				bInteractableUMG ? 1 : 0);
+		}
+	}
+	return bMenusOpen;
 #endif
 
 	return false;
@@ -1782,7 +1829,17 @@ UUTProfileSettings* UUTLocalPlayer::CreateProfileSettingsObject(const TArray<uin
 	// In 4.12, Serialization has been modified and we need the FArchive to use the right serialization path
 	uint32 PossibleMagicNumber;
 	Ar << PossibleMagicNumber;
-	if (CloudProfileMagicNumberVersion1 == PossibleMagicNumber)
+	if (CloudProfileMagicNumberVersion2 == PossibleMagicNumber)
+	{
+		// UE5-PORT: full version (UE4 + UE5). Without the UE5 component the tagged-property
+		// reader misparses UE5-written data and every field zeroes out.
+		int32 CloudProfileUE4Ver = 0;
+		int32 CloudProfileUE5Ver = 0;
+		Ar << CloudProfileUE4Ver;
+		Ar << CloudProfileUE5Ver;
+		Ar.SetUEVer(FPackageFileVersion(CloudProfileUE4Ver, (EUnrealEngineObjectUE5Version)CloudProfileUE5Ver));
+	}
+	else if (CloudProfileMagicNumberVersion1 == PossibleMagicNumber)
 	{
 		int32 CloudProfileUE4Ver;
 		Ar << CloudProfileUE4Ver;
@@ -1947,15 +2004,24 @@ void UUTLocalPlayer::OnReadProgressionComplete(bool bWasSuccessful, const FUniqu
 			// In 4.12, Serialization has been modified and we need the FArchive to use the right serialization path
 			uint32 PossibleMagicNumber;
 			Ar << PossibleMagicNumber;
-			if (CloudProfileMagicNumberVersion1 == PossibleMagicNumber)
+			if (CloudProfileMagicNumberVersion2 == PossibleMagicNumber)
+			{
+				// UE5-PORT: full version (UE4 + UE5) — see CreateProfileSettingsObject.
+				int32 CloudProfileUE4Ver = 0;
+				int32 CloudProfileUE5Ver = 0;
+				Ar << CloudProfileUE4Ver;
+				Ar << CloudProfileUE5Ver;
+				Ar.SetUEVer(FPackageFileVersion(CloudProfileUE4Ver, (EUnrealEngineObjectUE5Version)CloudProfileUE5Ver));
+			}
+			else if (CloudProfileMagicNumberVersion1 == PossibleMagicNumber)
 			{
 				int32 CloudProfileUE4Ver;
 				Ar << CloudProfileUE4Ver;
 				if (Ar.UEVer().FileVersionUE4 < CloudProfileUE4Ver)
 				{
 #if !UE_SERVER
-					ShowMessage(NSLOCTEXT("UTLocalPlayer", "ProfileTooNewTitle", "Profile Version Unsupported"), 
-						        NSLOCTEXT("UTLocalPlayer", "ProfileTooNew", "Your profile is from a newer version of Unreal Tournament, we could not load your progression data."), 
+					ShowMessage(NSLOCTEXT("UTLocalPlayer", "ProfileTooNewTitle", "Profile Version Unsupported"),
+						        NSLOCTEXT("UTLocalPlayer", "ProfileTooNew", "Your profile is from a newer version of Unreal Tournament, we could not load your progression data."),
 								UTDIALOG_BUTTON_OK, FDialogResultDelegate(), FVector2D(0.4, 0.25));
 #endif
 					InitializeSocial();
@@ -2078,9 +2144,12 @@ void UUTLocalPlayer::SaveProfileSettings()
 			TArray<uint8> FileContents;
 			FMemoryWriter MemoryWriter(FileContents, true);
 			FObjectAndNameAsStringProxyArchive Ar(MemoryWriter, false);
-			Ar << CloudProfileMagicNumberVersion1;
+			// UE5-PORT: V2 persists BOTH version components so the profile round-trips losslessly.
+			Ar << CloudProfileMagicNumberVersion2;
 			int32 UE4Ver = Ar.UEVer().FileVersionUE4;
+			int32 UE5Ver = (int32)Ar.UEVer().FileVersionUE5;
 			Ar << UE4Ver;
+			Ar << UE5Ver;
 
 			CurrentProfileSettings->Serialize(Ar);
 
@@ -2133,9 +2202,12 @@ void UUTLocalPlayer::SaveProgression()
 			TArray<uint8> FileContents;
 			FMemoryWriter MemoryWriter(FileContents, true);
 			FObjectAndNameAsStringProxyArchive Ar(MemoryWriter, false);
-			Ar << CloudProfileMagicNumberVersion1;
+			// UE5-PORT: V2 persists BOTH version components (see profile save above).
+			Ar << CloudProfileMagicNumberVersion2;
 			int32 UE4Ver = Ar.UEVer().FileVersionUE4;
+			int32 UE5Ver = (int32)Ar.UEVer().FileVersionUE5;
 			Ar << UE4Ver;
+			Ar << UE5Ver;
 			CurrentProgression->Serialize(Ar);
 
 			// Save the blob to the cloud
@@ -6021,7 +6093,16 @@ void UUTLocalPlayer::LoadLocalProfileSettings()
 			// In 4.12, Serialization has been modified and we need the FArchive to use the right serialization path
 			uint32 PossibleMagicNumber;
 			Ar << PossibleMagicNumber;
-			if (CloudProfileMagicNumberVersion1 == PossibleMagicNumber)
+			if (CloudProfileMagicNumberVersion2 == PossibleMagicNumber)
+			{
+				// UE5-PORT: full version (UE4 + UE5) — see CreateProfileSettingsObject.
+				int32 CloudProfileUE4Ver = 0;
+				int32 CloudProfileUE5Ver = 0;
+				Ar << CloudProfileUE4Ver;
+				Ar << CloudProfileUE5Ver;
+				Ar.SetUEVer(FPackageFileVersion(CloudProfileUE4Ver, (EUnrealEngineObjectUE5Version)CloudProfileUE5Ver));
+			}
+			else if (CloudProfileMagicNumberVersion1 == PossibleMagicNumber)
 			{
 				int32 CloudProfileUE4Ver;
 				Ar << CloudProfileUE4Ver;

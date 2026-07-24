@@ -1043,6 +1043,21 @@ void AUTBasePlayerController::UpdateInputMode(bool bForce)
 			}
 		}
 
+		// PORTFIX instrumentation (mouse-look): log any in-match transition to a non-GameOnly
+		// (cursor-unlocking) input mode so the exact trigger is named. AreMenusOpen was ruled out; this
+		// catches the HUD GetInputMode (spectator/death) path and any other source. Throttled ~0.5Hz.
+		if (NewInputMode != EInputMode::EIM_GameOnly && GetPawn() != nullptr && GetWorld() != nullptr)
+		{
+			static double LastUIMDiag = -100.0;
+			const double Now = GetWorld()->GetTimeSeconds();
+			if (Now - LastUIMDiag > 2.0)
+			{
+				LastUIMDiag = Now;
+				UE_LOG(UT, Warning, TEXT("PORTFIX UpdateInputMode in-match NewMode=%d (1=GameOnly 2=GameAndUI 3=UIOnly) MenusOpen=%d"),
+					(int32)NewInputMode, LocalPlayer->AreMenusOpen() ? 1 : 0);
+			}
+		}
+
 		//Apply the new input if it needs to be changed
 		if (bForce || (NewInputMode != InputMode && NewInputMode != EInputMode::EIM_None) )
 		{

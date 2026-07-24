@@ -308,6 +308,9 @@ protected:
 
 	bool bNeedsRefresh;
 
+	// Last time (in Slate current time seconds) the Tick reconciliation ran; used to throttle it to ~3 Hz.
+	double LastListRefresh = 0.0;
+
 	// The Player Owner that owns this panel
 	TWeakObjectPtr<UUTLocalPlayer> PlayerOwner;
 

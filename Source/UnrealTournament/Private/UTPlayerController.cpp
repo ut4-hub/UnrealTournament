@@ -3376,18 +3376,24 @@ void AUTPlayerController::Tick(float DeltaTime)
 		AUTGameState* GS = GetWorld()->GetGameState<AUTGameState>();
 		if (GS != nullptr && GS->GetMatchState() == MatchState::WaitingToStart)
 		{
-			for (TActorIterator<AUTPlayerState> It(GetWorld()); It; ++It)
+			// PrestreamTextures forces textures resident for 1 second, so re-issuing it at ~4 Hz keeps
+			// them equally resident while avoiding a full player-state iteration every single frame.
+			if (GetWorld()->TimeSeconds - LastWarmupPrestreamTime > 0.25f)
 			{
-				AUTPlayerState* PS = *It;
-				if (!PS->IsOnlyASpectator() && !PS->IsPendingKillPending())
+				LastWarmupPrestreamTime = GetWorld()->TimeSeconds;
+				for (TActorIterator<AUTPlayerState> It(GetWorld()); It; ++It)
 				{
-					TSubclassOf<AUTCharacterContent> Data = PS->GetSelectedCharacter();
-					if (Data)
+					AUTPlayerState* PS = *It;
+					if (!PS->IsOnlyASpectator() && !PS->IsPendingKillPending())
 					{
-						USkeletalMeshComponent* SkelMesh = Data->GetDefaultObject<AUTCharacterContent>()->GetMesh();
-						if (SkelMesh)
+						TSubclassOf<AUTCharacterContent> Data = PS->GetSelectedCharacter();
+						if (Data)
 						{
-							SkelMesh->PrestreamTextures(1, true);
+							USkeletalMeshComponent* SkelMesh = Data->GetDefaultObject<AUTCharacterContent>()->GetMesh();
+							if (SkelMesh)
+							{
+								SkelMesh->PrestreamTextures(1, true);
+							}
 						}
 					}
 				}

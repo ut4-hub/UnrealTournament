@@ -521,6 +521,11 @@ protected:
 	// Hopefully the only magic number needed for profile versions, but being safe
 	uint32 CloudProfileMagicNumberVersion1;
 
+	// UE5-PORT: V2 writes BOTH the UE4 and UE5 version components. V1 only wrote the
+	// UE4 component, so a UE5.8-written profile deserialized with UE5 version 0 and
+	// every tagged property zeroed out. V2 profiles round-trip losslessly.
+	uint32 CloudProfileMagicNumberVersion2;
+
 	// The last released serialization version
 	int32 CloudProfileUE4VerForUnversionedProfile;
 

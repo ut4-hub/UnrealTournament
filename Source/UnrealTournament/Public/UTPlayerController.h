@@ -1154,6 +1154,10 @@ public:
 	UPROPERTY()
 	float LastScoreStatsUpdateStartTime;
 
+	// Last time the warmup (WaitingToStart) texture prestream pass ran on the client; used to throttle
+	// that per-player-state iteration to ~4 Hz. Transient, client-only.
+	float LastWarmupPrestreamTime = 0.f;
+
 	UPROPERTY()
 	uint8 CurrentlyViewedStatsTab;
 

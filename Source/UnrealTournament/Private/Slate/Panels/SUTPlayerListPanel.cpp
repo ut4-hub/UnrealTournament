@@ -406,10 +406,18 @@ bool SUTPlayerListPanel::ShouldShowPlayer(FUniqueNetIdRepl PlayerId, uint8 TeamN
 
 void SUTPlayerListPanel::Tick( const FGeometry& AllottedGeometry, const double InCurrentTime, const float InDeltaTime )
 {
-	// Scan the PRI Array and Match infos for players and verify that the list is updated.  NOTE: We might want to consider 
-	// moving this to a timer so it's not happening client-side every frame. 
+	// Scan the PRI Array and Match infos for players and verify that the list is updated.  NOTE: We might want to consider
+	// moving this to a timer so it's not happening client-side every frame.
 
-	// Mark all players and Pendingkill.  
+	// Throttle the (expensive) full PRI reconciliation to ~3 Hz instead of every frame. This is lobby
+	// menu UI only; a fraction-of-a-second latency on the player list is not noticeable.
+	if (InCurrentTime - LastListRefresh <= 0.33)
+	{
+		return;
+	}
+	LastListRefresh = InCurrentTime;
+
+	// Mark all players and Pendingkill.
 	for (int32 i=0; i < TrackedPlayers.Num(); i++)
 	{
 		if (TrackedPlayers[i]->EntryType == ETrackedPlayerType::Player)
