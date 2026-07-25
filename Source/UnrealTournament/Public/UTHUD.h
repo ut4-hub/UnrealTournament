@@ -83,6 +83,7 @@ class UUTRadialMenu_WeaponWheel;
 class UUTRadialMenu_DropInventory;
 
 class UUTUMGHudWidget;
+class AUTGameVolume;
 
 UCLASS(Config=Game)
 class UNREALTOURNAMENT_API AUTHUD : public AHUD
@@ -543,6 +544,23 @@ public:
 
 	// Takes seconds and converts it to a string
 	FText ConvertTime(FText Prefix, FText Suffix, int32 Seconds, bool bForceHours = false, bool bForceMinutes = true, bool bForceTwoDigits = true) const;
+
+	// --- ConvertTime result cache (transient, non-replicated) ---------------------------------------
+	// ConvertTime is called every frame but its formatted output only changes when its inputs change
+	// (typically once per second). These remember the last input set and the resulting FText so the
+	// FText::Format work is skipped when the inputs match. ConvertTime is const, so these are mutable.
+	mutable bool bTimeTextCacheValid = false;
+	mutable int32 CachedTimeSeconds = 0;
+	mutable bool CachedTimeForceHours = false;
+	mutable bool CachedTimeForceMinutes = false;
+	mutable bool CachedTimeForceTwoDigits = false;
+	mutable FText CachedTimePrefix;
+	mutable FText CachedTimeSuffix;
+	mutable FText CachedTimeText;
+
+	// Cache of measured (pre-RenderScale) minimap label sizes, keyed by game volume. The measured size
+	// depends only on the static volume name and font, so it is computed once per volume.
+	TMap<TWeakObjectPtr<AUTGameVolume>, FVector2D> MinimapVolumeLabelSizeCache;
 
 	// Creates a suffix string based on a value (st, nd, rd, th).
 	FText GetPlaceSuffix(int32 Value);

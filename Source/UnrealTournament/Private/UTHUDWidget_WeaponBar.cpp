@@ -73,6 +73,10 @@ void UUTHUDWidget_WeaponBar::InitializeWidget(AUTHUD* Hud)
 void UUTHUDWidget_WeaponBar::UpdateGroups(AUTHUD* Hud)
 {
 	// Find all of the weapons currently in memory to figure out the max # of slots we will need.
+	// This is an expensive full-object scan; it only needs to run once (the set of loaded weapon
+	// classes is effectively static for the session). Newly picked-up weapons are self-healed into
+	// KnownWeaponMap in PreDraw. Clear bWeaponGroupsBuilt to force a rebuild on demand.
+	if (bWeaponGroupsBuilt) return;
 
 	if (Hud->UTPlayerOwner->AreMenusOpen()) return;
 
@@ -82,12 +86,6 @@ void UUTHUDWidget_WeaponBar::UpdateGroups(AUTHUD* Hud)
 	KnownWeaponMap.Empty();
 	KnownWeaponMap.SetNumZeroed(11);
 
-	AUTGameMode* DefaultGameModeObject = nullptr;
-	if (UTGameState && UTGameState->GetGameModeClass())
-	{
-		UTGameState->GetGameModeClass()->GetDefaultObject<AUTGameMode>();
-	}
-
 	// grant all weapons that are in memory
 	for (TObjectIterator<UClass> It; It; ++It)
 	{
@@ -95,11 +93,6 @@ void UUTHUDWidget_WeaponBar::UpdateGroups(AUTHUD* Hud)
 		if (It->IsChildOf(AUTWeapon::StaticClass()) && !It->HasAnyClassFlags(CLASS_Abstract | CLASS_Deprecated | CLASS_NewerVersionExists) && !It->GetName().StartsWith(TEXT("SKEL_")) && !It->IsChildOf(AUTWeap_Translocator::StaticClass()))
 		{
 			UClass* WeaponClass = *It;
-
-			if (DefaultGameModeObject != nullptr && WeaponClass->IsChildOf(AUTWeap_ImpactHammer::StaticClass()) && !DefaultGameModeObject->bGameHasImpactHammer)
-			{
-				continue;
-			}
 
 			if (IsValid(WeaponClass))
 			{
@@ -133,6 +126,8 @@ void UUTHUDWidget_WeaponBar::UpdateGroups(AUTHUD* Hud)
 			}
 		}
 	}
+
+	bWeaponGroupsBuilt = true;
 }
 
 /**
@@ -146,11 +141,13 @@ void UUTHUDWidget_WeaponBar::PreDraw(float DeltaTime, AUTHUD* InUTHUDOwner, UCan
 
 	MaxSize = FVector2D(InCanvas->ClipX * 0.925f, InCanvas->ClipY * 0.8f);
 
-	// Built at the start of each frame then emptied.
-	TArray<FWeaponGroupInfo> WeaponMap = KnownWeaponMap;
+	// Built at the start of each frame then emptied. Uses a member buffer so the outer array storage
+	// is reused rather than freed/reallocated every frame; contents are identical to a fresh copy.
+	WeaponMapWorkBuffer = KnownWeaponMap;
+	TArray<FWeaponGroupInfo>& WeaponMap = WeaponMapWorkBuffer;
 
 	NumWeaponsToDraw = 0;
-	Cells.Empty();
+	Cells.Reset();
 
 	int32 GroupCount = 0; // How many different weapon groups are there
 	AUTCharacter* UTCharOwner = Cast<AUTCharacter>(InUTHUDOwner->UTPlayerOwner->GetViewTarget());

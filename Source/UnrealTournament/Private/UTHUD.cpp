@@ -857,7 +857,10 @@ void AUTHUD::DrawHUD()
 			{
 				if (Indicator.FadeTime > 0.0f && Indicator.DamageAmount > 0.0f)
 				{
-					Intensity = FMath::Max<float>(Intensity, FMath::Min<float>(1.0f, 1.5f*Indicator.FadeTime / 1.5f*DAMAGE_FADE_DURATION));
+					// NOTE: the original expression was `1.5f*FadeTime / 1.5f*DAMAGE_FADE_DURATION`, which by
+					// left-to-right operator precedence evaluates to (1.5*FadeTime/1.5)*DURATION == FadeTime*DURATION.
+					// With DAMAGE_FADE_DURATION == 1.0f that is exactly FadeTime; simplified here (bit-identical).
+					Intensity = FMath::Max<float>(Intensity, FMath::Min<float>(1.0f, Indicator.FadeTime));
 				}
 			}
 			AUTCharacter* ViewedCharacter = Cast<AUTCharacter>(PlayerOwner->GetViewTarget());
@@ -947,14 +950,17 @@ void AUTHUD::DrawHUD()
 			AUTCharacter* UTC = Cast<AUTCharacter>(UTPlayerOwner->GetViewTarget());
 			if (UTC != NULL)
 			{
-				TArray<AActor*> Touching;
+				// Reused across frames so the overlap queries don't reallocate their result arrays every frame.
+				static TArray<AActor*> Touching;
+				static TArray<AActor*> PickupClaims;
+				Touching.Reset();
 				UTC->GetCapsuleComponent()->GetOverlappingActors(Touching, AUTPickup::StaticClass());
 				for (AActor* A : Touching)
 				{
 					float TotalTime, ElapsedTime;
 					if (A->FindFunction(NAME_DelayedTouch) && IsTimerActiveUFunc(A, NAME_DelayedTouch, &TotalTime, &ElapsedTime))
 					{
-						TArray<AActor*> PickupClaims;
+						PickupClaims.Reset();
 						A->GetOverlappingActors(PickupClaims, APawn::StaticClass());
 						if (PickupClaims.Num() <= 1)
 						{
@@ -1087,6 +1093,22 @@ bool AUTHUD::ShouldDrawMinimap()
 
 FText AUTHUD::ConvertTime(FText Prefix, FText Suffix, int32 Seconds, bool bForceHours, bool bForceMinutes, bool bForceTwoDigits) const
 {
+	// The formatted result only changes when one of the inputs changes (typically once per second), yet
+	// this is called every frame. Building an FFormatNamedArguments set plus FText::Format each call is
+	// costly, so return a cached FText whenever every input matches the previous call. If any input
+	// differs (or on the first call) we fall through and recompute, so the output stays bit-identical.
+	const int32 InputSeconds = Seconds;
+	if (bTimeTextCacheValid
+		&& CachedTimeSeconds == InputSeconds
+		&& CachedTimeForceHours == bForceHours
+		&& CachedTimeForceMinutes == bForceMinutes
+		&& CachedTimeForceTwoDigits == bForceTwoDigits
+		&& CachedTimePrefix.EqualTo(Prefix)
+		&& CachedTimeSuffix.EqualTo(Suffix))
+	{
+		return CachedTimeText;
+	}
+
 	int32 Hours = Seconds / 3600;
 	Seconds -= Hours * 3600;
 	int32 Mins = Seconds / 60;
@@ -1106,18 +1128,30 @@ FText AUTHUD::ConvertTime(FText Prefix, FText Suffix, int32 Seconds, bool bForce
 	Args.Add(TEXT("Prefix"), Prefix);
 	Args.Add(TEXT("Suffix"), Suffix);
 
+	FText Result;
 	if (bDisplayHours)
 	{
-		return FText::Format(TimerHours, Args);
+		Result = FText::Format(TimerHours, Args);
 	}
 	else if (bDisplayMinutes)
 	{
-		return FText::Format(TimerMinutes, Args);
+		Result = FText::Format(TimerMinutes, Args);
 	}
 	else
 	{
-		return FText::Format(TimerSeconds, Args);
+		Result = FText::Format(TimerSeconds, Args);
 	}
+
+	CachedTimeSeconds = InputSeconds;
+	CachedTimeForceHours = bForceHours;
+	CachedTimeForceMinutes = bForceMinutes;
+	CachedTimeForceTwoDigits = bForceTwoDigits;
+	CachedTimePrefix = Prefix;
+	CachedTimeSuffix = Suffix;
+	CachedTimeText = Result;
+	bTimeTextCacheValid = true;
+
+	return Result;
 }
 
 void AUTHUD::DrawString(FText Text, float X, float Y, ETextHorzPos::Type HorzAlignment, ETextVertPos::Type VertAlignment, UFont* Font, FLinearColor Color, float Scale, bool bOutline)
@@ -1325,7 +1359,7 @@ void AUTHUD::CalcStanding()
 		return;
 	}
 	CalcStandingTime = GetWorld()->GetTimeSeconds();
-	Leaderboard.Empty();
+	Leaderboard.Reset(); // Reset keeps allocated storage (same empty array) instead of freeing it each rebuild.
 
 	CurrentPlayerStanding = 0;
 	CurrentPlayerSpread = 0;
@@ -1808,8 +1842,19 @@ void AUTHUD::DrawMinimapSpectatorIcons()
 			FVector2D Pos(WorldToMapToScreen(GV->GetActorLocation()));
 			Pos.X = bInvertMinimap ? Pos.X + GV->MinimapOffset.X * Canvas->ClipX/1920.f : Pos.X - GV->MinimapOffset.X * Canvas->ClipX / 1920.f;
 			Pos.Y = bInvertMinimap ? Pos.Y + GV->MinimapOffset.Y * Canvas->ClipX /1280.f : Pos.Y - GV->MinimapOffset.Y * Canvas->ClipX / 1280.f;
+			// The measured (pre-RenderScale) label size depends only on the static volume name and TinyFont,
+			// so measure each volume once and cache it; RenderScale is still applied per frame below.
 			float XL, YL;
-			Canvas->TextSize(TinyFont, GV->VolumeName.ToString(), XL, YL);
+			if (const FVector2D* CachedLabelSize = MinimapVolumeLabelSizeCache.Find(GV))
+			{
+				XL = CachedLabelSize->X;
+				YL = CachedLabelSize->Y;
+			}
+			else
+			{
+				Canvas->TextSize(TinyFont, GV->VolumeName.ToString(), XL, YL);
+				MinimapVolumeLabelSizeCache.Add(GV, FVector2D(XL, YL));
+			}
 			XL *= RenderScale;
 			YL *= RenderScale;
 			Canvas->DrawColor = FColor(0, 0, 0, 64);
@@ -2265,14 +2310,11 @@ UUTCrosshair* AUTHUD::GetCrosshairForWeapon(FName WeaponCustomizationTag, FWeapo
 		outWeaponCustomizationInfo = FWeaponCustomizationInfo();
 	}
 
+	static const FName NAME_CrossDot(TEXT("CrossDot"));
 	FName DesiredCrosshairName = outWeaponCustomizationInfo.CrosshairTag;
-	if (DesiredCrosshairName == NAME_None) DesiredCrosshairName = FName(TEXT("CrossDot"));
-	if (Crosshairs.Contains(DesiredCrosshairName))
-	{
-		return Crosshairs[DesiredCrosshairName];
-	}
-
-	return nullptr;
+	if (DesiredCrosshairName == NAME_None) DesiredCrosshairName = NAME_CrossDot;
+	// FindRef returns nullptr on a miss, matching the previous Contains ? [] : nullptr with a single lookup.
+	return Crosshairs.FindRef(DesiredCrosshairName);
 }
 
 float AUTHUD::DrawWinConditions(UCanvas* InCanvas, UFont* InFont, float XPos, float YPos, float ScoreWidth, float RenderScale, bool bCenterMessage, bool bSkipDrawing)

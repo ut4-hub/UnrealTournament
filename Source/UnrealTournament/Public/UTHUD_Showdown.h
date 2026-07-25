@@ -6,6 +6,8 @@
 
 #include "UTHUD_Showdown.generated.h"
 
+class AUTPickupAmmo;
+
 UCLASS()
 class UNREALTOURNAMENT_API AUTHUD_Showdown : public AUTHUD_TeamDM
 {
@@ -49,6 +51,10 @@ class UNREALTOURNAMENT_API AUTHUD_Showdown : public AUTHUD_TeamDM
 	APlayerStart* PreviewPlayerStart;
 	/** set when spawn preview is waiting on rendering */
 	bool bPendingSpawnPreview;
+
+	/** Ammo pickups are static level actors; cache them once in BeginPlay so DrawHUD does not run a
+	 * TActorIterator over the whole world every frame. Weak ptrs are skipped if stale. */
+	TArray<TWeakObjectPtr<AUTPickupAmmo>> CachedAmmoPickups;
 
 	virtual void BeginPlay() override;
 

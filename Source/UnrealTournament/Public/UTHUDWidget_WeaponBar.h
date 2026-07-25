@@ -120,6 +120,15 @@ protected:
 	UPROPERTY()
 	TArray<FWeaponGroupInfo> KnownWeaponMap;
 
+	// Set true once UpdateGroups has performed its (expensive) full weapon-class scan; the scan then
+	// runs only once rather than every frame. Set false to force a rebuild on demand.
+	bool bWeaponGroupsBuilt = false;
+
+	// Per-frame working copy of KnownWeaponMap (with the owning pawn's live weapons layered in). Kept
+	// as a member so the outer array storage is reused instead of reallocated every frame.
+	UPROPERTY()
+	TArray<FWeaponGroupInfo> WeaponMapWorkBuffer;
+
 	// Where on the screen in pixels should this bar be displayed when in it's vertical form
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "WeaponBar")
 	FVector2D VerticalPosition;

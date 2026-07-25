@@ -36,6 +36,12 @@ void UUTHUDWidget_Paperdoll::InitializeWidget(AUTHUD* Hud)
 	LastArmor = 0;
 	ArmorFlashTimer = 0.0f;
 	HealthFlashTimer = 0.0f;
+
+	// Seed the number text to match the initial Last* values. Draw() now rebuilds these strings only when
+	// the value changes; seeding here guarantees valid text on the first frame even if the live value
+	// happens to equal the initial Last* value (so the change guard doesn't fire that frame).
+	HealthText.Text = FText::AsNumber(LastHealth);
+	ArmorText.Text = FText::AsNumber(LastArmor);
 }
 
 bool UUTHUDWidget_Paperdoll::ShouldDraw_Implementation(bool bShowScores)
@@ -94,9 +100,9 @@ void UUTHUDWidget_Paperdoll::Draw_Implementation(float DeltaTime)
 		PlayerArmor = UTC->GetArmorAmount();
 
 		ShieldOverlay.bHidden = PlayerArmor <= 100;
-		ArmorText.Text = FText::AsNumber(PlayerArmor);
 		if (PlayerArmor != LastArmor)
 		{
+			ArmorText.Text = FText::AsNumber(PlayerArmor);
 			ArmorText.RenderColor = (PlayerArmor > LastArmor) ? ArmorPositiveFlashColor : ArmorNegativeFlashColor;
 			ArmorFlashTimer = ArmorFlashTime;		
 			LastArmor = PlayerArmor;
@@ -117,10 +123,10 @@ void UUTHUDWidget_Paperdoll::Draw_Implementation(float DeltaTime)
 			ArmorText.TextScale = 1.f;
 		}
 
-		HealthText.Text = FText::AsNumber(UTC->Health);
 		FLinearColor HealthColor = (UTC->Health > 35) ? DefObj->HealthText.RenderColor : HealthNegativeFlashColor;
 		if (UTC->Health != LastHealth)
 		{
+			HealthText.Text = FText::AsNumber(UTC->Health);
 			HealthText.RenderColor = (UTC->Health > LastHealth) ? HealthPositiveFlashColor : HealthNegativeFlashColor;
 			HealthFlashTimer = HealthFlashTime;		
 			LastHealth = UTC->Health;

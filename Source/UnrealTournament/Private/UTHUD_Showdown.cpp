@@ -67,6 +67,17 @@ void AUTHUD_Showdown::BeginPlay()
 	SpawnPreviewCapture->TextureTarget->InitCustomFormat(1280, 720, PF_B8G8R8A8, false);
 	SpawnPreviewCapture->TextureTarget->ClearColor = FLinearColor::Black;
 	SpawnPreviewCapture->RegisterComponent();
+
+	// Ammo pickups are static level actors; gather them once here (mirrors AUTFlagRunHUD::BeginPlay's
+	// rally-point caching) instead of iterating all actors every frame in DrawHUD.
+	CachedAmmoPickups.Reset();
+	for (TActorIterator<AUTPickupAmmo> It(GetWorld()); It; ++It)
+	{
+		if (*It)
+		{
+			CachedAmmoPickups.Add(*It);
+		}
+	}
 }
 
 void AUTHUD_Showdown::NotifyKill(APlayerState* POVPS, APlayerState* KillerPS, APlayerState* VictimPS)
@@ -341,10 +352,15 @@ void AUTHUD_Showdown::DrawHUD()
 		if (UTC != NULL)
 		{
 			// draw relevant ammo
-			// TODO: optimize if we keep this
+			// Iterate the cached ammo-pickup list (built once in BeginPlay) rather than scanning all actors every frame.
 			Canvas->DrawColor = FColor::White;
-			for (TActorIterator<AUTPickupAmmo> It(GetWorld()); It; ++It)
+			for (const TWeakObjectPtr<AUTPickupAmmo>& AmmoPtr : CachedAmmoPickups)
 			{
+				AUTPickupAmmo* It = AmmoPtr.Get();
+				if (It == nullptr)
+				{
+					continue;
+				}
 				if (It->State.bActive && GetWorld()->TimeSeconds - It->GetLastRenderTime() < 0.25f && UTC->FindInventoryType(It->Ammo.Type, true))
 				{
 					FVector Pos = Project(It->GetActorLocation() + FVector(0.0f, 0.0f, It->Collision->GetScaledCapsuleHalfHeight()));
