@@ -330,6 +330,17 @@ void UUTKillcamPlayback::CleanUpKillcam(UWorld* World, bool bSessionEnded, bool 
 		check(SourceWorldContext->OwningGameInstance != nullptr);
 		check(SourceWorldContext->OwningGameInstance->GetEngine() != nullptr);
 
+		// UE5-PORT(mac-exit-crash): stop and destroy the killcam playback demo driver BEFORE
+		// cleaning up / GC'ing the killcam world. UE4.15's UWorld::CleanupWorld stopped the
+		// demo driver; UE5's does not, and nothing else ever calls StopDemo on this driver
+		// (UEngine::LoadMap's ShutdownWorldNetDriver only covers the travelling context, not
+		// this extra killcam context). Left un-stopped, the driver reaches LoadMap's
+		// TrimMemory GC still live — open server connection, actor channels and replicators —
+		// and trips check(GuidToReplicatorMap.Num() == 0) in UNetDriver::FinishDestroy
+		// (NetDriver.cpp:3794), crashing the client on exit-to-menu. DestroyDemoNetDriver
+		// does StopDemo + DestroyNamedNetDriver and clears the world's driver pointers.
+		KillcamWorld->DestroyDemoNetDriver();
+
 		for (FActorIterator ActorIt(KillcamWorld); ActorIt; ++ActorIt)
 		{
 			// Is LevelTransition the best reason to use here?

@@ -224,11 +224,26 @@ FReply SUTButton::OnMouseButtonUp( const FGeometry& MyGeometry, const FPointerEv
 void SUTButton::UnPressed()
 {
 	SButton::Release(); // protected virtual; clears SButton::bIsPressed (SButton.h:272)
+	// PORTFIX (map-picker highlight): clear the sticky pressed visual set in BePressed().
+	SetAppearPressed(false);
 }
 
 void SUTButton::BePressed()
 {
 	SButton::Press(); // protected virtual; sets SButton::bIsPressed (SButton.h:269) - required for SButton::OnMouseButtonUp to fire OnClicked
+	// PORTFIX (map-picker highlight): toggle buttons must stay visually pressed until UnPressed().
+	// In UE5.8, SButton::OnMouseButtonUp calls Release() (SButton.cpp:412), which clears bIsPressed
+	// AND repaints the border back to Normal/Hovered via UpdatePressStateChanged(). So a BePressed()
+	// made inside a MouseDown-click handler (e.g. the hub map tiles in SUTGameSetupDialog::SelectMap,
+	// routed through SUTComboButton's ClickMethod::MouseDown) lost its pressed brush the moment the
+	// mouse button was released. AppearPressed is the engine-sanctioned sticky pressed state:
+	// IsPressed() returns bIsPressed || AppearPressed (SButton.h:186) and changing it re-runs
+	// UpdatePressStateChanged() (SButton.cpp:41-45), so the pressed brush survives engine-internal
+	// Release() calls. Gated to toggle buttons so momentary buttons keep normal press/release visuals.
+	if (bIsToggleButton)
+	{
+		SetAppearPressed(true);
+	}
 }
 
 

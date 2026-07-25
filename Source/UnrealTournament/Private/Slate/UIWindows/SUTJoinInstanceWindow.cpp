@@ -193,7 +193,14 @@ void SUTJoinInstanceWindow::RequestJoinFromHub()
 
 void SUTJoinInstanceWindow::OnServerBeaconFailure(AUTServerBeaconClient* Sender)
 {
-	// Error message
+	// PORTFIX (beacon leak): the failure path left the beacon actor alive forever (the engine
+	// frees the net driver on failure, but nothing destroyed the actor). Use DestroyBeacon() -
+	// idempotent since CleanupNetDriver no-ops on a null driver.
+	if (Beacon.IsValid())
+	{
+		Beacon->DestroyBeacon();
+	}
+	Beacon.Reset();
 }
 
 void SUTJoinInstanceWindow::OnServerBeaconResult(AUTServerBeaconClient* Sender, FServerBeaconInfo ServerInfo)
@@ -268,7 +275,13 @@ void SUTJoinInstanceWindow::Cancel()
 
 	bCancelJoin= true;
 
-	Beacon->DestroyBeacon();
+	// PORTFIX (beacon leak): null-safe teardown - Beacon is a TWeakObjectPtr and may already be
+	// invalid (e.g. failure path destroyed it); the old unguarded deref could also crash here.
+	if (Beacon.IsValid())
+	{
+		Beacon->DestroyBeacon();
+	}
+	Beacon.Reset();
 
 	IOnlineSubsystem* OnlineSubsystem = IOnlineSubsystem::Get();
 	IOnlineSessionPtr OnlineSessionInterface;

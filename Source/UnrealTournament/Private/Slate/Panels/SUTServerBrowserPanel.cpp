@@ -1501,9 +1501,17 @@ void SUTServerBrowserPanel::PingNextServer()
 
 void SUTServerBrowserPanel::PingServer(TSharedPtr<FServerData> ServerToPing)
 {
+	// PORTFIX (beacon leak): check the beacon address BEFORE spawning - the old code spawned the
+	// beacon actor first and orphaned it (never initialized, never destroyed, still ticking)
+	// whenever BeaconIP was empty.
+	if (!ServerToPing.IsValid() || ServerToPing->BeaconIP.IsEmpty())
+	{
+		return;
+	}
+
 	// Build the beacon
 	AUTServerBeaconClient* Beacon = PlayerOwner->GetWorld()->SpawnActor<AUTServerBeaconClient>(AUTServerBeaconClient::StaticClass());
-	if (Beacon && !ServerToPing->BeaconIP.IsEmpty())
+	if (Beacon)
 	{
 		Beacon->OnServerRequestResults = FServerRequestResultsDelegate::CreateSP(this, &SUTServerBrowserPanel::OnServerBeaconResult );
 		Beacon->OnServerRequestFailure = FServerRequestFailureDelegate::CreateSP(this, &SUTServerBrowserPanel::OnServerBeaconFailure);

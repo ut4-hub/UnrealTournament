@@ -78,6 +78,11 @@ protected:
 	virtual void OnPingResult(AUTServerBeaconClient* Sender, FServerBeaconInfo ServerInfo);
 	virtual void OnPingFailure(AUTServerBeaconClient* Sender);
 
+	// PORTFIX (beacon leak): stops the repeating LAN search/ping timers and destroys any
+	// outstanding ping beacons (and their BeaconNetDrivers). Idempotent; called whenever the
+	// panel is hidden or closed so the 3.5s ping timer can never keep running behind gameplay.
+	void StopLanPings();
+
 
 	virtual FReply OnJoinLanClicked(TSharedPtr<FServerData> Server);
 	virtual FReply OnSpectateLanClicked(TSharedPtr<FServerData> Server);
