@@ -38,6 +38,8 @@ class SUTQuickChatWindow;
 class UUTKillcamPlayback;
 class SUTWebMessage;
 class SUTReportUserDialog;
+class UUTMcpProfile;            // clean-room MCP profile (Phase 1, WITH_PROFILE=0)
+class UUTMcpProfileManager;
 class UUTUMGWidget;
 class UUTUMGWidget_Toast;
 class AUTReplicatedGameRuleset;
@@ -959,7 +961,7 @@ public:
 
 		return 0;
 #else
-		return 0;
+		return GetCleanRoomOnlineXP();
 #endif
 	}
 	inline void AddProfileItem(const UUTProfileItem* NewItem)
@@ -1153,6 +1155,23 @@ protected:
 	/** Any shared accounts with associated profiles. */
 	UPROPERTY()
 	TArray<UObject*> SharedMcpProfileManager;
+
+	// Clean-room MCP profile (Phase 1): when WITH_PROFILE=0 the OpenMCP profile
+	// stack is absent, so we fetch the server-authoritative profile from the
+	// master ourselves. See UTMcpProfile.h.
+	UPROPERTY()
+	UUTMcpProfileManager* CleanRoomProfileManager = nullptr;
+	UPROPERTY()
+	UUTMcpProfile* CleanRoomProfile = nullptr;
+
+public:
+	/** The clean-room profile fetched at login (null until QueryProfile succeeds). */
+	UUTMcpProfile* GetCleanRoomProfile() const { return CleanRoomProfile; }
+	/** Level from the clean-room profile, or 0 if none yet. */
+	int32 GetCleanRoomOnlineLevel() const;
+	/** XP from the clean-room profile, or 0 if none yet. Backs GetOnlineXP() when WITH_PROFILE=0. */
+	int32 GetCleanRoomOnlineXP() const;
+private:
 
 	// Check to see if this user should be using the Epic branded flag
 	void EpicFlagCheck();

@@ -56,6 +56,7 @@
 #include "Runtime/JsonUtilities/Public/JsonUtilities.h"
 #include "SUTInGameHomePanel.h"
 #include "UTMcpUtils.h"
+#include "UTMcpProfile.h"
 #include "UTPlayerState.h"
 #include "UTGameInstance.h"
 #include "Online/UTMatchmaking.h"
@@ -1208,13 +1209,53 @@ void UUTLocalPlayer::OnLoginComplete(int32 LocalUserNum, bool bWasSuccessful, co
 		RemoveCosmeticsFromDefaultURL();
 
 #if !WITH_PROFILE && !UE_SERVER
-		// UE5 port: the MCP profile/progression/MMR chain that normally advances
-		// LoginPhase to LoggedIn and closes the auth dialog is compiled out
-		// (WITH_PROFILE=0). Complete the login directly so we reach the main menu.
-		FinalizeLogin();
-		OnPlayerLoggedIn().Broadcast();
-		PlayerOnlineStatusChanged.Broadcast(this, ELoginStatus::LoggedIn, UniqueID);
-		CloseAuth();
+		// UE5 port / Phase 1 (clean-room MCP profiles): the OpenMCP profile chain
+		// that normally advances LoginPhase to LoggedIn is compiled out
+		// (WITH_PROFILE=0). Instead we fetch the server-authoritative profile
+		// (level/XP/cosmetics) from the master ourselves, then finalize login
+		// THROUGH the fetch -- mirroring the real OnProfileManagerInitComplete path.
+		// Login always completes (even on fetch failure) so we never regress to a
+		// stuck login dialog.
+		{
+			TSharedPtr<const FUniqueNetId> UserIdShared = UniqueID.AsShared();
+			const FString AccountIdStr = UniqueID.ToString();
+			const FString ProfileDisplayName = Account->GetDisplayName();
+
+			if (CleanRoomProfileManager == nullptr)
+			{
+				CleanRoomProfileManager = NewObject<UUTMcpProfileManager>(this);
+			}
+			CleanRoomProfileManager->Init(GetWorld(), OnlineIdentityInterface, GetControllerId(), AccountIdStr, ProfileDisplayName);
+
+			TWeakObjectPtr<UUTLocalPlayer> WeakThis(this);
+			CleanRoomProfileManager->QueryProfile(TEXT("client"),
+				[WeakThis, UserIdShared](bool bSuccess, UUTMcpProfile* Profile)
+				{
+					UUTLocalPlayer* Self = WeakThis.Get();
+					if (!Self)
+					{
+						return;
+					}
+					if (bSuccess && Profile)
+					{
+						Self->CleanRoomProfile = Profile;
+						UE_LOG(UT, Display, TEXT("UT Profile: level %d xp %d for %s"),
+							Profile->GetLevel(), Profile->GetXP(), *UserIdShared->ToString());
+					}
+					else
+					{
+						UE_LOG(UT, Warning, TEXT("UT Profile: fetch failed; completing login without profile"));
+					}
+
+					Self->FinalizeLogin();
+					Self->OnPlayerLoggedIn().Broadcast();
+					if (UserIdShared.IsValid())
+					{
+						Self->PlayerOnlineStatusChanged.Broadcast(Self, ELoginStatus::LoggedIn, *UserIdShared);
+					}
+					Self->CloseAuth();
+				});
+		}
 #endif
 	}
 	else
@@ -6196,6 +6237,16 @@ void UUTLocalPlayer::FinalizeLogin()
 	CloseAuth();
 #endif
 	if (bLaunchTutorialOnLogin) LaunchTutorial(ETutorialTags::TUTTAG_NewPlayerLaunchTutorial);
+}
+
+int32 UUTLocalPlayer::GetCleanRoomOnlineLevel() const
+{
+	return CleanRoomProfile ? CleanRoomProfile->GetLevel() : 0;
+}
+
+int32 UUTLocalPlayer::GetCleanRoomOnlineXP() const
+{
+	return CleanRoomProfile ? CleanRoomProfile->GetXP() : 0;
 }
 
 void UUTLocalPlayer::QoSComplete()
