@@ -905,14 +905,17 @@ TSharedRef<SWidget> SUTSystemSettingsDialog::BuildGraphicsTab()
 	AAModeList.Add(MakeShareable(new FString(NSLOCTEXT("SUTSystemSettingsDialog", "AAModeNone", "None").ToString())));
 	AAModeList.Add(MakeShareable(new FString(NSLOCTEXT("SUTSystemSettingsDialog", "AAModeFXAA", "FXAA").ToString())));
 	AAModeList.Add(MakeShareable(new FString(NSLOCTEXT("SUTSystemSettingsDialog", "AAModeTemporal", "Temporal").ToString())));
+	// r.PostProcessAAQuality was removed in UE5.8 (replaced by r.AntiAliasingMethod), so this
+	// returns null -> dereffing it crashed the whole Settings dialog on open (and the FPS-cap
+	// box lives in this dialog). Guard it so Settings opens; the AA dropdown is vestigial now.
 	auto AAModeCVar = IConsoleManager::Get().FindTConsoleVariableDataInt(TEXT("r.PostProcessAAQuality"));
-	int32 AAModeSelection = ConvertAAModeToComboSelection(AAModeCVar->GetValueOnGameThread());
+	int32 AAModeSelection = AAModeCVar ? ConvertAAModeToComboSelection(AAModeCVar->GetValueOnGameThread()) : 0;
 
 	float DecalSliderSetting = (GetDefault<AUTWorldSettings>()->MaxImpactEffectVisibleLifetime <= 0.0f) ? 1.0f : ((GetDefault<AUTWorldSettings>()->MaxImpactEffectVisibleLifetime - DecalLifetimeRange.X) / (DecalLifetimeRange.Y - DecalLifetimeRange.X));
 
 	// Calculate our current Screen Percentage
 	auto ScreenPercentageCVar = IConsoleManager::Get().FindTConsoleVariableDataFloat(TEXT("r.ScreenPercentage"));
-	int32 ScreenPercentage = ScreenPercentageCVar->GetValueOnGameThread();
+	int32 ScreenPercentage = ScreenPercentageCVar ? ScreenPercentageCVar->GetValueOnGameThread() : 100; // defensive null-guard (same crash pattern)
 	ScreenPercentage = int32(FMath::Clamp(float(ScreenPercentage), ScreenPercentageRange.X, ScreenPercentageRange.Y));
 
 	float ScreenPercentageSliderSetting = (float(ScreenPercentage) - ScreenPercentageRange.X) / (ScreenPercentageRange.Y - ScreenPercentageRange.X);
