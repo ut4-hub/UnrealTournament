@@ -435,8 +435,8 @@ void SUTGameSetupDialog::TextureLoadComplete(const FName& InPackageName, UPackag
 				if (Tex)
 				{
 					MapPlayList[i].MapTexture = Tex;
-					MapPlayList[i].MapImage = new FSlateDynamicImageBrush(Tex, FVector2D(256.0, 128.0), NAME_None);
-					MapPlayList[i].ImageWidget->SetImage(MapPlayList[i].MapImage);
+					MapPlayList[i].MapImage = FDeferredCleanupSlateBrush::CreateBrush(Tex, FVector2D(256.0, 128.0));
+					MapPlayList[i].ImageWidget->SetImage(MapPlayList[i].MapImage->GetSlateBrush());
 				}
 			}
 		}
@@ -554,7 +554,7 @@ void SUTGameSetupDialog::BuildMapPanel()
 										+SOverlay::Slot()
 										[
 											SAssignNew(ImageWidget,SImage)
-											.Image(MapPlayList[i].MapImage)
+											.Image(FDeferredCleanupSlateBrush::TrySlateBrush(MapPlayList[i].MapImage))
 										]
 										+SOverlay::Slot()
 										[

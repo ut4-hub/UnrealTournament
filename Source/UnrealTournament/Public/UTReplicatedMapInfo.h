@@ -6,6 +6,8 @@
 #include "UTPlayerState.h"
 #include "UTReplicatedMapInfo.generated.h"
 
+class FDeferredCleanupSlateBrush;
+
 UCLASS()
 class UNREALTOURNAMENT_API AUTReplicatedMapInfo : public AInfo
 {
@@ -56,7 +58,9 @@ class UNREALTOURNAMENT_API AUTReplicatedMapInfo : public AInfo
 	bool bNeedsUpdate;
 
 #if !UE_SERVER
-	FSlateDynamicImageBrush* MapBrush;
+	// UE5.8: lifetime-manage dynamic Slate brushes via FDeferredCleanupSlateBrush
+	// (raw FSlateDynamicImageBrush trips a GC ensure on teardown; see ut4-install#5).
+	TSharedPtr<FDeferredCleanupSlateBrush> MapBrush;
 #endif
 
 	UPROPERTY()

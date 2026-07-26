@@ -195,13 +195,13 @@ void SUTWeaponWheelConfigDialog::GenerateSlots()
 				else
 				{
 					WheelNumbers[Slot]->SetVisibility(EVisibility::Visible);
-					SlotIcons[Slot] = nullptr;
+					SlotIcons[Slot].Reset();
 				}
 			}
 			else
 			{
 				WheelNumbers[Slot]->SetVisibility(EVisibility::Collapsed);
-				SlotIcons[Slot] = nullptr;
+				SlotIcons[Slot].Reset();
 			}
 		}
 	}
@@ -209,9 +209,9 @@ void SUTWeaponWheelConfigDialog::GenerateSlots()
 
 const FSlateBrush* SUTWeaponWheelConfigDialog::GetWeaponImage(int32 Slot) const
 {
-	if (SlotIcons.IsValidIndex(Slot) && SlotIcons[Slot] != nullptr)
+	if (SlotIcons.IsValidIndex(Slot) && SlotIcons[Slot].IsValid())
 	{
-		return SlotIcons[Slot];
+		return SlotIcons[Slot]->GetSlateBrush();
 	}
 
 	return SUTStyle::Get().GetBrush("UT.NoStyle");

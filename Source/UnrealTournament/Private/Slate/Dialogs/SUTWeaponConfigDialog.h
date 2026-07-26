@@ -7,6 +7,8 @@
 
 #if !UE_SERVER
 
+#include "Slate/DeferredCleanupSlateBrush.h"
+
 class SUTButton;
 class UTCrosshair;
 class SUTWeaponPriorityDialog;
@@ -16,7 +18,9 @@ struct FWeaponInfo
 {
 	UClass* WeaponClass;
 	TWeakObjectPtr<AUTWeapon> WeaponDefaultObject;
-	FSlateDynamicImageBrush* WeaponIconBrush;
+	// UE5.8: lifetime-manage dynamic Slate brushes via FDeferredCleanupSlateBrush
+	// (raw FSlateDynamicImageBrush trips a GC ensure on teardown; see ut4-install#5).
+	TSharedPtr<FDeferredCleanupSlateBrush> WeaponIconBrush;
 	FWeaponCustomizationInfo* WeaponCustomizationInfo;
 	TSharedPtr<SUTButton> WeaponButton;
 	FString WeaponSkinClassname;
@@ -25,7 +29,7 @@ struct FWeaponInfo
 	{
 		WeaponClass = nullptr;
 		WeaponDefaultObject.Reset();
-		WeaponIconBrush = nullptr;
+		WeaponIconBrush.Reset();
 		WeaponSkinClassname = TEXT("");
 	}
 
@@ -33,12 +37,12 @@ struct FWeaponInfo
 	{
 		WeaponClass = inClass;
 		WeaponDefaultObject = inWeapon;
-		WeaponIconBrush = nullptr;
+		WeaponIconBrush.Reset();
 
 		if (WeaponDefaultObject.IsValid() && WeaponDefaultObject->MenuGraphic)
 		{
 			FVector2D WeaponIconSize = FVector2D(WeaponDefaultObject->MenuGraphic->GetSizeX(), WeaponDefaultObject->MenuGraphic->GetSizeY());
-			WeaponIconBrush = new FSlateDynamicImageBrush(WeaponDefaultObject->MenuGraphic, WeaponIconSize, NAME_None);
+			WeaponIconBrush = FDeferredCleanupSlateBrush::CreateBrush(WeaponDefaultObject->MenuGraphic, WeaponIconSize);
 		}
 	}
 };

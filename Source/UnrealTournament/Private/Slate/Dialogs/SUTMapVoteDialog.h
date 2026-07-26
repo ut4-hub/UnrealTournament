@@ -57,7 +57,9 @@ protected:
 	TSharedPtr<SUTPlayerListPanel> PlayerListPanel;
 	TSharedPtr<SUTTextChatPanel> TextChatPanel;
 
-	FSlateDynamicImageBrush* DefaultLevelScreenshot;
+	// UE5.8: lifetime-manage dynamic Slate brushes via FDeferredCleanupSlateBrush
+	// (raw FSlateDynamicImageBrush trips a GC ensure on teardown; see ut4-install#5).
+	TSharedPtr<FDeferredCleanupSlateBrush> DefaultLevelScreenshot;
 
 	struct FVoteButton
 	{

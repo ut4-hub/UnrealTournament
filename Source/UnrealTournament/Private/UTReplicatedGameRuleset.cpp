@@ -7,6 +7,7 @@
 
 #if !UE_SERVER
 #include "SUWindowsStyle.h"
+#include "Slate/DeferredCleanupSlateBrush.h"
 #endif
 
 AUTReplicatedGameRuleset::AUTReplicatedGameRuleset(const class FObjectInitializer& ObjectInitializer)
@@ -230,13 +231,13 @@ FString AUTReplicatedGameRuleset::Fixup(FString OldText)
 void AUTReplicatedGameRuleset::BuildSlateBadge()
 {
 #if !UE_SERVER
-	SlateBadge = nullptr;
+	SlateBadge.Reset();
 	if (!Data.DisplayTexture.IsEmpty())
 	{
 		BadgeTexture = LoadObject<UTexture2D>(nullptr, *Data.DisplayTexture, nullptr, LOAD_None, nullptr);
 		if (BadgeTexture)
 		{
-			SlateBadge = new FSlateDynamicImageBrush(BadgeTexture, FVector2D(256.0f, 256.0f), NAME_None);
+			SlateBadge = FDeferredCleanupSlateBrush::CreateBrush(BadgeTexture, FVector2D(256.0f, 256.0f));
 		}
 	}
 #endif
@@ -245,7 +246,8 @@ void AUTReplicatedGameRuleset::BuildSlateBadge()
 #if !UE_SERVER
 const FSlateBrush* AUTReplicatedGameRuleset::GetSlateBadge() const
 {
-	return (SlateBadge != nullptr) ? SlateBadge : SUWindowsStyle::Get().GetBrush("UWindows.Lobby.MatchBadge");	
+	const FSlateBrush* Brush = FDeferredCleanupSlateBrush::TrySlateBrush(SlateBadge);
+	return (Brush != nullptr) ? Brush : SUWindowsStyle::Get().GetBrush("UWindows.Lobby.MatchBadge");
 }
 #endif
 

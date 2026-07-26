@@ -12,12 +12,13 @@
 #include "UTReplicatedMapInfo.h"
 #include "../Panels/SUTPlayerListPanel.h"
 #include "../Panels/SUTTextChatPanel.h"
+#include "Slate/DeferredCleanupSlateBrush.h"
 
 #if !UE_SERVER
 
 void SUTMapVoteDialog::Construct(const FArguments& InArgs)
 {
-	DefaultLevelScreenshot = new FSlateDynamicImageBrush(Cast<UUTGameEngine>(GEngine)->DefaultLevelScreenshot, FVector2D(256.0, 128.0), NAME_None);
+	DefaultLevelScreenshot = FDeferredCleanupSlateBrush::CreateBrush(Cast<UUTGameEngine>(GEngine)->DefaultLevelScreenshot, FVector2D(256.0, 128.0));
 	GameState = InArgs._GameState;
 
 	FVector2D Size = InArgs._DialogSize;
@@ -406,11 +407,11 @@ void SUTMapVoteDialog::UpdateTopVotes()
 				if ( LeadingVoteButtons[i].MapVoteInfo.Get() != MapVoteInfo.Get() )
 				{
 					LeadingVoteButtons[i].MapVoteInfo = MapVoteInfo;
-					FSlateDynamicImageBrush* MapBrush = DefaultLevelScreenshot;
+					const FSlateBrush* MapBrush = FDeferredCleanupSlateBrush::TrySlateBrush(DefaultLevelScreenshot);
 
 					if (MapVoteInfo->MapScreenshotReference != TEXT(""))
 					{
-						if (MapVoteInfo->MapBrush == nullptr)
+						if (!MapVoteInfo->MapBrush.IsValid())
 						{
 							FString Package = MapVoteInfo->MapScreenshotReference;
 							const int32 Pos = Package.Find(TEXT("."), ESearchCase::CaseSensitive, ESearchDir::FromStart);
@@ -423,7 +424,7 @@ void SUTMapVoteDialog::UpdateTopVotes()
 						}
 						else
 						{
-							LeadingVoteButtons[i].MapImage->SetImage(MapVoteInfo->MapBrush);
+							LeadingVoteButtons[i].MapImage->SetImage(MapVoteInfo->MapBrush->GetSlateBrush());
 							LeadingVoteButtons[i].MapImage->SetVisibility(EVisibility::Visible);
 						}
 
@@ -549,11 +550,11 @@ void SUTMapVoteDialog::BuildAllVotes()
 				TSharedPtr<SUTButton> VoteButton;
 				TSharedPtr<SBorder> BorderWidget;
 
-				FSlateDynamicImageBrush* MapBrush = DefaultLevelScreenshot;
+				const FSlateBrush* MapBrush = FDeferredCleanupSlateBrush::TrySlateBrush(DefaultLevelScreenshot);
 
 				if (MapVoteInfo->MapScreenshotReference != TEXT(""))
 				{
-					if (MapVoteInfo->MapBrush == nullptr)
+					if (!MapVoteInfo->MapBrush.IsValid())
 					{
 						FString Package = MapVoteInfo->MapScreenshotReference;
 						const int32 Pos = Package.Find(TEXT("."), ESearchCase::CaseSensitive, ESearchDir::FromStart);
@@ -566,7 +567,7 @@ void SUTMapVoteDialog::BuildAllVotes()
 					}
 					else
 					{
-						MapBrush = MapVoteInfo->MapBrush;
+						MapBrush = MapVoteInfo->MapBrush->GetSlateBrush();
 					}
 				}
 
@@ -675,8 +676,8 @@ void SUTMapVoteDialog::TextureLoadComplete(const FName& InPackageName, UPackage*
 					if (Tex)
 					{
 						VoteButtons[i].MapTexture = Tex;
-						VoteButtons[i].MapVoteInfo->MapBrush = new FSlateDynamicImageBrush(Tex, FVector2D(256.0, 128.0), NAME_None);
-						VoteButtons[i].MapImage->SetImage(VoteButtons[i].MapVoteInfo->MapBrush);
+						VoteButtons[i].MapVoteInfo->MapBrush = FDeferredCleanupSlateBrush::CreateBrush(Tex, FVector2D(256.0, 128.0));
+						VoteButtons[i].MapImage->SetImage(VoteButtons[i].MapVoteInfo->MapBrush->GetSlateBrush());
 					}
 				}
 			}
@@ -700,8 +701,8 @@ void SUTMapVoteDialog::LeaderTextureLoadComplete(const FName& InPackageName, UPa
 					if (Tex)
 					{
 						LeadingVoteButtons[i].MapTexture = Tex;
-						LeadingVoteButtons[i].MapVoteInfo->MapBrush = new FSlateDynamicImageBrush(Tex, FVector2D(256.0, 128.0), NAME_None);
-						LeadingVoteButtons[i].MapImage->SetImage(LeadingVoteButtons[i].MapVoteInfo->MapBrush);
+						LeadingVoteButtons[i].MapVoteInfo->MapBrush = FDeferredCleanupSlateBrush::CreateBrush(Tex, FVector2D(256.0, 128.0));
+						LeadingVoteButtons[i].MapImage->SetImage(LeadingVoteButtons[i].MapVoteInfo->MapBrush->GetSlateBrush());
 						LeadingVoteButtons[i].MapImage->SetVisibility(EVisibility::Visible);
 					}
 				}

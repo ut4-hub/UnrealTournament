@@ -38,7 +38,9 @@ protected:
 
 	TSharedPtr<SCanvas> ButtonCanvas;
 	TArray<FWeaponInfo>* AllWeapons;
-	TArray<FSlateDynamicImageBrush*> SlotIcons;
+	// UE5.8: these reference FWeaponInfo::WeaponIconBrush, now lifetime-managed via
+	// FDeferredCleanupSlateBrush (see ut4-install#5).
+	TArray<TSharedPtr<FDeferredCleanupSlateBrush>> SlotIcons;
 
 	const FSlateBrush* GetWeaponImage(int32 Slot) const;
 	TArray<TSharedPtr<SUTButton>> WheelButtons;

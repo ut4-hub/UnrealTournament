@@ -13,6 +13,7 @@
 #include "UTLevelSummary.h"
 #include "UTGameEngine.h"
 #include "../Widgets/SUTBorder.h"
+#include "Slate/DeferredCleanupSlateBrush.h"
 
 #if !UE_SERVER
 #include "AnalyticsEventAttribute.h"
@@ -20,11 +21,9 @@
 
 SUTChallengePanel::~SUTChallengePanel()
 {
-	if (LevelScreenshot != NULL)
-	{
-		delete LevelScreenshot;
-		LevelScreenshot = NULL;
-	}
+	// LevelScreenshot is a TSharedPtr<FDeferredCleanupSlateBrush>; the deferred
+	// cleanup system owns its lifetime, so no manual delete is required here.
+	LevelScreenshot.Reset();
 }
 void SUTChallengePanel::ConstructPanel(FVector2D ViewportSize)
 {
@@ -34,7 +33,7 @@ void SUTChallengePanel::ConstructPanel(FVector2D ViewportSize)
 	ChallengeManager = Cast<UUTGameEngine>(GEngine)->GetChallengeManager();
 
 	LastChallengeRevisionNumber = ChallengeManager.IsValid() ? ChallengeManager->RevisionNumber : 0;
-	LevelScreenshot = new FSlateDynamicImageBrush(GEngine->DefaultTexture, FVector2D(256.0f, 128.0f), NAME_None);
+	LevelScreenshot = FDeferredCleanupSlateBrush::CreateBrush(GEngine->DefaultTexture, FVector2D(256.0f, 128.0f));
 
 	TSharedPtr<SUTButton> TabUnstarted;
 	TSharedPtr<SUTButton> TabCompleted;
@@ -303,7 +302,7 @@ void SUTChallengePanel::ConstructPanel(FVector2D ViewportSize)
 										SNew(SBox).HeightOverride(438)
 										[
 											SNew(SImage)
-											.Image(LevelScreenshot)
+											.Image_Lambda([this]() -> const FSlateBrush* { return FDeferredCleanupSlateBrush::TrySlateBrush(LevelScreenshot); })
 										]
 									]
 
@@ -916,7 +915,7 @@ FReply SUTChallengePanel::ChallengeClicked(FName ChallengeTag)
 			LevelShot = LoadObject<UTexture2D>(nullptr, TEXT("/Game/RestrictedAssets/SlateLargeImages/TayeApprovedBanner.TayeApprovedBanner"));
 			if (LevelShot)
 			{
-				*LevelScreenshot = FSlateDynamicImageBrush(LevelShot, LevelScreenshot->ImageSize, LevelScreenshot->GetResourceName());
+				LevelScreenshot = FDeferredCleanupSlateBrush::CreateBrush(LevelShot, FVector2D(256.0f, 128.0f));
 			}
 
 			ChallengeDescription->SetText(NSLOCTEXT("SUTChallengePanel","AllChallengesCompleted","Congratulations\n\nYou have completed all of the available challenges.  Keep checking back as new challenges will be made available for you or why not try to improve your score on one of the challenges you have already played."));
@@ -930,7 +929,7 @@ FReply SUTChallengePanel::ChallengeClicked(FName ChallengeTag)
 		{
 			// This is the active tab.  
 
-			*LevelScreenshot = FSlateDynamicImageBrush(Cast<UUTGameEngine>(GEngine)->DefaultLevelScreenshot, LevelScreenshot->ImageSize, LevelScreenshot->GetResourceName());
+			LevelScreenshot = FDeferredCleanupSlateBrush::CreateBrush(Cast<UUTGameEngine>(GEngine)->DefaultLevelScreenshot, FVector2D(256.0f, 128.0f));
 			ChallengeDescription->SetText(NSLOCTEXT("SUTChallengePanel", "NoChallenges", "There are no challenges available in this group."));
 			if (GoBox.IsValid())
 			{
@@ -1002,11 +1001,11 @@ FReply SUTChallengePanel::ChallengeClicked(FName ChallengeTag)
 					LevelShot = LoadObject<UTexture2D>(nullptr, **Screenshot);
 					if (LevelShot)
 					{
-						*LevelScreenshot = FSlateDynamicImageBrush(LevelShot, LevelScreenshot->ImageSize, LevelScreenshot->GetResourceName());
+						LevelScreenshot = FDeferredCleanupSlateBrush::CreateBrush(LevelShot, FVector2D(256.0f, 128.0f));
 					}
 					else
 					{
-						*LevelScreenshot = FSlateDynamicImageBrush(Cast<UUTGameEngine>(GEngine)->DefaultLevelScreenshot, LevelScreenshot->ImageSize, LevelScreenshot->GetResourceName());
+						LevelScreenshot = FDeferredCleanupSlateBrush::CreateBrush(Cast<UUTGameEngine>(GEngine)->DefaultLevelScreenshot, FVector2D(256.0f, 128.0f));
 					}
 					bReset = false;
 					break;
@@ -1016,7 +1015,7 @@ FReply SUTChallengePanel::ChallengeClicked(FName ChallengeTag)
 
 		if (bReset )
 		{
-			*LevelScreenshot = FSlateDynamicImageBrush(Cast<UUTGameEngine>(GEngine)->DefaultLevelScreenshot, LevelScreenshot->ImageSize, LevelScreenshot->GetResourceName());
+			LevelScreenshot = FDeferredCleanupSlateBrush::CreateBrush(Cast<UUTGameEngine>(GEngine)->DefaultLevelScreenshot, FVector2D(256.0f, 128.0f));
 		}
 
 		ChallengeDescription->SetText(NSLOCTEXT("SUTChallengePanel", "NoChallenges", " Unlock upgraded teammates for every 5 gold stars earned.\n\n Unlock special rewards at 5, 15, 25, 40, and 60 gold stars earned.\n\n You will also earn XP for each match, allowing you to unlock other rewards as you level up."));

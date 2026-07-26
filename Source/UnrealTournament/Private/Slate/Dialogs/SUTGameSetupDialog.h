@@ -16,6 +16,8 @@
 
 #if !UE_SERVER
 
+#include "Slate/DeferredCleanupSlateBrush.h"
+
 struct FTabButtonInfo
 {
 	TSharedPtr<SUTTabButton> Button;
@@ -64,7 +66,9 @@ private:
 		TWeakObjectPtr<AUTReplicatedMapInfo> MapInfo;
 		
 		UTexture2D* MapTexture;
-		FSlateDynamicImageBrush* MapImage;
+		// UE5.8: lifetime-manage dynamic Slate brushes via FDeferredCleanupSlateBrush
+		// (raw FSlateDynamicImageBrush trips a GC ensure on teardown; see ut4-install#5).
+		TSharedPtr<FDeferredCleanupSlateBrush> MapImage;
 		TSharedPtr<SUTComboButton> Button;
 		TSharedPtr<SImage> ImageWidget;
 		TSharedPtr<SImage> CheckMark;
@@ -84,7 +88,7 @@ private:
 			MapTexture = NULL;
 
 			// Create the default Image Brush.  This will be replaced in time.
-			MapImage = new FSlateDynamicImageBrush(Cast<UUTGameEngine>(GEngine)->DefaultLevelScreenshot, FVector2D(256.0, 128.0), NAME_None);
+			MapImage = FDeferredCleanupSlateBrush::CreateBrush(Cast<UUTGameEngine>(GEngine)->DefaultLevelScreenshot, FVector2D(256.0, 128.0));
 			
 			bSelected = bInitiallySelected;
 			CheckMark.Reset();

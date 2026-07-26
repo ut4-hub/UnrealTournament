@@ -5,6 +5,9 @@
 #include "Net/UnrealNetwork.h"
 #include "UTBaseGameMode.h"
 #include "SUTStyle.h"
+#if !UE_SERVER
+#include "Slate/DeferredCleanupSlateBrush.h"
+#endif
 
 AUTReplicatedMapInfo::AUTReplicatedMapInfo(const class FObjectInitializer& ObjectInitializer)
 : Super(ObjectInitializer)
@@ -18,7 +21,7 @@ AUTReplicatedMapInfo::AUTReplicatedMapInfo(const class FObjectInitializer& Objec
 	bHasRights = false;
 
 #if !UE_SERVER
-	MapBrush = nullptr;
+	MapBrush.Reset();
 #endif
 }
 
@@ -125,7 +128,7 @@ void AUTReplicatedMapInfo::MapTextureLoadComplete(const FName& InPackageName, UP
 		if (MapScreenshot)
 		{
 #if !UE_SERVER
-			MapBrush = new FSlateDynamicImageBrush(MapScreenshot, FVector2D(256.0, 128.0), NAME_None);
+			MapBrush = FDeferredCleanupSlateBrush::CreateBrush(MapScreenshot, FVector2D(256.0, 128.0));
 #endif
 		}
 	}

@@ -17,6 +17,7 @@
 #include "PartyContext.h"
 #include "BlueprintContextLibrary.h"
 #include "../SUTUtils.h"
+#include "Slate/DeferredCleanupSlateBrush.h"
 
 #if !UE_SERVER
 
@@ -66,7 +67,7 @@ void SUTCreateGamePanel::ConstructPanel(FVector2D ViewportSize)
 	TSharedPtr<SVerticalBox> MainBox;
 	TSharedPtr<SUniformGridPanel> ButtonRow;
 
-	LevelScreenshot = new FSlateDynamicImageBrush(GEngine->DefaultTexture, FVector2D(256.0f, 128.0f), NAME_None);
+	LevelScreenshot = FDeferredCleanupSlateBrush::CreateBrush(GEngine->DefaultTexture, FVector2D(256.0f, 128.0f));
 
 	ChildSlot
 	.VAlign(VAlign_Fill)
@@ -91,11 +92,8 @@ void SUTCreateGamePanel::ConstructPanel(FVector2D ViewportSize)
 
 SUTCreateGamePanel::~SUTCreateGamePanel()
 {
-	if (LevelScreenshot != NULL)
-	{
-		delete LevelScreenshot;
-		LevelScreenshot = NULL;
-	}
+	// FDeferredCleanupSlateBrush is lifetime-managed; just release our reference.
+	LevelScreenshot.Reset();
 	if (MutatorConfigMenu.IsValid())
 	{
 		MutatorConfigMenu->RemoveFromViewport();
@@ -245,7 +243,7 @@ TSharedRef<SWidget> SUTCreateGamePanel::BuildGamePanel(TSubclassOf<AUTGameMode> 
 						+SOverlay::Slot()
 						[
 							SNew(SImage)
-							.Image(LevelScreenshot)
+							.Image_Lambda([this]() -> const FSlateBrush* { return FDeferredCleanupSlateBrush::TrySlateBrush(LevelScreenshot); })
 						]
 						+SOverlay::Slot()
 						[
@@ -500,20 +498,20 @@ void SUTCreateGamePanel::OnMapSelected(TWeakObjectPtr<AUTReplicatedMapInfo> NewS
 
 		if (NewSelection->MapScreenshotReference.IsEmpty())
 		{
-			*LevelScreenshot = FSlateDynamicImageBrush(Cast<UUTGameEngine>(GEngine)->DefaultLevelScreenshot, LevelScreenshot->ImageSize, LevelScreenshot->GetResourceName());
+			LevelScreenshot = FDeferredCleanupSlateBrush::CreateBrush(Cast<UUTGameEngine>(GEngine)->DefaultLevelScreenshot, FVector2D(256.0f, 128.0f));
 		}
 		else
 		{
 			LevelShot = LoadObject<UTexture2D>(nullptr, *NewSelection->MapScreenshotReference);
 			if (LevelShot)
 			{
-				*LevelScreenshot = FSlateDynamicImageBrush(LevelShot, LevelScreenshot->ImageSize, LevelScreenshot->GetResourceName());
+				LevelScreenshot = FDeferredCleanupSlateBrush::CreateBrush(LevelShot, FVector2D(256.0f, 128.0f));
 			}
 			else
 			{
-				*LevelScreenshot = FSlateDynamicImageBrush(Cast<UUTGameEngine>(GEngine)->DefaultLevelScreenshot, LevelScreenshot->ImageSize, LevelScreenshot->GetResourceName());
+				LevelScreenshot = FDeferredCleanupSlateBrush::CreateBrush(Cast<UUTGameEngine>(GEngine)->DefaultLevelScreenshot, FVector2D(256.0f, 128.0f));
 			}
-			
+
 		}
 
 		if (!SelectedMapInfo->bHasRights)

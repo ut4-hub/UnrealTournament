@@ -892,7 +892,7 @@ void SUTWeaponConfigDialog::GenerateWeaponList(UClass* DesiredSelectedWeaponClas
 		GroupBoxes[Group].NoButtons++;
 		TSharedPtr<SUTButton> Button;
 
-		if (AllWeapons[i].WeaponDefaultObject.IsValid() && AllWeapons[i].WeaponIconBrush != nullptr)
+		if (AllWeapons[i].WeaponDefaultObject.IsValid() && AllWeapons[i].WeaponIconBrush.IsValid())
 		{
 			ButtonBox->AddSlot(Col, Row).Padding(5.0f, 5.0f, 5.0f, 5.0f)
 			[
@@ -923,7 +923,7 @@ void SUTWeaponConfigDialog::GenerateWeaponList(UClass* DesiredSelectedWeaponClas
 									SNew(SBox).WidthOverride(144).HeightOverride(72).HAlign(HAlign_Fill).VAlign(VAlign_Fill)
 									[
 										SNew(SImage)
-										.Image(AllWeapons[i].WeaponIconBrush)
+										.Image(FDeferredCleanupSlateBrush::TrySlateBrush(AllWeapons[i].WeaponIconBrush))
 									]
 								]
 							]

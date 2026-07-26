@@ -10,6 +10,8 @@
 
 #if !UE_SERVER
 
+class FDeferredCleanupSlateBrush;
+
 class UNREALTOURNAMENT_API SUTCreateGamePanel : public SUTPanelBase, public FGCObject
 {
 public:
@@ -46,7 +48,9 @@ protected:
 	TArray<UClass*> MutatorListAvailable, MutatorListEnabled;
 	TSharedPtr< SListView<UClass*> > AvailableMutators;
 	TSharedPtr< SListView<UClass*> > EnabledMutators;
-	FSlateDynamicImageBrush* LevelScreenshot;
+	// UE5.8: lifetime-manage dynamic Slate brushes via FDeferredCleanupSlateBrush
+	// (raw FSlateDynamicImageBrush trips a GC ensure on teardown; see ut4-install#5).
+	TSharedPtr<FDeferredCleanupSlateBrush> LevelScreenshot;
 
 	UTexture2D* LevelShot;
 

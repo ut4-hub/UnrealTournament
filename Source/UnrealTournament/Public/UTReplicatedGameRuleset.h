@@ -6,6 +6,7 @@
 #include "UTATypes.h"
 #include "UTReplicatedGameRuleset.generated.h"
 
+class FDeferredCleanupSlateBrush;
 
 UCLASS()
 class UNREALTOURNAMENT_API AUTReplicatedGameRuleset : public AInfo
@@ -34,7 +35,9 @@ public:
 	UTexture2D*  BadgeTexture;
 
 #if !UE_SERVER
-	FSlateDynamicImageBrush* SlateBadge;
+	// UE5.8: lifetime-manage dynamic Slate brushes via FDeferredCleanupSlateBrush
+	// (raw FSlateDynamicImageBrush trips a GC ensure on teardown; see ut4-install#5).
+	TSharedPtr<FDeferredCleanupSlateBrush> SlateBadge;
 	const FSlateBrush* GetSlateBadge() const;
 #endif
 

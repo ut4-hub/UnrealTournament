@@ -10,6 +10,7 @@
 
 class UUTChallengeManager;
 class SUTButton;
+class FDeferredCleanupSlateBrush;
 
 static const FName NAME_REWARD_None(TEXT("REWARD_None"));
 
@@ -56,7 +57,10 @@ protected:
 	virtual void StartChallenge(int32 Difficulty);
 	void WarningResult(TSharedPtr<SCompoundWidget> Widget, uint16 ButtonID);
 
-	FSlateDynamicImageBrush* LevelScreenshot;
+	// UE5.8: dynamically-created Slate image brushes must be lifetime-managed via
+	// FDeferredCleanupSlateBrush. A raw FSlateDynamicImageBrush trips an ensure/GC
+	// crash when the widget is torn down (see ut4-install#5).
+	TSharedPtr<FDeferredCleanupSlateBrush> LevelScreenshot;
 	UTexture2D* LevelShot;
 
 	void  AddChallengeButton(FName ChallengeTag, const FUTChallengeInfo& Challenge);

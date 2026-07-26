@@ -225,7 +225,7 @@ FReply SUTMainMenu::OnCloseClicked()
 
 	for (int32 i=0; i<AvailableGameRulesets.Num();i++)
 	{
-		AvailableGameRulesets[i]->SlateBadge = NULL;
+		AvailableGameRulesets[i]->SlateBadge.Reset();
 	}
 
 
