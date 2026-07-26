@@ -1,0 +1,22 @@
+{
+	"FileVersion" : 3,
+
+	"FriendlyName" : "MultiTeam DeathMatch Game Mode",
+	"Version" : 1,
+	"VersionName" : "1.0",
+	"CreatedBy": "Brian 'Snake' Alexander",
+	"EngineVersion" : "",
+	"Description" : "4 Team DeathMatch",
+	"Category" : "UnrealTournament.GameMode",
+	"EnabledByDefault" : true,
+	"CanContainContent" : true,
+
+  "Modules" :
+	[
+		{
+			"Name" : "MultiTeamGame",
+			"Type" : "Runtime",
+			"LoadingPhase" : "Default"
+		}
+	]
+}

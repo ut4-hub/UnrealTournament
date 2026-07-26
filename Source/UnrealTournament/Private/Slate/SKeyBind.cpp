@@ -9,7 +9,7 @@
 #undef E_NOTIMPL
 #undef E_FAIL
 #undef S_OK
-#include "WindowsHWrapper.h"
+#include "Windows/WindowsHWrapper.h"
 #endif
 
 

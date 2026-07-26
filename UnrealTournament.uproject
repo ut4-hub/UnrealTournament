@@ -65,6 +65,14 @@
         {
             "Name": "OnlineSubsystemNull",
             "Enabled": true
+        },
+        {
+            "Name": "MultiTeamGame",
+            "Enabled": true
+        },
+        {
+            "Name": "UTDomGameMode",
+            "Enabled": true
         }
     ]
 }

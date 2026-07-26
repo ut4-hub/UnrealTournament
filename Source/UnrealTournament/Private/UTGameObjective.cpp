@@ -87,7 +87,7 @@ void AUTGameObjective::GenerateDefensePoints()
 					const FVector TestLoc = NavData->GetPolyCenter(TestPoly) + FVector(0.0f, 0.0f, NavData->GetPOIExtent(NULL).Z);
 					if (!GetWorld()->LineTraceTestByChannel(MyLoc, TestLoc, ECC_Pawn, FCollisionQueryParams(), WorldResponseParams))
 					{
-						new(Choices) FPotentialDefensePoint{ TestLoc, (TestLoc - MyLoc).Size() };
+						new(Choices) FPotentialDefensePoint{ TestLoc, float((TestLoc - MyLoc).Size()) };
 						if (!bGotChoice)
 						{
 							NumNodesWithChoices++;

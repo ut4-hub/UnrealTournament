@@ -11,10 +11,10 @@
 #undef E_NOTIMPL
 #undef E_FAIL
 #undef S_OK
-#include "AllowWindowsPlatformTypes.h"
-#include "WindowsHWrapper.h"
+#include "Windows/AllowWindowsPlatformTypes.h"
+#include "Windows/WindowsHWrapper.h"
 #include "WinUser.h"
-#include "HideWindowsPlatformTypes.h"
+#include "Windows/HideWindowsPlatformTypes.h"
 #endif
 
 namespace EUTGameUserSettingsVersion

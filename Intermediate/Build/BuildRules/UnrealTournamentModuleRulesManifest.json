@@ -1,16 +1,18 @@
 {
 	"SourceFiles": [
-		"/ue/UnrealTournament/Source/BlueprintContext/BlueprintContext.Build.cs",
-		"/ue/UnrealTournament/Source/BlueprintContextEditor/BlueprintContextEditor.Build.cs",
-		"/ue/UnrealTournament/Source/GithubStubs/GithubStubs.Build.cs",
-		"/ue/UnrealTournament/Source/OnlineSubsystemUT/OnlineSubsystemUT.Build.cs",
-		"/ue/UnrealTournament/Source/UnrealTournament/UnrealTournament.Build.cs",
-		"/ue/UnrealTournament/Source/UnrealTournamentEditor/UnrealTournamentEditor.Build.cs",
-		"/ue/UnrealTournament/Source/UnrealTournamentFullScreenMovie/UnrealTournamentFullScreenMovie.Build.cs",
-		"/ue/UnrealTournament/Source/UTReplayStreamer/UTReplayStreamer.Build.cs",
-		"/ue/UnrealTournament/Source/UnrealTournament.Target.cs",
-		"/ue/UnrealTournament/Source/UnrealTournamentEditor.Target.cs",
-		"/ue/UnrealTournament/Source/UnrealTournamentServer.Target.cs"
+		"/Volumes/UE58/UnrealEngine/UnrealTournament/Source/BlueprintContext/BlueprintContext.Build.cs",
+		"/Volumes/UE58/UnrealEngine/UnrealTournament/Source/BlueprintContextEditor/BlueprintContextEditor.Build.cs",
+		"/Volumes/UE58/UnrealEngine/UnrealTournament/Source/GithubStubs/GithubStubs.Build.cs",
+		"/Volumes/UE58/UnrealEngine/UnrealTournament/Source/OnlineSubsystemUT/OnlineSubsystemUT.Build.cs",
+		"/Volumes/UE58/UnrealEngine/UnrealTournament/Source/UnrealTournament/UnrealTournament.Build.cs",
+		"/Volumes/UE58/UnrealEngine/UnrealTournament/Source/UnrealTournamentEditor/UnrealTournamentEditor.Build.cs",
+		"/Volumes/UE58/UnrealEngine/UnrealTournament/Source/UnrealTournamentFullScreenMovie/UnrealTournamentFullScreenMovie.Build.cs",
+		"/Volumes/UE58/UnrealEngine/UnrealTournament/Source/UTReplayStreamer/UTReplayStreamer.Build.cs",
+		"/Volumes/UE58/UnrealEngine/UnrealTournament/Plugins/MultiTeamGame/Source/MultiTeamGame.Build.cs",
+		"/Volumes/UE58/UnrealEngine/UnrealTournament/Plugins/UTDomGameMode/Source/UTDomGameMode.Build.cs",
+		"/Volumes/UE58/UnrealEngine/UnrealTournament/Source/UnrealTournament.Target.cs",
+		"/Volumes/UE58/UnrealEngine/UnrealTournament/Source/UnrealTournamentEditor.Target.cs",
+		"/Volumes/UE58/UnrealEngine/UnrealTournament/Source/UnrealTournamentServer.Target.cs"
 	],
 	"EngineVersion": "5.8.0"
 }
