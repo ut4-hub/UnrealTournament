@@ -1,70 +1,70 @@
 {
-    "FileVersion": 3,
-    "EngineAssociation": "",
-    "Category": "",
-    "Description": "",
-    "Modules": [
-        {
-            "Name": "UnrealTournamentFullScreenMovie",
-            "Type": "Runtime",
-            "LoadingPhase": "PreLoadingScreen"
-        },
-        {
-            "Name": "UnrealTournament",
-            "Type": "Runtime",
-            "LoadingPhase": "Default"
-        },
-        {
-            "Name": "UnrealTournamentEditor",
-            "Type": "Editor",
-            "LoadingPhase": "Default"
-        },
-        {
-            "Name": "OnlineSubsystemUT",
-            "Type": "Runtime",
-            "LoadingPhase": "PostConfigInit"
-        }
-    ],
-    "Plugins": [
-        {
-            "Name": "OnlineSubsystem",
-            "Enabled": true
-        },
-        {
-            "Name": "OnlineSubsystemUtils",
-            "Enabled": true
-        },
-        {
-            "Name": "OnlineFramework",
-            "Enabled": true
-        },
-        {
-            "Name": "CableComponent",
-            "Enabled": true
-        },
-        {
-            "Name": "LevelSequenceEditor",
-            "Enabled": true
-        },
-        {
-            "Name": "HTTPChunkInstaller",
-            "Enabled": false
-        },
-        {
-            "Name": "GameplayAbilities",
-            "Enabled": true
-        },
-        {
-            "Name": "WebMMoviePlayer",
-            "Enabled": true
-        },
-        {
-            "Name": "WebMMedia",
-            "Enabled": true
-        },
-        {
-            "Name": "OnlineSubsystemNull",
-            "Enabled": true
-        }
-    ]
+  "FileVersion": 3,
+  "EngineAssociation": "",
+  "Category": "",
+  "Description": "",
+  "Modules": [
+    {
+      "Name": "UnrealTournamentFullScreenMovie",
+      "Type": "Runtime",
+      "LoadingPhase": "PreLoadingScreen"
+    },
+    {
+      "Name": "UnrealTournament",
+      "Type": "Runtime",
+      "LoadingPhase": "Default"
+    },
+    {
+      "Name": "UnrealTournamentEditor",
+      "Type": "Editor",
+      "LoadingPhase": "Default"
+    },
+    {
+      "Name": "OnlineSubsystemUT",
+      "Type": "Runtime",
+      "LoadingPhase": "PostConfigInit"
+    }
+  ],
+  "Plugins": [
+    {
+      "Name": "OnlineSubsystem",
+      "Enabled": true
+    },
+    {
+      "Name": "OnlineSubsystemUtils",
+      "Enabled": true
+    },
+    {
+      "Name": "OnlineFramework",
+      "Enabled": true
+    },
+    {
+      "Name": "CableComponent",
+      "Enabled": true
+    },
+    {
+      "Name": "LevelSequenceEditor",
+      "Enabled": true
+    },
+    {
+      "Name": "HTTPChunkInstaller",
+      "Enabled": false
+    },
+    {
+      "Name": "GameplayAbilities",
+      "Enabled": true
+    },
+    {
+      "Name": "WebMMoviePlayer",
+      "Enabled": true
+    },
+    {
+      "Name": "WebMMedia",
+      "Enabled": true
+    },
+    {
+      "Name": "OnlineSubsystemNull",
+      "Enabled": true
+    }
+  ]
 }
