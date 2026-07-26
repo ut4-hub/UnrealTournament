@@ -874,7 +874,11 @@ void UUTGameInstance::BeginLevelLoading(const FString& LevelName)
 			LevelLoadText = FText::Format(NSLOCTEXT("UTGameInstance", "GenericMapLoading", "Loading {0}"), FText::FromString(LoadingMapFriendlyName));
 		}
 
-		AUTBaseGameMode* GM = GetWorld()->GetAuthGameMode<AUTBaseGameMode>();
+		// GetWorld() can be null here when a map load FAILS and the engine falls back to
+		// BrowseToDefaultMap (seen loading TUT-WeaponTraining when the package fails to load) --
+		// guard it so a failed load degrades gracefully instead of crashing (0x1a8 AV).
+		UWorld* LoadingWorld = GetWorld();
+		AUTBaseGameMode* GM = LoadingWorld ? LoadingWorld->GetAuthGameMode<AUTBaseGameMode>() : nullptr;
 		if (GM)
 		{
 			GM->OnLoadingMovieBegin();
