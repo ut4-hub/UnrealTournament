@@ -901,7 +901,7 @@ const FSlateBrush* SUTCreateGamePanel::GetMapBorder() const
 
 	}
 
-	return LevelScreenshot;
+	return FDeferredCleanupSlateBrush::TrySlateBrush(LevelScreenshot);
 }
 
 EVisibility SUTCreateGamePanel::GetMapBorderVis() const
