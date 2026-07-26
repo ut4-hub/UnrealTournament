@@ -40,6 +40,7 @@ class SUTWebMessage;
 class SUTReportUserDialog;
 class UUTMcpProfile;            // clean-room MCP profile (Phase 1, WITH_PROFILE=0)
 class UUTMcpProfileManager;
+class UUTMcpOnlineServices;    // clean-room entitlements/friends/ratings (Phases 2-4)
 class UUTUMGWidget;
 class UUTUMGWidget_Toast;
 class AUTReplicatedGameRuleset;
@@ -1164,9 +1165,16 @@ protected:
 	UPROPERTY()
 	UUTMcpProfile* CleanRoomProfile = nullptr;
 
+	// Clean-room online-account services (Phases 2-4): entitlements, friends
+	// (REST list), ratings/MMR. Fetched at login. See UTMcpOnlineServices.h.
+	UPROPERTY()
+	UUTMcpOnlineServices* CleanRoomOnlineServices = nullptr;
+
 public:
 	/** The clean-room profile fetched at login (null until QueryProfile succeeds). */
 	UUTMcpProfile* GetCleanRoomProfile() const { return CleanRoomProfile; }
+	/** The clean-room online services (entitlements/friends/ratings) fetched at login. */
+	UUTMcpOnlineServices* GetCleanRoomOnlineServices() const { return CleanRoomOnlineServices; }
 	/** Level from the clean-room profile, or 0 if none yet. */
 	int32 GetCleanRoomOnlineLevel() const;
 	/** XP from the clean-room profile, or 0 if none yet. Backs GetOnlineXP() when WITH_PROFILE=0. */

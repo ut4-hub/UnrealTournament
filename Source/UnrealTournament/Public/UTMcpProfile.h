@@ -113,6 +113,11 @@ public:
 	 */
 	static FString ResolveServiceBaseUrl(const FString& ServiceName);
 
+	/** Read the current access_token for a local user from the OnlineSubsystemUT
+	 *  identity (stored as a user attribute; the account's GetAccessToken() is a
+	 *  stub). Shared by the other clean-room online-service fetchers. */
+	static FString GetIdentityAccessToken(const IOnlineIdentityPtr& Identity, int32 LocalUserNum);
+
 private:
 	UPROPERTY() UUTMcpProfile* Profile = nullptr;
 

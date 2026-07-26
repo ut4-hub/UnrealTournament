@@ -57,6 +57,7 @@
 #include "SUTInGameHomePanel.h"
 #include "UTMcpUtils.h"
 #include "UTMcpProfile.h"
+#include "UTMcpOnlineServices.h"
 #include "UTPlayerState.h"
 #include "UTGameInstance.h"
 #include "Online/UTMatchmaking.h"
@@ -1226,6 +1227,59 @@ void UUTLocalPlayer::OnLoginComplete(int32 LocalUserNum, bool bWasSuccessful, co
 				CleanRoomProfileManager = NewObject<UUTMcpProfileManager>(this);
 			}
 			CleanRoomProfileManager->Init(GetWorld(), OnlineIdentityInterface, GetControllerId(), AccountIdStr, ProfileDisplayName);
+
+			// Phases 2-4 (clean-room): fetch entitlements, friends (REST list),
+			// and ratings/MMR from the master alongside the profile. These are
+			// fire-and-forget for now (they log real data and populate accessors
+			// the UI can read); they do NOT gate login completion.
+			if (CleanRoomOnlineServices == nullptr)
+			{
+				CleanRoomOnlineServices = NewObject<UUTMcpOnlineServices>(this);
+			}
+			CleanRoomOnlineServices->Init(GetWorld(), OnlineIdentityInterface, GetControllerId(), AccountIdStr);
+			{
+				TWeakObjectPtr<UUTLocalPlayer> WeakSvc(this);
+				const FString AccIdForLog = AccountIdStr;
+
+				// Phase 2: entitlements (b8538... is the base UnrealTournament entitlement id).
+				CleanRoomOnlineServices->QueryEntitlements(
+					[WeakSvc, AccIdForLog](bool bSuccess)
+					{
+						UUTLocalPlayer* Self = WeakSvc.Get();
+						if (!Self || !bSuccess || !Self->CleanRoomOnlineServices) { return; }
+						UUTMcpOnlineServices* S = Self->CleanRoomOnlineServices;
+						UE_LOG(UT, Display, TEXT("UT Entitlements: %d owned, ownsUT=%d for %s"),
+							S->GetEntitlementCatalogIds().Num(),
+							S->OwnsEntitlement(TEXT("b8538c739273426aa35a98220e258d55")) ? 1 : 0,
+							*AccIdForLog);
+					});
+
+				// Phase 3: friends (REST list + blocklist; no XMPP presence).
+				CleanRoomOnlineServices->QueryFriends(
+					[WeakSvc, AccIdForLog](bool bSuccess)
+					{
+						UUTLocalPlayer* Self = WeakSvc.Get();
+						if (!Self || !bSuccess || !Self->CleanRoomOnlineServices) { return; }
+						UUTMcpOnlineServices* S = Self->CleanRoomOnlineServices;
+						UE_LOG(UT, Display, TEXT("UT Friends: %d friends (%d accepted), %d blocked for %s"),
+							S->GetFriends().Num(), S->GetNumAcceptedFriends(), S->GetBlockedAccountIds().Num(), *AccIdForLog);
+					});
+
+				// Phase 4: ratings / MMR (bulk over the standard competitive types).
+				CleanRoomOnlineServices->QueryRatings(UUTMcpOnlineServices::GetDefaultRatingTypes(),
+					[WeakSvc, AccIdForLog](bool bSuccess)
+					{
+						UUTLocalPlayer* Self = WeakSvc.Get();
+						if (!Self || !bSuccess || !Self->CleanRoomOnlineServices) { return; }
+						UUTMcpOnlineServices* S = Self->CleanRoomOnlineServices;
+						FString Summary;
+						for (const FUTMcpRating& R : S->GetRatings())
+						{
+							Summary += FString::Printf(TEXT(" %s=%d(%dg)"), *R.RatingType, R.Rating, R.NumGamesPlayed);
+						}
+						UE_LOG(UT, Display, TEXT("UT Ratings:%s for %s"), *Summary, *AccIdForLog);
+					});
+			}
 
 			TWeakObjectPtr<UUTLocalPlayer> WeakThis(this);
 			CleanRoomProfileManager->QueryProfile(TEXT("client"),

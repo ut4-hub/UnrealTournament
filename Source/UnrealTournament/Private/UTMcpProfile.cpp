@@ -30,7 +30,7 @@ void UUTMcpProfileManager::Init(UWorld* InWorld, const IOnlineIdentityPtr& InIde
 	DisplayName = InDisplayName;
 }
 
-FString UUTMcpProfileManager::GetAccessToken() const
+FString UUTMcpProfileManager::GetIdentityAccessToken(const IOnlineIdentityPtr& Identity, int32 LocalUserNum)
 {
 	// The OnlineSubsystemUT identity stores the real bearer token as a user
 	// attribute (its FUserOnlineAccount::GetAccessToken() is a stub); read it the
@@ -52,6 +52,11 @@ FString UUTMcpProfileManager::GetAccessToken() const
 	FString Token;
 	Account->GetUserAttribute(TEXT("access_token"), Token);
 	return Token;
+}
+
+FString UUTMcpProfileManager::GetAccessToken() const
+{
+	return GetIdentityAccessToken(Identity, LocalUserNum);
 }
 
 FString UUTMcpProfileManager::ResolveServiceBaseUrl(const FString& ServiceName)
