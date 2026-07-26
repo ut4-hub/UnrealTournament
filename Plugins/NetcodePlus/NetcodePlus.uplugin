@@ -1,0 +1,20 @@
+{
+  "FileVersion": 3,
+  "Version": 1,
+  "VersionName": "2.0",
+  "FriendlyName": "NetcodePlus",
+  "Description": "Custom netcode enhancements for UT4.",
+  "Category": "Gameplay",
+  "CreatedBy": "phantaci",
+  "CreatedByURL": "",
+  "EnabledByDefault": true,
+  "CanContainContent": true,
+  "Modules": [
+    {
+      "Name": "NetcodePlus",
+      "Type": "Runtime",
+      "LoadingPhase": "Default",
+      "PlatformAllowList": [ "Win64", "Linux", "Mac" ]
+    }
+  ]
+}
