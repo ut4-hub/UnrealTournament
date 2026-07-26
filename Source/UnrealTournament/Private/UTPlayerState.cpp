@@ -1106,7 +1106,9 @@ void AUTPlayerState::ServerReceiveHatClass_Implementation(const FString& NewHatC
 			return;
 		}
 
-		if (!GetWorld()->IsPlayInEditor() && HatClass->IsChildOf(AUTHatLeader::StaticClass()))
+		// HatClass can be null here when LoadClass<AUTHat>() fails to resolve the hat path
+		// (unresolved cosmetic in this build) — guard before IsChildOf or it AVs (issue #6).
+		if (!GetWorld()->IsPlayInEditor() && HatClass != nullptr && HatClass->IsChildOf(AUTHatLeader::StaticClass()))
 		{
 			HatClass = nullptr;
 		}
