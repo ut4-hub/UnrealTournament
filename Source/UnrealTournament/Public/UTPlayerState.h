@@ -795,7 +795,7 @@ public:
 		TSharedPtr<const FMcpItem> McpItem = GetMcpProfile()->FindItemByTemplate(Item->GetTemplateID());
 		return (McpItem.IsValid() && McpItem->Quantity > 0);
 #else
-		return false;
+		return true; // itpick: MCP profile is stubbed (WITH_PROFILE=0); grant all cosmetic profile items to everyone
 #endif
 	}
 	/** returns whether the user owns an item that grants the asset (cosmetic, character, whatever) with the given path */

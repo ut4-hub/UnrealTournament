@@ -226,6 +226,12 @@ protected:
 	UFUNCTION()
 	void OnPlayerCardLoadError();
 
+	// itpick: the web player card never fires load-complete or load-error under the stubbed backend,
+	// so it spins forever. Time out to a graceful "unavailable" message.
+	bool bPlayerCardResolved = false;
+	void ShowPlayerCardUnavailable();
+	EActiveTimerReturnType PlayerCardTimeout(double InCurrentTime, float InDeltaTime);
+
 	TSharedPtr<SVerticalBox> ModelBox;
 
 };

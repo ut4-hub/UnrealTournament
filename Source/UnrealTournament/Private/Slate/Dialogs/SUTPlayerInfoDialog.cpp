@@ -857,10 +857,14 @@ void SUTPlayerInfoDialog::CreatePlayerTab()
 		}
 	}
 
+	// itpick: the web player card never fires complete/error under the stubbed backend; fall back after a timeout.
+	bPlayerCardResolved = false;
+	RegisterActiveTimer(6.0f, FWidgetActiveTimerDelegate::CreateSP(this, &SUTPlayerInfoDialog::PlayerCardTimeout));
 }
 
 void SUTPlayerInfoDialog::OnPlayerCardLoadCompleted()
 {
+	bPlayerCardResolved = true;
 	if (PlayerCardBox.IsValid() && PlayerCardWebBrowser.IsValid())
 	{
 		PlayerCardBox->ClearChildren();
@@ -893,6 +897,33 @@ void SUTPlayerInfoDialog::OnPlayerCardLoadCompleted()
 
 void SUTPlayerInfoDialog::OnPlayerCardLoadError()
 {
+	ShowPlayerCardUnavailable();
+}
+
+void SUTPlayerInfoDialog::ShowPlayerCardUnavailable()
+{
+	bPlayerCardResolved = true;
+	if (PlayerCardBox.IsValid())
+	{
+		PlayerCardBox->ClearChildren();
+		PlayerCardBox->AddSlot()
+			.Padding(10.0f, 40.0f, 10.0f, 5.0f)
+			.AutoHeight().HAlign(HAlign_Center)
+			[
+				SNew(STextBlock)
+				.Text(NSLOCTEXT("SUTPlayerInfoDialog", "PlayerCardUnavailable", "Player stats are currently unavailable."))
+				.TextStyle(SUTStyle::Get(), "UT.Font.NormalText.Medium.Bold")
+			];
+	}
+}
+
+EActiveTimerReturnType SUTPlayerInfoDialog::PlayerCardTimeout(double InCurrentTime, float InDeltaTime)
+{
+	if (!bPlayerCardResolved)
+	{
+		ShowPlayerCardUnavailable();
+	}
+	return EActiveTimerReturnType::Stop;
 }
 
 

@@ -2106,8 +2106,12 @@ bool UUTLocalPlayer::OwnsItemFor(const FString& Path, int32 VariantId) const
 			}
 		}
 	}
-#endif
 	return false;
+#else
+	// itpick: MCP profile is stubbed (WITH_PROFILE=0); treat everyone as owning every cosmetic so
+	// customization (hats/characters/skins) is fully unlocked instead of everything reading as locked.
+	return true;
+#endif
 }
 
 #if !UE_SERVER
