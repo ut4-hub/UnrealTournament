@@ -127,10 +127,9 @@ UUTLocalPlayer::UUTLocalPlayer(const class FObjectInitializer& ObjectInitializer
 
 	KillcamPlayback = ObjectInitializer.CreateDefaultSubobject<UUTKillcamPlayback>(this, TEXT("KillcamPlayback"));
 	LoginPhase = ELoginPhase::NotLoggedIn;
-	// UE5-PORT(dlc): SUTDownloadAllDialog crashes on construction (invalid TSharedPtr).
-	// Suppress the progress dialog so the redirect download itself can run; re-enable
-	// once that widget is fixed.
-	bSuppressDownloadDialog = true;
+	// UE5-PORT(dlc): SUTDownloadAllDialog was crashing via a stale PlayerOwner weak-ptr deref in Tick();
+	// that is now guarded, so the download progress dialog (with progress bar + files-left) is re-enabled.
+	bSuppressDownloadDialog = false;
 
 	bQuickmatchOnLevelChange = false;
 	RankedEloRange = 20;
@@ -4256,6 +4255,146 @@ bool UUTLocalPlayer::IsDownloadInProgress()
 {
 	UUTGameViewportClient* UTGameViewport = Cast<UUTGameViewportClient>(ViewportClient);
 	return UTGameViewport ? UTGameViewport->IsDownloadInProgress() : false;
+}
+
+void UUTLocalPlayer::DownloadAllBaseMaps()
+{
+	if (Cast<UUTGameViewportClient>(ViewportClient) == NULL)
+	{
+		return;
+	}
+
+	// Offline installs only ship a handful of cooked maps; the rest live as per-platform .pak files on a
+	// download host (default: the itpick/ut4-install "maps-<platform>-v1" GitHub release). The source list is
+	// config-driven (MapDownloadSourceURLs) so a self-hosted mirror can cover a GitHub outage -- each entry is
+	// tried in order until one returns a valid list. {Platform} is replaced with this build's platform tag.
+	FString PlatformTag;
+#if PLATFORM_MAC
+	PlatformTag = TEXT("mac");
+#elif PLATFORM_LINUX
+	PlatformTag = TEXT("linux");
+#else
+	PlatformTag = TEXT("win64");
+#endif
+
+	TArray<FString> SourceURLs;
+	GConfig->GetArray(TEXT("/Script/UnrealTournament.UTLocalPlayer"), TEXT("MapDownloadSourceURLs"), SourceURLs, GGameIni);
+	if (SourceURLs.Num() == 0)
+	{
+		SourceURLs.Add(TEXT("https://api.github.com/repos/itpick/ut4-install/releases/tags/maps-{Platform}-v1"));
+	}
+
+	PendingMapSourceURLs.Empty();
+	for (const FString& Source : SourceURLs)
+	{
+		PendingMapSourceURLs.Add(Source.Replace(TEXT("{Platform}"), *PlatformTag));
+	}
+
+	TryNextMapDownloadSource();
+}
+
+void UUTLocalPlayer::TryNextMapDownloadSource()
+{
+	if (PendingMapSourceURLs.Num() == 0)
+	{
+		MessageBox(NSLOCTEXT("UTLocalPlayer", "MapDLTitle", "Download Maps"),
+			NSLOCTEXT("UTLocalPlayer", "MapDLFail", "Could not reach any map download server. Check your connection or configure a mirror, then try again."));
+		return;
+	}
+
+	const FString URL = PendingMapSourceURLs[0];
+	PendingMapSourceURLs.RemoveAt(0);
+
+	FHttpRequestPtr Request = FHttpModule::Get().CreateRequest();
+	Request->SetURL(URL);
+	Request->SetVerb(TEXT("GET"));
+	Request->SetHeader(TEXT("User-Agent"), TEXT("UnrealTournament"));
+	Request->SetHeader(TEXT("Accept"), TEXT("application/vnd.github+json"));
+	Request->OnProcessRequestComplete().BindUObject(this, &UUTLocalPlayer::OnBaseMapListReceived);
+	Request->ProcessRequest();
+}
+
+void UUTLocalPlayer::OnBaseMapListReceived(FHttpRequestPtr Request, FHttpResponsePtr Response, bool bSucceeded)
+{
+	UUTGameViewportClient* UTGameViewport = Cast<UUTGameViewportClient>(ViewportClient);
+	if (UTGameViewport == NULL)
+	{
+		return;
+	}
+	if (!bSucceeded || !Response.IsValid() || Response->GetResponseCode() != 200)
+	{
+		// This source was unreachable -- fall through to the next configured mirror.
+		TryNextMapDownloadSource();
+		return;
+	}
+
+	TSharedPtr<FJsonObject> RootObject;
+	TSharedRef<TJsonReader<>> JsonReader = TJsonReaderFactory<>::Create(Response->GetContentAsString());
+	const TArray<TSharedPtr<FJsonValue>>* Assets = NULL;
+	if (FJsonSerializer::Deserialize(JsonReader, RootObject) && RootObject.IsValid() && RootObject->TryGetArrayField(TEXT("assets"), Assets))
+	{
+		int32 PakCount = 0;
+		for (const TSharedPtr<FJsonValue>& AssetVal : *Assets)
+		{
+			const TSharedPtr<FJsonObject> AssetObj = AssetVal->AsObject();
+			if (!AssetObj.IsValid())
+			{
+				continue;
+			}
+			const FString Name = AssetObj->GetStringField(TEXT("name"));
+			const FString URL = AssetObj->GetStringField(TEXT("browser_download_url"));
+			if (Name.EndsWith(TEXT(".pak")) && !URL.IsEmpty())
+			{
+				// DownloadRedirect no-ops when the pak is already present, so this only pulls what's missing;
+				// it mounts each pak on completion. Pass the name WITHOUT the .pak extension: CheckIfRedirectExists()
+				// appends ".pak" itself, so the bare name is what lets it skip maps already in DownloadedPaks.
+				FString BasePak = Name;
+				BasePak.RemoveFromEnd(TEXT(".pak"));
+				UTGameViewport->DownloadRedirect(URL, BasePak, TEXT(""));
+				PakCount++;
+			}
+		}
+
+		if (PakCount == 0)
+		{
+			MessageBox(NSLOCTEXT("UTLocalPlayer", "MapDLTitle", "Download Maps"),
+				NSLOCTEXT("UTLocalPlayer", "MapDLNone", "No downloadable maps were found for your platform yet."));
+		}
+		else if (!UTGameViewport->IsDownloadInProgress())
+		{
+			// Everything on the release was already present locally (DownloadRedirect no-op'd them all).
+			MessageBox(NSLOCTEXT("UTLocalPlayer", "MapDLTitle", "Download Maps"),
+				NSLOCTEXT("UTLocalPlayer", "MapDLHave", "You already have all of the available maps."));
+		}
+		else
+		{
+			// Downloads were queued -- show the progress dialog (filename + progress bar + files-left) and
+			// pop a completion message once the whole queue finishes (the "all done" broadcast has an empty URL).
+			ShowRedirectDownload();
+			if (!MapDownloadCompleteHandle.IsValid())
+			{
+				MapDownloadCompleteHandle = UTGameViewport->RegisterContentDownloadCompleteDelegate(
+					FContentDownloadComplete::FDelegate::CreateLambda([this](UUTGameViewportClient* VC, ERedirectStatus::Type Status, const FString& CompletedURL)
+					{
+						if (Status == ERedirectStatus::Completed && CompletedURL.IsEmpty())
+						{
+							if (VC && MapDownloadCompleteHandle.IsValid())
+							{
+								VC->RemoveContentDownloadCompleteDelegate(MapDownloadCompleteHandle);
+								MapDownloadCompleteHandle.Reset();
+							}
+							MessageBox(NSLOCTEXT("UTLocalPlayer", "MapDLTitle", "Download Maps"),
+								NSLOCTEXT("UTLocalPlayer", "MapDLDone", "Map download complete. All available maps are now installed."));
+						}
+					}));
+			}
+		}
+	}
+	else
+	{
+		MessageBox(NSLOCTEXT("UTLocalPlayer", "MapDLTitle", "Download Maps"),
+			NSLOCTEXT("UTLocalPlayer", "MapDLParse", "The map server returned an unexpected response."));
+	}
 }
 
 void UUTLocalPlayer::CancelDownload()

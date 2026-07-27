@@ -102,10 +102,15 @@ FText SUTDownloadAllDialog::GetFilename() const
 
 void SUTDownloadAllDialog::Tick( const FGeometry& AllottedGeometry, const double InCurrentTime, const float InDeltaTime )
 {
-	if ( !PlayerOwner->IsDownloadInProgress() )
+	// Guard PlayerOwner: it is a weak pointer and can go stale while this dialog ticks, which was the
+	// invalid-TSharedPtr crash that had this whole dialog suppressed during the UE5 port.
+	if ( !PlayerOwner.IsValid() || !PlayerOwner->IsDownloadInProgress() )
 	{
 		// We are done.. auto hide..
-		PlayerOwner->HideRedirectDownload();
+		if (PlayerOwner.IsValid())
+		{
+			PlayerOwner->HideRedirectDownload();
+		}
 	}
 }
 
@@ -121,7 +126,10 @@ TOptional<float> SUTDownloadAllDialog::GetProgress() const
 
 FReply SUTDownloadAllDialog::OnButtonClick(uint16 ButtonID)
 {
-	PlayerOwner->CancelDownload();
+	if (PlayerOwner.IsValid())
+	{
+		PlayerOwner->CancelDownload();
+	}
 	return SUTDialogBase::OnButtonClick(ButtonID);
 }
 

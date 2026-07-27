@@ -606,7 +606,11 @@ bool UUTGameEngine::CheckVersionOfPakFile(const FString& PakFilename) const
 			FString VersionString;
 			if (FFileHelper::LoadFileToString(VersionString, *(FPaths::ProjectDir() / VersionFilename)))
 			{
-				VersionString = VersionString.LeftChop(2);
+				// The version file is just the number plus a line ending. The old LeftChop(2) assumed a
+				// Windows "\r\n" and silently ate the last DIGIT of files written with a single "\n"
+				// (e.g. "55116800\n" -> "5511680"), so every downloaded map mismatched and was rejected.
+				// Trim whitespace/newlines instead so either line ending compares correctly.
+				VersionString = VersionString.TrimStartAndEnd();
 				FNetworkVersion::InvalidateNetworkChecksum();
 				FString CompiledVersionString = FString::FromInt(FNetworkVersion::GetLocalNetworkVersion());
 
@@ -621,7 +625,12 @@ bool UUTGameEngine::CheckVersionOfPakFile(const FString& PakFilename) const
 			}
 			else
 			{
-				UE_LOG(UT, Warning, TEXT("%s had no version file"), *DashlessPakFilename);
+				// UT4 port: redirect-downloaded map paks (the "Download All Maps" button, and hub-join
+				// downloads) don't ship a companion <Map>-version.txt. Rejecting them made every downloaded
+				// map fail to load ("Could Not Load Custom Content") and disappear from the map list. Accept
+				// paks that carry no version file -- UE's own package-version guards still apply at asset load.
+				UE_LOG(UT, Warning, TEXT("%s had no version file; accepting downloaded pak"), *DashlessPakFilename);
+				bValidPak = true;
 			}
 		}
 	}

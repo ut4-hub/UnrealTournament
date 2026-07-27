@@ -252,6 +252,19 @@ public:
 	virtual TSharedPtr<class SUTDialogBase> ShowMessage(FText MessageTitle, FText MessageText, uint16 Buttons, const FDialogResultDelegate& Callback = FDialogResultDelegate(), FVector2D DialogSize = FVector2D(0.0, 0.0f));
 	virtual TSharedPtr<class SUTDialogBase> ShowSupressableConfirmation(FText MessageTitle, FText MessageText, FVector2D DialogSize, bool &InOutShouldSuppress, const FDialogResultDelegate& Callback = FDialogResultDelegate());
 
+	/** Fetch the full base-map set for this platform from the itpick/ut4-install release and queue the ones
+	 *  we don't already have with the redirect downloader (offline installs only ship a handful of maps). */
+	virtual void DownloadAllBaseMaps();
+	void OnBaseMapListReceived(FHttpRequestPtr Request, FHttpResponsePtr Response, bool bSucceeded);
+protected:
+	/** Remaining map-list source URLs to try (config-driven, with fallback); front is tried next. */
+	TArray<FString> PendingMapSourceURLs;
+	/** Fire the next pending map-list source; shows an error if all sources have been exhausted. */
+	void TryNextMapDownloadSource();
+	/** Handle for the one-shot "all base-map downloads finished" completion delegate. */
+	FDelegateHandle MapDownloadCompleteHandle;
+public:
+
 	/** utilities for opening and closing dialogs */
 	virtual void OpenDialog(TSharedRef<class SUTDialogBase> Dialog, int32 ZOrder = 255);
 	virtual void CloseDialog(TSharedRef<class SUTDialogBase> Dialog);

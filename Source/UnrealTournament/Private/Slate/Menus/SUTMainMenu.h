@@ -45,6 +45,7 @@ protected:
 	virtual FReply OnLiveGameReplaysClick();
 
 	virtual FReply OnBootCampClick();
+	virtual FReply OnDownloadMapsClick();
 	virtual FReply OnCommunityClick();
 
 

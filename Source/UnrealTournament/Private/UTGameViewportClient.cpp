@@ -1067,7 +1067,10 @@ void UUTGameViewportClient::HttpRequestComplete(FHttpRequestPtr HttpRequest, FHt
 			if (UTEngine)
 			{
 				FString ActualMD5 = UTEngine->MD5Sum(HttpResponse->GetContent());
-				if (PendingDownloads.Num() > 0 && ActualMD5 == PendingDownloads[0].RequiredMD5 )
+				// An empty RequiredMD5 means the caller supplied no checksum to verify against (e.g. the
+				// "Download All Maps" button pulling from our own HTTPS release), so accept the download as-is.
+				// Server-driven redirects still pass a real checksum and continue to be verified.
+				if (PendingDownloads.Num() > 0 && (PendingDownloads[0].RequiredMD5.IsEmpty() || ActualMD5 == PendingDownloads[0].RequiredMD5) )
 				{
 					bSucceeded = FFileHelper::SaveArrayToFile(HttpResponse->GetContent(), *FullFilePath);
 					if (bSucceeded)

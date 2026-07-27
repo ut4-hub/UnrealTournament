@@ -217,6 +217,9 @@ TSharedRef<SWidget> SUTMainMenu::AddPlayNow()
 	DropDownButton->AddSubMenuItem(NSLOCTEXT("SUTMenuBase", "MenuBar_StartLANGame", "Start LAN Match"), FOnClicked::CreateSP(this, &SUTMainMenu::OnShowCustomGamePanel));
 
 	DropDownButton->AddSpacer();
+	DropDownButton->AddSubMenuItem(NSLOCTEXT("SUTMenuBase", "MenuBar_DownloadMaps", "Download All Maps"), FOnClicked::CreateSP(this, &SUTMainMenu::OnDownloadMapsClick));
+
+	DropDownButton->AddSpacer();
 	DropDownButton->AddSubMenuItem(NSLOCTEXT("SUTMenuBase", "MenuBar_QuickMatch_FindGame", "Join a Hub                "), FOnClicked::CreateSP(this, &SUTMenuBase::OnShowServerBrowserPanel),true);
 	
 	return DropDownButton.ToSharedRef();
@@ -411,6 +414,15 @@ void SUTMainMenu::QuickPlay(int32 PlaylistId)
 FReply SUTMainMenu::OnBootCampClick()
 {
 	OpenTutorialMenu();
+	return FReply::Handled();
+}
+
+FReply SUTMainMenu::OnDownloadMapsClick()
+{
+	if (PlayerOwner.IsValid())
+	{
+		PlayerOwner->DownloadAllBaseMaps();
+	}
 	return FReply::Handled();
 }
 
