@@ -547,6 +547,19 @@ bool UUTProfileSettings::VersionFixup()
 		UE_LOG(UT, Warning, TEXT("PORTFIX: profile PlayerFOV %f invalid, resetting to 100"), PlayerFOV);
 		PlayerFOV = 100.0f;
 	}
+	// UE5 PORT FIX (mouse-look): the same zeroed stub-profile blob also zeroes MouseSensitivity.
+	// ApplyInputSettings() writes that value into the MouseX/MouseY AxisConfig sensitivity, and the
+	// engine multiplies every raw mouse delta by it -- sensitivity 0 means mouse-look is completely
+	// dead while keyboard input and mouse capture still work. Sanitize on load, exactly like PlayerFOV.
+	// (ResetProfile() has a similar check, but it only runs on an explicit profile reset, never on load.)
+	if (!FMath::IsFinite(MouseSensitivity) || MouseSensitivity <= 0.0f || MouseSensitivity > 10.0f)
+	{
+		UE_LOG(UT, Warning, TEXT("PORTFIX: profile MouseSensitivity %f invalid on load, resetting to 0.05"), MouseSensitivity);
+		MouseSensitivity = 0.05f;
+	}
+	if (!FMath::IsFinite(MouseAcceleration) || MouseAcceleration < 0.0f) { MouseAcceleration = 0.000005f; }
+	if (!FMath::IsFinite(MouseAccelerationPower) || MouseAccelerationPower < 0.0f) { MouseAccelerationPower = 0.0f; }
+	if (!FMath::IsFinite(MouseAccelerationMax) || MouseAccelerationMax <= 0.0f) { MouseAccelerationMax = 1.0f; }
 	// HACK - We aren't supporting weapon skins right now since they are disabled in netplay in editor builds.  So force clear them here just in
 	// case there was stale data.
 	WeaponSkins.Empty();
@@ -932,19 +945,32 @@ void UUTProfileSettings::ApplyInputSettings(UUTLocalPlayer* ProfilePlayer)
 		}
 	}
 
+	// PORTFIX (mouse-look): the stub/zeroed profile can carry MouseSensitivity == 0. The engine multiplies
+	// every raw MouseX/MouseY delta by AxisConfig sensitivity, so writing 0 here makes mouse-look completely
+	// dead (capture and keyboard unaffected). Never let a non-positive value reach AxisConfig. Note this loop
+	// previously wrote the RAW MouseSensitivity at the AxisConfig line (only the SetMouseSensitivity call was
+	// clamped, then immediately overwritten), and wrote through `PlayerInput` -- which can be the class default
+	// object when no controller exists yet, poisoning every PlayerInput spawned afterwards (e.g. the one the
+	// local-match PlayerController creates). Use the object iterator as intended so every live instance gets
+	// the sanitized value.
+	const float SafeMouseSensitivity = (FMath::IsFinite(MouseSensitivity) && MouseSensitivity > 0.0f) ? MouseSensitivity : 0.05f;
+	if (SafeMouseSensitivity != MouseSensitivity)
+	{
+		UE_LOG(UT, Warning, TEXT("PORTFIX: ApplyInputSettings got invalid MouseSensitivity %f, applying %f instead"), MouseSensitivity, SafeMouseSensitivity);
+	}
 	for (TObjectIterator<UUTPlayerInput> It(RF_NoFlags); It; ++It)
 	{
-		PlayerInput->SetMouseSensitivity(FMath::Max(0.005f, MouseSensitivity));
-		PlayerInput->AccelerationPower = MouseAccelerationPower;
-		PlayerInput->Acceleration = MouseAcceleration;
-		PlayerInput->AccelerationMax = MouseAccelerationMax;
+		It->SetMouseSensitivity(SafeMouseSensitivity);
+		It->AccelerationPower = MouseAccelerationPower;
+		It->Acceleration = MouseAcceleration;
+		It->AccelerationMax = MouseAccelerationMax;
 
 		//Invert mouse
-		for (FInputAxisConfigEntry& Entry : PlayerInput->AxisConfig)
+		for (FInputAxisConfigEntry& Entry : It->AxisConfig)
 		{
 			if (Entry.AxisKeyName == EKeys::MouseX || Entry.AxisKeyName == EKeys::MouseY)
 			{
-				Entry.AxisProperties.Sensitivity = MouseSensitivity;
+				Entry.AxisProperties.Sensitivity = SafeMouseSensitivity;
 			}
 
 			if (Entry.AxisKeyName == EKeys::MouseY)
@@ -985,6 +1011,26 @@ void UUTProfileSettings::ApplyInputSettings(UUTLocalPlayer* ProfilePlayer)
 	}
 
 	PlayerInput->ForceRebuildingKeyMaps(false);
+
+	// PORTFIX diagnostics: prove the final look-input state from the log alone.
+	{
+		int32 NumTurn = 0, NumLookUp = 0;
+		for (const FInputAxisKeyMapping& M : PlayerInput->AxisMappings)
+		{
+			if (M.AxisName == FName(TEXT("Turn"))) { NumTurn++; }
+			if (M.AxisName == FName(TEXT("LookUp"))) { NumLookUp++; }
+		}
+		float AppliedX = 0.f, AppliedY = 0.f;
+		for (const FInputAxisConfigEntry& Entry : PlayerInput->AxisConfig)
+		{
+			if (Entry.AxisKeyName == EKeys::MouseX) { AppliedX = Entry.AxisProperties.Sensitivity; }
+			if (Entry.AxisKeyName == EKeys::MouseY) { AppliedY = Entry.AxisProperties.Sensitivity; }
+		}
+		UE_LOG(UT, Warning, TEXT("PORTFIX: input applied on %s: profile MouseSensitivity=%f -> MouseX sens=%f MouseY sens=%f, Turn binds=%d, LookUp binds=%d, invert=%d, accel=%f pow=%f max=%f"),
+			PlayerInput->HasAnyFlags(RF_ClassDefaultObject) ? TEXT("CDO") : *PlayerInput->GetName(),
+			MouseSensitivity, AppliedX, AppliedY, NumTurn, NumLookUp, bInvertMouse ? 1 : 0,
+			MouseAcceleration, MouseAccelerationPower, MouseAccelerationMax);
+	}
 
 	AUTPlayerController* PlayerController = Cast<AUTPlayerController>(BasePlayerController);
 	if (PlayerController != nullptr)

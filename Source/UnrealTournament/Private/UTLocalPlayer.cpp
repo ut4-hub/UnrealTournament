@@ -877,6 +877,27 @@ bool UUTLocalPlayer::AreMenusOpen()
 		CloseConnectingDialog();
 	}
 
+	// PORTFIX (mouse-look): a stale informational SUTMessageBoxDialog left in OpenDialogs -- e.g. a leftover
+	// "Could Not Load Custom Content" or "Map download complete" popup -- keeps AreMenusOpen() true, which pins
+	// input to UIOnly and kills mouse-look for the rest of the match. Once we possess a pawn those message
+	// boxes are stale menu-context popups, so dismiss them (the same way the "Connecting..." dialog is handled
+	// above). Real in-match menus (ESC menu etc.) are a different dialog type and are left alone.
+	if (bSpawnedInMatch && OpenDialogs.Num() > 0)
+	{
+		TArray<TSharedPtr<SUTDialogBase>> StaleBoxes;
+		for (const TSharedPtr<SUTDialogBase>& D : OpenDialogs)
+		{
+			if (D.IsValid() && D->GetType().ToString() == TEXT("SUTMessageBoxDialog"))
+			{
+				StaleBoxes.Add(D);
+			}
+		}
+		for (const TSharedPtr<SUTDialogBase>& D : StaleBoxes)
+		{
+			CloseDialog(D.ToSharedRef());
+		}
+	}
+
 	TArray<UUserWidget*> UMGWidgets;
 	UWidgetBlueprintLibrary::GetAllWidgetsOfClass(GetWorld(), UMGWidgets, UUserWidget::StaticClass(), true);
 	bool bTutFinishScreen = false;
