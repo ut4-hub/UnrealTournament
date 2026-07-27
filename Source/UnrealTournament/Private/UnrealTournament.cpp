@@ -604,6 +604,7 @@ void GetAllBlueprintAssetData(UClass* BaseClass, TArray<FAssetData>& AssetList, 
 	// blueprint-style object path) so the existing callers work unchanged.
 	if (BaseClass != NULL && AssetList.Num() == 0)
 	{
+		// Approach 1: the registry's class-hierarchy index (GetDerivedClassNames). Empty in a minimal cooked registry.
 		TArray<FTopLevelAssetPath> BaseNames;
 		BaseNames.Add(BaseClass->GetClassPathName());
 		TSet<FTopLevelAssetPath> ExcludedClassPaths;
@@ -622,6 +623,34 @@ void GetAllBlueprintAssetData(UClass* BaseClass, TArray<FAssetData>& AssetList, 
 			Tags.Add(FName(TEXT("GeneratedClass")), DerivedClassPath.ToString());
 			AssetList.Add(FAssetData(PackageName, FName(*PackagePathStr), FName(*AssetNameStr.LeftChop(2)), UBlueprint::StaticClass()->GetClassPathName(), MoveTemp(Tags)));
 		}
+
+		// Approach 2 (fallback): scan the registry for cooked BlueprintGeneratedClass assets and check parentage
+		// by loading. Works even when the class-hierarchy index is empty in the minimal cooked registry.
+		int32 GenClassCount = 0;
+		if (AssetList.Num() == 0)
+		{
+			FARFilter GenFilter;
+			GenFilter.bRecursivePaths = true;
+			GenFilter.bIncludeOnlyOnDiskAssets = true;
+			GenFilter.ClassPaths.Add(FTopLevelAssetPath(TEXT("/Script/Engine"), TEXT("BlueprintGeneratedClass")));
+			GenFilter.bRecursiveClasses = true;
+			TArray<FAssetData> GenAssets;
+			AssetRegistry.GetAssets(GenFilter, GenAssets);
+			GenClassCount = GenAssets.Num();
+			for (const FAssetData& GenAsset : GenAssets)
+			{
+				UClass* GenClass = Cast<UClass>(GenAsset.GetAsset());
+				if (GenClass != NULL && !GenClass->HasAnyClassFlags(CLASS_Abstract) && GenClass->IsChildOf(BaseClass))
+				{
+					FString BPName = GenAsset.AssetName.ToString();
+					BPName.RemoveFromEnd(TEXT("_C"));
+					FAssetDataTagMap Tags2;
+					Tags2.Add(FName(TEXT("GeneratedClass")), GenAsset.GetObjectPathString());
+					AssetList.Add(FAssetData(GenAsset.PackageName, GenAsset.PackagePath, FName(*BPName), UBlueprint::StaticClass()->GetClassPathName(), MoveTemp(Tags2)));
+				}
+			}
+		}
+		UE_LOG(UT, Verbose, TEXT("UTPortBP fallback: base=%s derivedIdx=%d genClasses=%d -> found=%d"), *BaseClass->GetName(), DerivedClassPaths.Num(), GenClassCount, AssetList.Num());
 	}
 #endif
 

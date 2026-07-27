@@ -227,9 +227,16 @@ void SUTPlayerSettingsDialog::Construct(const FArguments& InArgs)
 			{
 				UClass* TestClass = LoadObject<UClass>(NULL, **ClassPath);
 				// TODO: long term should probably delayed load this... but would need some way to look up the loc'ed display name without loading the class (currently impossible...)
-				if ( TestClass != NULL && !TestClass->HasAnyClassFlags(CLASS_Abstract) && TestClass->IsChildOf(AUTCharacterContent::StaticClass()) &&
-					TestClass->GetDefaultObject<AUTCharacterContent>()->GetMesh()->SkeletalMesh != NULL &&
-					 !TestClass->GetDefaultObject<AUTCharacterContent>()->bHideInUI )
+				const bool bValidClass = (TestClass != NULL && !TestClass->HasAnyClassFlags(CLASS_Abstract) && TestClass->IsChildOf(AUTCharacterContent::StaticClass()));
+				// UE5.8: USkinnedMeshComponent::SkeletalMesh is deprecated and reads null; use GetSkeletalMeshAsset()
+				// so the character roster isn't filtered down to only the hard-coded default.
+				USkeletalMesh* CharMesh = bValidClass ? TestClass->GetDefaultObject<AUTCharacterContent>()->GetMesh()->GetSkeletalMeshAsset() : nullptr;
+				// UT4 port: the shipping team skins (ThunderCrash/BlackLegion/etc.) are permanently gone --
+				// only redirector stubs remain -- so the surviving selectable content is Taye (hard-coded
+				// above) plus Malcolm (flagged bHideInUI as a WIP model). Do NOT gate on bHideInUI here or
+				// the roster collapses to Taye only; the CharMesh!=NULL check already excludes the meshless
+				// base classes (Human/Necris/Robot/Skaarj bases) whose real meshes lived in the gone skins.
+				if ( bValidClass && CharMesh != NULL )
 				{
 					CharacterList.Add(MakeShareable(new FString(TestClass->GetDefaultObject<AUTCharacterContent>()->DisplayName.ToString())));
 					CharacterPathList.Add(Asset.GetObjectPathString() + TEXT("_C"));
