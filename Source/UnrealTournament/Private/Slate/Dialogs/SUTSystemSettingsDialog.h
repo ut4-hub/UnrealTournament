@@ -20,9 +20,15 @@ class SSlateConsoleVarDelegate : public TSharedFromThis<SSlateConsoleVarDelegate
 	const float SpecialMinValue;
 public:
 	SSlateConsoleVarDelegate(const TCHAR* InCVarName, const FVector2D& InValueRange = FVector2D::ZeroVector, float InSpecialMinValue = -1.0f)
-		: VarName(InCVarName), CVar(IConsoleManager::Get().FindConsoleVariable(InCVarName)), StartingValue(CVar->GetString()), ValueRange(InValueRange), bIntegerValue(CVar->AsVariableInt() != NULL), SpecialMinValue(InSpecialMinValue)
+		: VarName(InCVarName), CVar(IConsoleManager::Get().FindConsoleVariable(InCVarName)), StartingValue(CVar ? CVar->GetString() : FString()), ValueRange(InValueRange), bIntegerValue(CVar && CVar->AsVariableInt() != NULL), SpecialMinValue(InSpecialMinValue)
 	{
-		CVar->ClearFlags(ECVF_SetByConsoleVariablesIni); // workaround for badly thought out priority system
+		// UE5.8: several classic r.* CVars this dialog references (e.g. r.SimpleForwardShading,
+		// r.TranslucencyVolumeBlur) were removed, so FindConsoleVariable returns null. A null delegate
+		// must render inert instead of dereferencing null and crashing the whole System Settings dialog.
+		if (CVar)
+		{
+			CVar->ClearFlags(ECVF_SetByConsoleVariablesIni); // workaround for badly thought out priority system
+		}
 	}
 
 	bool IsInteger() const
@@ -32,7 +38,7 @@ public:
 
 	inline FText GetTooltip() const
 	{
-		return FText::FromString(FString(CVar->GetHelp()));
+		return CVar ? FText::FromString(FString(CVar->GetHelp())) : FText::GetEmpty();
 	}
 	inline const TCHAR* GetVarName() const
 	{
@@ -41,13 +47,16 @@ public:
 
 	void RestoreValue() const
 	{
-		CVar->Set(*StartingValue);
-		CVar->ClearFlags(ECVF_SetByCode);
+		if (CVar)
+		{
+			CVar->Set(*StartingValue);
+			CVar->ClearFlags(ECVF_SetByCode);
+		}
 	}
 
 	float GetFloat() const
 	{
-		return CVar->GetFloat();
+		return CVar ? CVar->GetFloat() : 0.0f;
 	}
 	void SetFloat(float InValue)
 	{
@@ -55,11 +64,14 @@ public:
 		{
 			InValue = SpecialMinValue;
 		}
-		CVar->Set(InValue);
+		if (CVar)
+		{
+			CVar->Set(InValue);
+		}
 	}
 	int32 GetInt() const
 	{
-		return CVar->GetInt();
+		return CVar ? CVar->GetInt() : 0;
 	}
 	void SetInt(int32 InValue)
 	{
@@ -67,23 +79,32 @@ public:
 		{
 			InValue = FMath::TruncToInt(SpecialMinValue);
 		}
-		CVar->Set(InValue);
+		if (CVar)
+		{
+			CVar->Set(InValue);
+		}
 	}
 	bool GetBool() const
 	{
-		return (CVar->GetInt() != 0);
+		return (CVar && CVar->GetInt() != 0);
 	}
 	void SetBool(bool InValue)
 	{
-		CVar->Set(InValue ? 1 : 0);
+		if (CVar)
+		{
+			CVar->Set(InValue ? 1 : 0);
+		}
 	}
 	FString GetString() const
 	{
-		return CVar->GetString();
+		return CVar ? CVar->GetString() : FString();
 	}
 	void SetString(const FString& InValue)
 	{
-		CVar->Set(*InValue);
+		if (CVar)
+		{
+			CVar->Set(*InValue);
+		}
 	}
 	ECheckBoxState GetCheckbox() const
 	{
@@ -101,6 +122,10 @@ public:
 		{
 			AdjustedValue = SpecialMinValue;
 		}
+		if (!CVar)
+		{
+			return;
+		}
 		if (bIntegerValue)
 		{
 			CVar->Set(FMath::RoundToInt(AdjustedValue));
@@ -112,7 +137,7 @@ public:
 	}
 	float GetForSlider() const
 	{
-		float Value = CVar->GetFloat();
+		float Value = CVar ? CVar->GetFloat() : 0.0f;
 		if (SpecialMinValue >= 0.0f && Value == SpecialMinValue)
 		{
 			return 0.0f;
