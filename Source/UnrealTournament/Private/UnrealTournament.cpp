@@ -596,6 +596,35 @@ void GetAllBlueprintAssetData(UClass* BaseClass, TArray<FAssetData>& AssetList, 
 		} while (bFoundAny && LocalAssetList.Num() > 0);
 	}
 
+#if !WITH_EDITOR
+	// Cooked builds ship no UBlueprint assets (UBlueprint is editor-only), so the UBlueprint query above
+	// finds nothing and the customization lists (characters/hats/eyewear/taunts) come up empty except the
+	// hard-coded default. Enumerate the blueprint GENERATED classes derived from BaseClass via the asset
+	// registry's class hierarchy, and synthesize blueprint-shaped FAssetData (a GeneratedClass tag plus a
+	// blueprint-style object path) so the existing callers work unchanged.
+	if (BaseClass != NULL && AssetList.Num() == 0)
+	{
+		TArray<FTopLevelAssetPath> BaseNames;
+		BaseNames.Add(BaseClass->GetClassPathName());
+		TSet<FTopLevelAssetPath> ExcludedClassPaths;
+		TSet<FTopLevelAssetPath> DerivedClassPaths;
+		AssetRegistry.GetDerivedClassNames(BaseNames, ExcludedClassPaths, DerivedClassPaths);
+		for (const FTopLevelAssetPath& DerivedClassPath : DerivedClassPaths)
+		{
+			const FString AssetNameStr = DerivedClassPath.GetAssetName().ToString();
+			if (!AssetNameStr.EndsWith(TEXT("_C")))
+			{
+				continue; // native subclass, not a blueprint-generated class
+			}
+			const FName PackageName = DerivedClassPath.GetPackageName();
+			const FString PackagePathStr = FPackageName::GetLongPackagePath(PackageName.ToString());
+			FAssetDataTagMap Tags;
+			Tags.Add(FName(TEXT("GeneratedClass")), DerivedClassPath.ToString());
+			AssetList.Add(FAssetData(PackageName, FName(*PackagePathStr), FName(*AssetNameStr.LeftChop(2)), UBlueprint::StaticClass()->GetClassPathName(), MoveTemp(Tags)));
+		}
+	}
+#endif
+
 	// query entitlements for any assets and remove those that are not usable
 	if (bRequireEntitlements)
 	{
