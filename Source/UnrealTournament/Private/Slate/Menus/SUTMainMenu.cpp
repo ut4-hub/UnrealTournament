@@ -183,8 +183,10 @@ TSharedRef<SWidget> SUTMainMenu::BuildTutorialSubMenu()
 	];
 
 	DropDownButton->AddSubMenuItem(NSLOCTEXT("SUTMenuBase", "MenuBar_Tutorial_LeanHoToPlay", "Basic Training"), FOnClicked::CreateSP(this, &SUTMainMenu::OnBootCampClick));
-	DropDownButton->AddSpacer();
-	DropDownButton->AddSubMenuItem(NSLOCTEXT("SUTMenuBase", "MenuBar_Tutorial_Community", "Training Videos"), FOnClicked::CreateSP(this, &SUTMainMenu::OnCommunityClick), true);
+	// itpick: "Training Videos" hidden per request — the community video links don't load under the current
+	// backend. Code kept below for easy restore.
+	//DropDownButton->AddSpacer();
+	//DropDownButton->AddSubMenuItem(NSLOCTEXT("SUTMenuBase", "MenuBar_Tutorial_Community", "Training Videos"), FOnClicked::CreateSP(this, &SUTMainMenu::OnCommunityClick), true);
 
 	return DropDownButton.ToSharedRef();
 

@@ -35,6 +35,22 @@ void SUTProfileItemsDialog::Construct(const FArguments& InArgs)
 			}
 		}
 	}
+#else
+	// itpick: the MCP profile is stubbed (WITH_PROFILE=0), so the block above is compiled out and the
+	// dialog would be empty ("isn't loading"). Populate the collectibles list from all available profile-item
+	// assets instead — everyone owns every cosmetic under the stub, so show the full set.
+	{
+		TArray<FAssetData> AllItems;
+		GetAllAssetData(UUTProfileItem::StaticClass(), AllItems, false);
+		for (const FAssetData& TestItem : AllItems)
+		{
+			UUTProfileItem* ProfileItem = Cast<UUTProfileItem>(TestItem.GetAsset());
+			if (ProfileItem != NULL)
+			{
+				Items.Add(MakeShareable(new FProfileItemEntry(ProfileItem, 1)));
+			}
+		}
+	}
 #endif
 
 	if (DialogContent.IsValid())
