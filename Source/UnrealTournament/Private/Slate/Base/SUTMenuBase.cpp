@@ -407,12 +407,14 @@ TSharedRef<SWidget> SUTMenuBase::BuildDefaultRightMenuBar()
 	{
 		BuildRightMenuBar();
 
-		RightMenuBar->AddSlot()
-		.Padding(0.0f,0.0f,0.0f,0.0f)
-		.AutoWidth()
-		[
-			BuildAboutSubMenu()
-		];
+		// Info/About (ⓘ) menu hidden per request — not useful to players. BuildAboutSubMenu() is kept
+		// intact below; to restore, just un-comment this slot.
+		//RightMenuBar->AddSlot()
+		//.Padding(0.0f,0.0f,0.0f,0.0f)
+		//.AutoWidth()
+		//[
+		//	BuildAboutSubMenu()
+		//];
 
 		RightMenuBar->AddSlot()
 		.Padding(0.0f,0.0f,0.0f,0.0f)

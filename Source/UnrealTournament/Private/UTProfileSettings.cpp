@@ -781,6 +781,32 @@ void UUTProfileSettings::ApplyInputSettings(UUTLocalPlayer* ProfilePlayer)
 		PlayerInput = UUTPlayerInput::StaticClass()->GetDefaultObject<UUTPlayerInput>();
 	}
 
+	// UE5.8: a stub/zeroed profile from the master server (WITH_PROFILE=0) can deserialize GameActions
+	// with empty keys. Below, each action's binds are removed and only re-added when its key is valid, so
+	// empty keys silently wipe the config-seeded defaults (notably the weapon-group SwitchWeapon binds) the
+	// moment a profile applies on login/hub-join. Restore any all-empty action's keys from the defaults so
+	// applying a stub profile can't clear otherwise-working bindings.
+	{
+		TArray<FKeyConfigurationInfo> DefaultGameActions;
+		GetDefaultGameActions(DefaultGameActions);
+		for (int32 i = 0; i < GameActions.Num(); i++)
+		{
+			if (GameActions[i].PrimaryKey == FKey() && GameActions[i].SecondaryKey == FKey() && GameActions[i].GamepadKey == FKey())
+			{
+				for (int32 d = 0; d < DefaultGameActions.Num(); d++)
+				{
+					if (DefaultGameActions[d].GameActionTag == GameActions[i].GameActionTag)
+					{
+						GameActions[i].PrimaryKey = DefaultGameActions[d].PrimaryKey;
+						GameActions[i].SecondaryKey = DefaultGameActions[d].SecondaryKey;
+						GameActions[i].GamepadKey = DefaultGameActions[d].GamepadKey;
+						break;
+					}
+				}
+			}
+		}
+	}
+
 	// First step, remove all of the mappings associated with our GameActions.
 
 	for (int32 i = 0; i < GameActions.Num(); i++)
