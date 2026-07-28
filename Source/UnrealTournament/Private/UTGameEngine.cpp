@@ -666,6 +666,66 @@ void UUTGameEngine::AddAssetRegistry(const FString& PakFilename)
 	}
 }
 
+// UE5-PORT(startup hitch): pak checksums used to be computed by reading each entire pak into RAM
+// and MD5ing it on the game thread during engine init -- with the larger 5.8 map paks (inline
+// shader maps) this blocked startup for multiple seconds (black screen after the intro movie,
+// before the menu). Stream the hash in chunks instead of one giant allocation, and cache the
+// result keyed on file size + timestamp so it is only recomputed when a pak actually changes.
+static FString GetPakMD5Cached(const FString& PakPath)
+{
+	IFileManager& FileManager = IFileManager::Get();
+	const int64 FileSize = FileManager.FileSize(*PakPath);
+	const FDateTime TimeStamp = FileManager.GetTimeStamp(*PakPath);
+	const FString CacheKey = FPaths::GetBaseFilename(PakPath);
+	const FString ExpectedPrefix = FString::Printf(TEXT("%lld,%lld,"), FileSize, TimeStamp.GetTicks());
+	const TCHAR* CacheSection = TEXT("UT.PakChecksumCache");
+
+	FString CachedValue;
+	if (GConfig && GConfig->GetString(CacheSection, *CacheKey, CachedValue, GGameUserSettingsIni) &&
+		CachedValue.StartsWith(ExpectedPrefix))
+	{
+		FString CachedMD5 = CachedValue.Mid(ExpectedPrefix.Len());
+		if (CachedMD5.Len() == 32)
+		{
+			return CachedMD5;
+		}
+	}
+
+	FMD5 Md5Gen;
+	{
+		TUniquePtr<FArchive> Reader(FileManager.CreateFileReader(*PakPath));
+		if (!Reader.IsValid())
+		{
+			return FString();
+		}
+		TArray<uint8> Buffer;
+		Buffer.SetNumUninitialized(8 * 1024 * 1024);
+		int64 Remaining = Reader->TotalSize();
+		while (Remaining > 0)
+		{
+			const int64 Chunk = FMath::Min<int64>(Remaining, Buffer.Num());
+			Reader->Serialize(Buffer.GetData(), Chunk);
+			Md5Gen.Update(Buffer.GetData(), Chunk);
+			Remaining -= Chunk;
+		}
+	}
+
+	uint8 Digest[16];
+	Md5Gen.Final(Digest);
+	FString MD5;
+	for (int32 i = 0; i < 16; i++)
+	{
+		MD5 += FString::Printf(TEXT("%02x"), Digest[i]);
+	}
+
+	if (GConfig)
+	{
+		GConfig->SetString(CacheSection, *CacheKey, *(ExpectedPrefix + MD5), GGameUserSettingsIni);
+		GConfig->Flush(false, GGameUserSettingsIni);
+	}
+	return MD5;
+}
+
 void UUTGameEngine::IndexExpansionContent()
 {
 	double IndexExpansionContentStartTime = FPlatformTime::Seconds();
@@ -725,10 +785,9 @@ void UUTGameEngine::IndexExpansionContent()
 
 			if (bValidPak)
 			{
-				TArray<uint8> Data;
-				if (FFileHelper::LoadFileToArray(Data, *PakPath))
+				FString MD5 = GetPakMD5Cached(PakPath);
+				if (!MD5.IsEmpty())
 				{
-					FString MD5 = MD5Sum(Data);
 					DownloadedContentChecksums.Add(PakFilename, MD5);
 					MountedDownloadedContentChecksums.Add(PakFilename, MD5);
 				}
@@ -767,10 +826,9 @@ void UUTGameEngine::IndexExpansionContent()
 
 			if (bValidPak)
 			{
-				TArray<uint8> Data;
-				if (FFileHelper::LoadFileToArray(Data, *PakPath))
+				FString MD5 = GetPakMD5Cached(PakPath);
+				if (!MD5.IsEmpty())
 				{
-					FString MD5 = MD5Sum(Data);
 					LocalContentChecksums.Add(PakFilename, MD5);
 				}
 
@@ -811,10 +869,9 @@ void UUTGameEngine::IndexExpansionContent()
 					}
 					else
 					{
-						TArray<uint8> Data;
-						if (FFileHelper::LoadFileToArray(Data, *PakPath))
+						FString MD5 = GetPakMD5Cached(PakPath);
+						if (!MD5.IsEmpty())
 						{
-							FString MD5 = MD5Sum(Data);
 							DownloadedContentChecksums.Add(PakFilename, MD5);
 							MountedDownloadedContentChecksums.Add(PakFilename, MD5);
 						}

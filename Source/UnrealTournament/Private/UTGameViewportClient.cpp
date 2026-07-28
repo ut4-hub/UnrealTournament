@@ -872,6 +872,31 @@ bool UUTGameViewportClient::IsDownloadInProgress()
 
 bool UUTGameViewportClient::CheckIfRedirectExists(const FPackageRedirectReference& Redirect)
 {
+	// itpick: if the package is already available from ANY mounted pak -- the base client, an
+	// installer-placed Content/Paks map, or a prior download -- there is nothing to fetch. The
+	// checksum-map checks below only knew about DownloadedPaks/MyContent, so "Download All Maps"
+	// re-downloaded installer-provided maps every time (and an empty-checksum mismatch could even
+	// unmount/delete a good pak). A direct package-existence check skips anything already present,
+	// regardless of how it was installed or whether we hold its checksum.
+	if (!Redirect.PackageName.IsEmpty())
+	{
+		FString ExistingFilename;
+		if (FPackageName::SearchForPackageOnDisk(Redirect.PackageName, nullptr, &ExistingFilename))
+		{
+			return true;
+		}
+		// Also treat the pak FILE being present as "already have it". Bundle paks like the shared map
+		// dependencies pak contain many packages but no package matching the pak's own name, so the
+		// SearchForPackageOnDisk check above can't see them -- without this they would re-download every
+		// time "Download All Maps" is used. Check the download cache and the app's Content/Paks.
+		const FString DlPak = FPaths::Combine(*FPaths::ProjectSavedDir(), TEXT("Paks"), TEXT("DownloadedPaks"), *Redirect.PackageName) + TEXT(".pak");
+		const FString ContentPak = FPaths::Combine(*FPaths::ProjectContentDir(), TEXT("Paks"), *Redirect.PackageName) + TEXT(".pak");
+		if (IFileManager::Get().FileExists(*DlPak) || IFileManager::Get().FileExists(*ContentPak))
+		{
+			return true;
+		}
+	}
+
 	FString Path = FPaths::Combine(*FPaths::ProjectSavedDir(), TEXT("Paks"), TEXT("DownloadedPaks"), *Redirect.PackageName) + TEXT(".pak");
 	UUTGameEngine* UTEngine = Cast<UUTGameEngine>(GEngine);
 	if (UTEngine)

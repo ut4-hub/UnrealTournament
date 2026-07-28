@@ -927,6 +927,11 @@ void SUTCreateGamePanel::SetBoxSkill(TSharedRef<SCompoundWidget> AllowBotsWidget
 {
 	if (BotSkillBox.IsValid())
 	{
+		// Clear first: SetBoxSkill is called again on every game-mode reselect, and without this the
+		// three controls (Require-filled / Allow-Bots / Bot-Skill) got appended a second time and drew
+		// stacked on top of each other on the Custom-match screen.
+		BotSkillBox->ClearChildren();
+
 		BotSkillBox->AddSlot().AutoHeight()
 		[
 			RequireFilled

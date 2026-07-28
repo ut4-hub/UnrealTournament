@@ -421,6 +421,25 @@ void GetAllAssetData(UClass* BaseClass, TArray<FAssetData>& AssetList, bool bReq
 	AssetRegistry.ScanPathsSynchronous(RootPaths);
 #endif
 
+	// itpick: downloaded map paks mount (installer -> Content/Paks auto-mount, or the in-game
+	// "Download All Maps" button -> Saved/Paks/DownloadedPaks + MountPak) but are NOT in the cooked
+	// AssetRegistry, and they ship without a companion <Map>-AssetRegistry.bin for AddAssetRegistry()
+	// to merge. So a cooked client's map lists (create-match, map vote) never showed downloaded maps.
+	// Force a scan of the mounted map roots when enumerating maps so they appear immediately (no
+	// restart). Bounded to the two map roots; the WITH_EDITOR block above already covers the editor.
+	if (BaseClass == UWorld::StaticClass())
+	{
+		TArray<FString> MapScanPaths;
+		MapScanPaths.Add(TEXT("/Game/RestrictedAssets/Maps/"));
+		MapScanPaths.Add(TEXT("/Game/Maps/"));
+		// NOT a force-rescan: base maps are already in the registry from the cooked AssetRegistry.bin
+		// WITH their rich UTLevelSummary tags (screenshot/title/WIP). A force-rescan would overwrite
+		// those with bare on-disk entries (breaking previews + defaulting WIP) and re-read every map on
+		// each call (slow). A non-forced scan only reads packages not yet known -- i.e. the downloaded
+		// maps -- and leaves the base entries untouched.
+		AssetRegistry.ScanPathsSynchronous(MapScanPaths, /*bForceRescan=*/false);
+	}
+
 	FARFilter ARFilter;
 	if (BaseClass != NULL)
 	{

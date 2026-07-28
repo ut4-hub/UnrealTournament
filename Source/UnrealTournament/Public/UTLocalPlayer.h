@@ -229,7 +229,18 @@ public:
 	virtual FText GetAccountDisplayName() const;
 
 	virtual void PlayerAdded(class UGameViewportClient* InViewportClient, int32 InControllerID) override;
+	// UE5-PORT: UGameInstance::AddLocalPlayer now calls the FPlatformUserId overload, NOT the int32
+	// one, so without overriding it too none of the UT player-added init (online subsystem,
+	// remember-me auto-login, analytics) ever ran. Both overloads funnel into PlayerAddedShared().
+	virtual void PlayerAdded(class UGameViewportClient* InViewportClient, FPlatformUserId InUserId) override;
 	virtual void PlayerRemoved() override;
+
+protected:
+	/** Shared body for both PlayerAdded overloads; guarded to run once per player. */
+	void PlayerAddedShared(class UGameViewportClient* InViewportClient);
+	bool bPlayerAddedInitDone = false;
+
+public:
 
 	virtual void ShowMenu(const FString& Parameters);
 	virtual void HideMenu();
@@ -833,6 +844,11 @@ public:
 	// If set to true, the download dialog will be suppressed and the status information
 	// needs to be displayed elsewhere.
 	bool bSuppressDownloadDialog;
+
+	// PORTFIX: guards the once-per-spawn stale-dialog cleanup in AreMenusOpen() so it clears
+	// join-leftover message boxes once, without re-closing dialogs the user opens in-match
+	// (e.g. the quit-confirm), which caused them to flash and vanish. Reset when out of a match.
+	bool bDismissedStaleMatchDialogs = false;
 
 	// Returns TRUE if downloads are in progress
 	virtual bool IsDownloadInProgress();

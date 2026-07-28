@@ -396,12 +396,33 @@ static FString GetRememberMeEndpointKey()
 
 void UUTLocalPlayer::PlayerAdded(class UGameViewportClient* InViewportClient, int32 InControllerID)
 {
+	Super::PlayerAdded(InViewportClient, InControllerID);
+	PlayerAddedShared(InViewportClient);
+}
+
+// UE5-PORT: UGameInstance::AddLocalPlayer (GameInstance.cpp) calls PlayerAdded(Viewport, FPlatformUserId)
+// -- the ONLY engine call site -- and the base FPlatformUserId implementation does NOT forward to the
+// int32 overload. UT only overrode the int32 one, so InitializeOnlineSubsystem / remember-me auto-login
+// never ran at startup. Override the FPlatformUserId overload too and share the body.
+void UUTLocalPlayer::PlayerAdded(class UGameViewportClient* InViewportClient, FPlatformUserId InUserId)
+{
+	Super::PlayerAdded(InViewportClient, InUserId);
+	PlayerAddedShared(InViewportClient);
+}
+
+void UUTLocalPlayer::PlayerAddedShared(class UGameViewportClient* InViewportClient)
+{
+	// Both overloads funnel here; only initialize once per player.
+	if (bPlayerAddedInitDone)
+	{
+		return;
+	}
+	bPlayerAddedInitDone = true;
+
 #if !UE_SERVER
 	SUWindowsStyle::Initialize();
 	SUTStyle::Initialize();
 #endif
-
-	Super::PlayerAdded(InViewportClient, InControllerID);
 
 	if (FUTAnalytics::IsAvailable())
 	{
@@ -430,13 +451,29 @@ void UUTLocalPlayer::PlayerAdded(class UGameViewportClient* InViewportClient, in
 			// and first-run-after-upgrade still auto-login.
 			{
 				const FString EpKey = GetRememberMeEndpointKey();
-				GConfig->GetString(TEXT("UT.RememberMe"), *(FString(TEXT("Login_")) + EpKey), LastEpicIDLogin, GGameUserSettingsIni);
-				GConfig->GetString(TEXT("UT.RememberMe"), *(FString(TEXT("Token_")) + EpKey), LastEpicRememberMeToken, GGameUserSettingsIni);
-				if (LastEpicIDLogin.IsEmpty() || LastEpicRememberMeToken.IsEmpty())
+				auto ReadRememberMe = [this, &EpKey]()
 				{
-					GConfig->GetString(TEXT("UT.RememberMe"), TEXT("LastEpicIDLogin"), LastEpicIDLogin, GGameUserSettingsIni);
-					GConfig->GetString(TEXT("UT.RememberMe"), TEXT("LastEpicRememberMeToken"), LastEpicRememberMeToken, GGameUserSettingsIni);
+					GConfig->GetString(TEXT("UT.RememberMe"), *(FString(TEXT("Login_")) + EpKey), LastEpicIDLogin, GGameUserSettingsIni);
+					GConfig->GetString(TEXT("UT.RememberMe"), *(FString(TEXT("Token_")) + EpKey), LastEpicRememberMeToken, GGameUserSettingsIni);
+					if (LastEpicIDLogin.IsEmpty() || LastEpicRememberMeToken.IsEmpty())
+					{
+						GConfig->GetString(TEXT("UT.RememberMe"), TEXT("LastEpicIDLogin"), LastEpicIDLogin, GGameUserSettingsIni);
+						GConfig->GetString(TEXT("UT.RememberMe"), TEXT("LastEpicRememberMeToken"), LastEpicRememberMeToken, GGameUserSettingsIni);
+					}
+				};
+				// Read the in-memory copy first (cheap); only fall back to a disk reload if the keys are
+				// missing there (e.g. the section was Flush()ed to disk last session but the in-memory
+				// copy is stale). Avoids an unconditional file re-parse on the startup critical path.
+				ReadRememberMe();
+				if ((LastEpicIDLogin.IsEmpty() || LastEpicRememberMeToken.IsEmpty()) && GConfig)
+				{
+					GConfig->LoadFile(GGameUserSettingsIni);
+					ReadRememberMe();
 				}
+				LastEpicIDLogin.TrimStartAndEndInline();
+				LastEpicRememberMeToken.TrimStartAndEndInline();
+				UE_LOG(LogOnline, Warning, TEXT("PORTFIX remember-me load: EpKey=%s id='%s' token=%s"),
+					*EpKey, *LastEpicIDLogin, LastEpicRememberMeToken.IsEmpty() ? TEXT("<empty>") : TEXT("<present>"));
 			}
 
 			if ( FParse::Param(FCommandLine::Get(), TEXT("playoffline")))
@@ -453,7 +490,7 @@ void UUTLocalPlayer::PlayerAdded(class UGameViewportClient* InViewportClient, in
 			{
 				bInitialSignInAttempt = false;
 				LoginPhase = ELoginPhase::Auth;
-				UE_LOG(LogOnline, Log, TEXT("UTLocalPlayer: remember-me auto-login as %s"), *LastEpicIDLogin);
+				UE_LOG(LogOnline, Warning, TEXT("PORTFIX remember-me auto-login FIRING as %s"), *LastEpicIDLogin);
 				LoginOnline(LastEpicIDLogin, LastEpicRememberMeToken, true, true);
 			}
 			else if (OnlineIdentityInterface.IsValid())
@@ -882,20 +919,32 @@ bool UUTLocalPlayer::AreMenusOpen()
 	// input to UIOnly and kills mouse-look for the rest of the match. Once we possess a pawn those message
 	// boxes are stale menu-context popups, so dismiss them (the same way the "Connecting..." dialog is handled
 	// above). Real in-match menus (ESC menu etc.) are a different dialog type and are left alone.
-	if (bSpawnedInMatch && OpenDialogs.Num() > 0)
+	// Run this cleanup ONCE per match-spawn, not every frame: at the spawn transition it clears the
+	// join-leftover boxes, but if we ran it continuously it would also close message boxes the user
+	// opens later in the match (e.g. the quit-confirm), making them flash and instantly disappear.
+	if (bSpawnedInMatch && !bDismissedStaleMatchDialogs)
 	{
-		TArray<TSharedPtr<SUTDialogBase>> StaleBoxes;
-		for (const TSharedPtr<SUTDialogBase>& D : OpenDialogs)
+		if (OpenDialogs.Num() > 0)
 		{
-			if (D.IsValid() && D->GetType().ToString() == TEXT("SUTMessageBoxDialog"))
+			TArray<TSharedPtr<SUTDialogBase>> StaleBoxes;
+			for (const TSharedPtr<SUTDialogBase>& D : OpenDialogs)
 			{
-				StaleBoxes.Add(D);
+				if (D.IsValid() && D->GetType().ToString() == TEXT("SUTMessageBoxDialog"))
+				{
+					StaleBoxes.Add(D);
+				}
+			}
+			for (const TSharedPtr<SUTDialogBase>& D : StaleBoxes)
+			{
+				CloseDialog(D.ToSharedRef());
 			}
 		}
-		for (const TSharedPtr<SUTDialogBase>& D : StaleBoxes)
-		{
-			CloseDialog(D.ToSharedRef());
-		}
+		bDismissedStaleMatchDialogs = true;
+	}
+	else if (!bSpawnedInMatch)
+	{
+		// Back in the menu / no pawn -> re-arm for the next match spawn.
+		bDismissedStaleMatchDialogs = false;
 	}
 
 	TArray<UUserWidget*> UMGWidgets;
