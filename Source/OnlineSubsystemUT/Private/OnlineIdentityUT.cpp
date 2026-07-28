@@ -95,6 +95,45 @@ bool FOnlineIdentityUT::Login(int32 LocalUserNum, const FOnlineAccountCredential
 		}));
 }
 
+// UE5-PORT(ut4-install#14): map a failed oauth/token exchange to a short, user-facing
+// error string. The raw HTTP status / response body must NEVER be returned here -- it ends
+// up verbatim in the login dialog (UTLocalPlayer::GetAuth -> SUTLoginDialog::SetErrorText).
+// Callers log the full technical detail separately.
+static FString GetFriendlyLoginError(bool bRefreshGrant, const FHttpResponsePtr& Response, bool bConnected)
+{
+	if (!bConnected || !Response.IsValid())
+	{
+		return TEXT("Couldn't reach the login server. Check your connection and try again.");
+	}
+
+	// A rejected refresh token means the saved session is no longer valid.
+	if (bRefreshGrant)
+	{
+		return TEXT("Your session expired - please sign in again.");
+	}
+
+	// Pull the structured error out of the master's Epic-style JSON body, if present.
+	FString ErrorCode;
+	int32 NumericErrorCode = 0;
+	TSharedPtr<FJsonObject> Json;
+	TSharedRef<TJsonReader<>> Reader = TJsonReaderFactory<>::Create(Response->GetContentAsString());
+	if (FJsonSerializer::Deserialize(Reader, Json) && Json.IsValid())
+	{
+		Json->TryGetStringField(TEXT("errorCode"), ErrorCode);
+		Json->TryGetNumberField(TEXT("numericErrorCode"), NumericErrorCode);
+	}
+
+	const int32 HttpCode = Response->GetResponseCode();
+	if (NumericErrorCode == 18031 ||
+		ErrorCode.Contains(TEXT("invalid_account_credentials")) ||
+		HttpCode == 400 || HttpCode == 401 || HttpCode == 403)
+	{
+		return TEXT("Incorrect username or password.");
+	}
+
+	return TEXT("Login failed. Please try again.");
+}
+
 bool FOnlineIdentityUT::LoginInternal(int32 LocalUserNum, const FOnlineAccountCredentials& AccountCredentials, const FOnLoginCompleteDelegate& InCompletionDelegate)
 {
 	if (LocalUserNum < 0 || LocalUserNum >= MAX_LOCAL_PLAYERS)
@@ -110,7 +149,7 @@ bool FOnlineIdentityUT::LoginInternal(int32 LocalUserNum, const FOnlineAccountCr
 	const bool bRefreshGrant = AccountCredentials.Type == TEXT("refresh");
 	if (bRefreshGrant ? Password.IsEmpty() : (Username.IsEmpty() || Password.IsEmpty()))
 	{
-		InCompletionDelegate.Execute(LocalUserNum, false, *FUniqueNetIdUT::EmptyId(), TEXT("Missing credentials"));
+		InCompletionDelegate.Execute(LocalUserNum, false, *FUniqueNetIdUT::EmptyId(), TEXT("Please enter your username and password."));
 		return false;
 	}
 
@@ -132,13 +171,15 @@ bool FOnlineIdentityUT::LoginInternal(int32 LocalUserNum, const FOnlineAccountCr
 	UE_LOG_ONLINE_IDENTITY(Verbose, TEXT("UT login: POST %s (user=%s)"), *Url, *Username);
 
 	Req->OnProcessRequestComplete().BindLambda(
-		[this, LocalUserNum, InCompletionDelegate](FHttpRequestPtr, FHttpResponsePtr Response, bool bOk)
+		[this, LocalUserNum, bRefreshGrant, InCompletionDelegate](FHttpRequestPtr, FHttpResponsePtr Response, bool bOk)
 		{
 			if (!bOk || !Response.IsValid() || Response->GetResponseCode() != 200)
 			{
-				const FString Err = Response.IsValid() ? Response->GetContentAsString() : TEXT("no response from master server");
-				UE_LOG_ONLINE_IDENTITY(Warning, TEXT("UT login failed: %s"), *Err);
-				InCompletionDelegate.Execute(LocalUserNum, false, *FUniqueNetIdUT::EmptyId(), Err);
+				// Keep the full technical detail in the log only; the UI gets a short friendly message.
+				UE_LOG_ONLINE_IDENTITY(Warning, TEXT("UT login failed (HTTP %d): %s"),
+					Response.IsValid() ? Response->GetResponseCode() : 0,
+					Response.IsValid() ? *Response->GetContentAsString() : TEXT("no response from master server"));
+				InCompletionDelegate.Execute(LocalUserNum, false, *FUniqueNetIdUT::EmptyId(), GetFriendlyLoginError(bRefreshGrant, Response, bOk));
 				return;
 			}
 
@@ -146,7 +187,8 @@ bool FOnlineIdentityUT::LoginInternal(int32 LocalUserNum, const FOnlineAccountCr
 			TSharedRef<TJsonReader<>> Reader = TJsonReaderFactory<>::Create(Response->GetContentAsString());
 			if (!FJsonSerializer::Deserialize(Reader, Json) || !Json.IsValid())
 			{
-				InCompletionDelegate.Execute(LocalUserNum, false, *FUniqueNetIdUT::EmptyId(), TEXT("Malformed login response"));
+				UE_LOG_ONLINE_IDENTITY(Warning, TEXT("UT login failed: malformed 200 response: %s"), *Response->GetContentAsString());
+				InCompletionDelegate.Execute(LocalUserNum, false, *FUniqueNetIdUT::EmptyId(), TEXT("Login failed. Please try again."));
 				return;
 			}
 
