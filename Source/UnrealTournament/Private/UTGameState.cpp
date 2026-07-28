@@ -18,6 +18,7 @@
 #include "UTPainVolume.h"
 #include "StatNames.h"
 #include "UTGameEngine.h"
+#include "UTLevelSummary.h"
 #include "UTBaseGameMode.h"
 #include "UTGameInstance.h"
 #include "UTWorldSettings.h"
@@ -1746,6 +1747,35 @@ AUTReplicatedMapInfo* AUTGameState::CreateMapInfo(const FAssetData& MapAsset)
 	const FAssetTagValueRef ScreenshotRef = MapAsset.TagsAndValues.FindTag(NAME_MapInfo_ScreenshotReference);
 	const FString ScreenshotStr = ScreenshotRef.IsSet() ? ScreenshotRef.AsString() : FString();
 	const FString* Screenshot = ScreenshotRef.IsSet() ? &ScreenshotStr : nullptr;
+
+	// UE5-PORT(preview thumbnails/title): downloaded/paked maps ship without the companion
+	// <Map>-AssetRegistry.bin, so the Title/Author/ScreenshotReference tags are absent above.
+	// Recover them by loading just this map's LevelSummary (lightweight, menu-only) - this feeds
+	// EVERY map-preview UI (SUTGameSetupDialog custom-match grid, SUTCreateGamePanel, map vote).
+	// The recovered strings are function-scope so the pointers stay valid where used below.
+	FString SummaryScreenshot, SummaryTitle, SummaryAuthor;
+	if (Screenshot == nullptr || Screenshot->IsEmpty() || Title == nullptr || Title->IsEmpty())
+	{
+		UUTLevelSummary* Summary = UUTGameEngine::LoadLevelSummary(MapAsset.AssetName.ToString());
+		if (Summary != nullptr)
+		{
+			if ((Screenshot == nullptr || Screenshot->IsEmpty()) && !Summary->ScreenshotReference.IsEmpty())
+			{
+				SummaryScreenshot = Summary->ScreenshotReference;
+				Screenshot = &SummaryScreenshot;
+			}
+			if ((Title == nullptr || Title->IsEmpty()) && !Summary->Title.IsEmpty())
+			{
+				SummaryTitle = Summary->Title;
+				Title = &SummaryTitle;
+			}
+			if ((Author == nullptr || Author->IsEmpty()) && !Summary->Author.IsEmpty())
+			{
+				SummaryAuthor = Summary->Author;
+				Author = &SummaryAuthor;
+			}
+		}
+	}
 
 	const FAssetTagValueRef OptimalPlayerCountStrRef = MapAsset.TagsAndValues.FindTag(NAME_MapInfo_OptimalPlayerCount);
 	const FString OptimalPlayerCountStrStr = OptimalPlayerCountStrRef.IsSet() ? OptimalPlayerCountStrRef.AsString() : FString();
