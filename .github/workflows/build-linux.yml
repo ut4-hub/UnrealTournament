@@ -1,0 +1,56 @@
+name: build-linux
+
+# Compiles the UT4 (UnrealTournament) Linux client against the pre-built UE5.8
+# engine staged on the `ut4-engine-v2` PVC. Runs on the self-hosted ARC runner
+# `ut4-builder` (pinned to pickhaus-node-002; engine mounted at /engine, dind
+# image cache persisted on that node so ue56-build is pulled once).
+#
+# v1 = compile only (proves runner -> engine PVC -> dind -> ue56-build pipeline).
+# Cook / stage / pak / release-upload is a follow-up once the compile is green.
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "Source/**"
+      - "Config/**"
+      - ".github/workflows/build-linux.yml"
+
+jobs:
+  build:
+    runs-on: ut4-builder
+    timeout-minutes: 120
+    steps:
+      - name: Checkout game project (main)
+        uses: actions/checkout@v4
+
+      - name: Sanity — engine present on PVC
+        run: |
+          echo "workspace: $GITHUB_WORKSPACE"
+          ls -l /engine/Engine/Build/BatchFiles/Linux/Build.sh
+          ls -l /engine/UnrealTournament/UnrealTournament.uproject
+
+      - name: Build UnrealTournament (Linux Development)
+        run: |
+          set -eo pipefail
+          docker run --rm \
+            -v /engine:/ue \
+            -v "$GITHUB_WORKSPACE":/src:ro \
+            -w /ue -e HOME=/tmp \
+            ghcr.io/itpick/ue56-build:5.8 \
+            bash -c '
+              set -eux
+              # overlay the freshly checked-out game source onto the pre-built
+              # engine tree; engine binaries/plugins on the PVC are reused.
+              rm -rf /ue/UnrealTournament/Source /ue/UnrealTournament/Config
+              cp -a /src/Source  /ue/UnrealTournament/Source
+              cp -a /src/Config  /ue/UnrealTournament/Config
+              ./Engine/Build/BatchFiles/Linux/Build.sh \
+                UnrealTournament Linux Development \
+                /ue/UnrealTournament/UnrealTournament.uproject -waitmutex
+            '
+
+      - name: Verify built binary
+        run: |
+          ls -la /engine/UnrealTournament/Binaries/Linux/UnrealTournament
