@@ -348,7 +348,7 @@ void SUTPlayerInfoDialog::RecreatePlayerPreview()
 	}
 
 	AGameStateBase* GameState = GetPlayerOwner()->GetWorld()->GetGameState();
-	const AUTBaseGameMode* DefaultGameMode = GameState->GetDefaultGameMode<AUTBaseGameMode>();
+	const AUTBaseGameMode* DefaultGameMode = (GameState != nullptr) ? GameState->GetDefaultGameMode<AUTBaseGameMode>() : nullptr;
 	if (DefaultGameMode)
 	{
 		TSubclassOf<class APawn> DefaultPawnClass = Cast<UClass>(StaticLoadObject(UClass::StaticClass(), NULL, *DefaultGameMode->PlayerPawnObject.ToSoftObjectPath().ToString(), NULL, LOAD_NoWarn));
@@ -404,7 +404,10 @@ void SUTPlayerInfoDialog::RecreatePlayerPreview()
 			if (PreviewAttachmentType != NULL)
 			{
 				PreviewWeapon = PlayerPreviewWorld->SpawnActor<AUTWeaponAttachment>(PreviewAttachmentType, FVector(0, 0, 0), FRotator(0, 0, 0));
-				PreviewWeapon->SetInstigator(PlayerPreviewMesh);
+				if (PreviewWeapon != nullptr)
+				{
+					PreviewWeapon->SetInstigator(PlayerPreviewMesh);
+				}
 			}
 
 			// Tick the world to make sure the animation is up to date.
@@ -429,6 +432,12 @@ void SUTPlayerInfoDialog::RecreatePlayerPreview()
 
 void SUTPlayerInfoDialog::UpdatePlayerRender(UCanvas* C, int32 Width, int32 Height)
 {
+	// this is a render-target update callback; guard against firing during dialog teardown
+	if (PlayerPreviewTexture == nullptr || PlayerPreviewWorld == nullptr || PlayerPreviewWorld->Scene == nullptr)
+	{
+		return;
+	}
+
 	FEngineShowFlags ShowFlags(ESFIM_Game);
 	ShowFlags.SetMotionBlur(false);
 	ShowFlags.SetGrain(false);

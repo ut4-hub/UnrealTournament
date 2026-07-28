@@ -1396,7 +1396,7 @@ void SUTPlayerSettingsDialog::OnGroupTauntSelected(TSharedPtr<FString> NewSelect
 		if (PlayerPreviewMesh != nullptr)
 		{
 			int32 TauntIndex = GroupTauntList.Find(NewSelection);
-			UClass* TauntClass = LoadObject<UClass>(NULL, *GroupTauntPathList[TauntIndex]);
+			UClass* TauntClass = GroupTauntPathList.IsValidIndex(TauntIndex) ? LoadObject<UClass>(NULL, *GroupTauntPathList[TauntIndex]) : nullptr;
 			if (TauntClass)
 			{
 				PlayerPreviewMesh->PlayGroupTaunt(TSubclassOf<AUTGroupTaunt>(TauntClass));
@@ -1419,7 +1419,7 @@ void SUTPlayerSettingsDialog::OnTauntSelected(TSharedPtr<FString> NewSelection, 
 		if (PlayerPreviewMesh != nullptr)
 		{
 			int32 TauntIndex = TauntList.Find(NewSelection);
-			UClass* TauntClass = LoadObject<UClass>(NULL, *TauntPathList[TauntIndex]);
+			UClass* TauntClass = TauntPathList.IsValidIndex(TauntIndex) ? LoadObject<UClass>(NULL, *TauntPathList[TauntIndex]) : nullptr;
 			if (TauntClass)
 			{
 				PlayerPreviewMesh->PlayTauntByClass(TSubclassOf<AUTTaunt>(TauntClass));
@@ -1437,7 +1437,7 @@ void SUTPlayerSettingsDialog::OnTaunt2Selected(TSharedPtr<FString> NewSelection,
 		if (PlayerPreviewMesh != nullptr)
 		{
 			int32 TauntIndex = TauntList.Find(NewSelection);
-			UClass* TauntClass = LoadObject<UClass>(NULL, *TauntPathList[TauntIndex]);
+			UClass* TauntClass = TauntPathList.IsValidIndex(TauntIndex) ? LoadObject<UClass>(NULL, *TauntPathList[TauntIndex]) : nullptr;
 			if (TauntClass)
 			{
 				PlayerPreviewMesh->PlayTauntByClass(TSubclassOf<AUTTaunt>(TauntClass));
@@ -1495,7 +1495,8 @@ void SUTPlayerSettingsDialog::Tick(const FGeometry& AllottedGeometry, const doub
 
 	if ( bSpinPlayer )
 	{
-		if ( PlayerPreviewWorld != nullptr )
+		// PlayerPreviewMesh is null when the preview spawn failed (RecreatePlayerPreview bails out) -- don't deref it
+		if ( PlayerPreviewWorld != nullptr && PlayerPreviewMesh != nullptr )
 		{
 			const float SpinRate = 15.0f * InDeltaTime;
 			PlayerPreviewMesh->AddActorWorldRotation(FRotator(0, SpinRate, 0.0f));
@@ -1505,6 +1506,12 @@ void SUTPlayerSettingsDialog::Tick(const FGeometry& AllottedGeometry, const doub
 
 void SUTPlayerSettingsDialog::RecreatePlayerPreview()
 {
+	if (PlayerPreviewWorld == nullptr)
+	{
+		// preview world torn down (or never created) -- nothing to spawn into
+		return;
+	}
+
 	FRotator ActorRotation = FRotator(0.0f, 180.0f, 0.0f);
 
 	if (PlayerPreviewMesh != nullptr)
@@ -1562,7 +1569,7 @@ void SUTPlayerSettingsDialog::RecreatePlayerPreview()
 		PlayerPreviewAnimBlueprint = LoadObject<UClass>(nullptr, TEXT("/Game/RestrictedAssets/UI/ABP_PlayerPreview.ABP_PlayerPreview_C"));
 	}
 
-	if (PlayerPreviewAnimBlueprint)
+	if (PlayerPreviewAnimBlueprint && PlayerPreviewMesh->GetMesh() != nullptr)
 	{
 		PlayerPreviewMesh->GetMesh()->SetAnimInstanceClass(PlayerPreviewAnimBlueprint);
 	}
@@ -1615,7 +1622,10 @@ void SUTPlayerSettingsDialog::RecreatePlayerPreview()
 	if (PreviewAttachmentType != NULL)
 	{
 		PreviewWeapon = PlayerPreviewWorld->SpawnActor<AUTWeaponAttachment>(PreviewAttachmentType, FVector(0, 0, 0), FRotator(0, 0, 0));
-		PreviewWeapon->SetInstigator(PlayerPreviewMesh);
+		if (PreviewWeapon != nullptr)
+		{
+			PreviewWeapon->SetInstigator(PlayerPreviewMesh);
+		}
 	}
 
 	// Tick the world to make sure the animation is up to date.
@@ -1717,6 +1727,12 @@ void SUTPlayerSettingsDialog::PopulateEyewearVariants()
 
 void SUTPlayerSettingsDialog::UpdatePlayerRender(UCanvas* C, int32 Width, int32 Height)
 {
+	// this is a render-target update callback; guard against firing during dialog teardown
+	if (PlayerPreviewTexture == nullptr || PlayerPreviewWorld == nullptr || PlayerPreviewWorld->Scene == nullptr)
+	{
+		return;
+	}
+
 	FEngineShowFlags ShowFlags(ESFIM_Game);
 	//ShowFlags.SetLighting(false); // FIXME: create some proxy light and use lit mode
 	ShowFlags.SetMotionBlur(false);

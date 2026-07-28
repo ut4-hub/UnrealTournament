@@ -52,7 +52,7 @@ void AUTWeaponAttachment::BeginPlay()
 	}
 
 	AUTWorldSettings* Settings = Cast<AUTWorldSettings>(GetWorldSettings());
-	if (Mesh && Settings->bUseCapsuleDirectShadowsForCharacter)
+	if (Mesh && Settings != nullptr && Settings->bUseCapsuleDirectShadowsForCharacter)
 	{
 		Mesh->bCastCapsuleDirectShadow = true;
 	}

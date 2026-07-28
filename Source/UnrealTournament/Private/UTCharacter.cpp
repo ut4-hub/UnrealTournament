@@ -308,7 +308,7 @@ void AUTCharacter::BeginPlay()
 	}
 
 	AUTWorldSettings* Settings = Cast<AUTWorldSettings>(GetWorldSettings());
-	if (GetMesh() && Settings->bUseCapsuleDirectShadowsForCharacter)
+	if (GetMesh() && Settings != nullptr && Settings->bUseCapsuleDirectShadowsForCharacter)
 	{
 		GetMesh()->bCastCapsuleDirectShadow = true;
 	}
