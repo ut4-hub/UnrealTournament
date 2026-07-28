@@ -496,6 +496,19 @@ void SUTCreateGamePanel::OnMapSelected(TWeakObjectPtr<AUTReplicatedMapInfo> NewS
 		MapRecommendedPlayers->SetText(FText::Format(NSLOCTEXT("SUTCreateGamePanel", "OptimalPlayers", "Recommended Players: {0}"), FText::AsNumber(OptimalPlayerCount)));
 		MapDesc->SetText(FText::FromString(NewSelection->Description));
 
+		// UE5-PORT(preview thumbnails): downloadable/paked maps ship without the companion
+		// <Map>-AssetRegistry.bin, so CreateMapInfo() found no ScreenshotReference tag and left
+		// it empty. Recover it on demand by loading just this map's LevelSummary (lightweight,
+		// menu-only) and cache it back onto the info so we only do this once per map.
+		if (NewSelection->MapScreenshotReference.IsEmpty())
+		{
+			UUTLevelSummary* Summary = UUTGameEngine::LoadLevelSummary(NewSelection->MapAssetName);
+			if (Summary != nullptr && !Summary->ScreenshotReference.IsEmpty())
+			{
+				NewSelection->MapScreenshotReference = Summary->ScreenshotReference;
+			}
+		}
+
 		if (NewSelection->MapScreenshotReference.IsEmpty())
 		{
 			LevelScreenshot = FDeferredCleanupSlateBrush::CreateBrush(Cast<UUTGameEngine>(GEngine)->DefaultLevelScreenshot, FVector2D(256.0f, 128.0f));
