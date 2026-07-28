@@ -1260,6 +1260,26 @@ void AUTGameMode::DefaultTimer()
 		RecreateLobbyBeacon();
 	}
 
+	// UE5-PORT: Matinee was removed in UE5, so the tutorial intro cinematics (AMatineeActor, e.g.
+	// IntroMatineeWeapon in TUT-WeaponTraining) are stripped from cooked maps and can never play or
+	// finish. The tutorial gamemode blueprint gates ReadyToStartMatch() on the level blueprint's
+	// Matinee-Finished event (which fires its FinishedIntro custom event), so without this the match
+	// sits in WaitingToStart forever after the map loads and the training never begins. Skip the dead
+	// intro by replicating FinishedIntro's post-intro setup, then force the match to start.
+	if ((TutorialMask != 0) && (GetMatchState() == MatchState::WaitingToStart) && (NumPlayers > 0) && (GetWorld()->GetTimeSeconds() > 2.0f))
+	{
+		if (!bSkippedDeadTutorialIntro)
+		{
+			bSkippedDeadTutorialIntro = true;
+			SkipDeadTutorialIntro();
+		}
+		else
+		{
+			// The blueprint's ReadyToStartMatch override still refused - force the match to start.
+			StartMatch();
+		}
+	}
+
 	// Let the game see if it's time to end the match
 	CheckGameTime();
 
@@ -1386,6 +1406,73 @@ void AUTGameMode::DefaultTimer()
 		if (DemoNetDriver != nullptr && DemoNetDriver->GetReplayStreamer().IsValid())
 		{
 			UTGameState->ReplayID = DemoNetDriver->GetReplayStreamer()->GetReplayID();
+		}
+	}
+}
+
+// UE5-PORT: helpers to poke blueprint-declared variables (e.g. on the tutorial gamemode/HUD
+// blueprints) that C++ has no compile-time knowledge of. BP "float" vars compile to doubles in UE5.
+static void SetBlueprintBoolProperty(UObject* Obj, FName PropName, bool bValue)
+{
+	FBoolProperty* Prop = FindFProperty<FBoolProperty>(Obj->GetClass(), PropName);
+	if (Prop != nullptr)
+	{
+		Prop->SetPropertyValue_InContainer(Obj, bValue);
+	}
+}
+
+static void SetBlueprintFloatProperty(UObject* Obj, FName PropName, double Value)
+{
+	FProperty* Prop = FindFProperty<FProperty>(Obj->GetClass(), PropName);
+	if (FDoubleProperty* DoubleProp = CastField<FDoubleProperty>(Prop))
+	{
+		DoubleProp->SetPropertyValue_InContainer(Obj, Value);
+	}
+	else if (FFloatProperty* FloatProp = CastField<FFloatProperty>(Prop))
+	{
+		FloatProp->SetPropertyValue_InContainer(Obj, (float)Value);
+	}
+}
+
+void AUTGameMode::SkipDeadTutorialIntro()
+{
+	const double AudioTime = GetWorld()->GetAudioTimeSeconds();
+
+	// What the tutorial gamemode blueprint's FinishedIntro event would have done once the intro
+	// Matinee completed: flag the player spawn, record the training timer start time, drop spawn
+	// protection, start the HUD timer, and add the skill-token counter widget.
+	SetBlueprintBoolProperty(this, FName(TEXT("SpawnPlayer")), true);
+	SetBlueprintFloatProperty(this, FName(TEXT("AudioTimeSecondsStartTime")), AudioTime);
+
+	if (UTGameState != nullptr)
+	{
+		UTGameState->SpawnProtectionTime = 0.0f;
+	}
+
+	for (FConstPlayerControllerIterator It = GetWorld()->GetPlayerControllerIterator(); It; ++It)
+	{
+		APlayerController* PC = It->Get();
+		if (PC != nullptr && PC->MyHUD != nullptr)
+		{
+			SetBlueprintBoolProperty(PC->MyHUD, FName(TEXT("DisplayTime")), true);
+			SetBlueprintFloatProperty(PC->MyHUD, FName(TEXT("AudioTimeSecondsStartTime")), AudioTime);
+		}
+	}
+
+	// Only the training gamemode blueprint (UTTutorialGameMode) declares TokenCounterWidget; create
+	// and register the widget for it just like its FinishedIntro event would have.
+	FObjectProperty* WidgetProp = FindFProperty<FObjectProperty>(GetClass(), FName(TEXT("TokenCounterWidget")));
+	if (WidgetProp != nullptr && GetNetMode() == NM_Standalone)
+	{
+		UClass* TokenWidgetClass = LoadClass<UUserWidget>(NULL, TEXT("/Game/RestrictedAssets/Tutorials/Blueprints/TutTokenCounterWidget.TutTokenCounterWidget_C"), NULL, LOAD_NoWarn | LOAD_Quiet, NULL);
+		if (TokenWidgetClass != nullptr)
+		{
+			UUserWidget* TokenWidget = CreateWidget<UUserWidget>(GetWorld(), TokenWidgetClass);
+			if (TokenWidget != nullptr)
+			{
+				TokenWidget->AddToViewport();
+				WidgetProp->SetObjectPropertyValue_InContainer(this, TokenWidget);
+			}
 		}
 	}
 }

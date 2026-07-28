@@ -993,6 +993,14 @@ public:
 	UPROPERTY(BlueprintReadOnly, Category=Onboarding)
 	int32 TutorialMask;
 
+	/** UE5-PORT: true once we've force-skipped a tutorial intro cinematic whose Matinee no longer exists. */
+	bool bSkippedDeadTutorialIntro = false;
+
+	/** UE5-PORT: Matinee was removed in UE5, so tutorial intro cinematics can never play or finish.
+	 *  Replicates the tutorial gamemode blueprint's FinishedIntro event (normally fired by the level
+	 *  blueprint when the intro Matinee completes) so the training actually starts. */
+	virtual void SkipDeadTutorialIntro();
+
 	/** preload assets on client that are loaded on server but aren't immediately used by/replicated to client so they may not be loaded
 	 * example: pawn classes for class-based modes
 	 * prevents client hitches when the objects are replicated the first time
