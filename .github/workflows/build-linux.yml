@@ -2,11 +2,10 @@ name: build-linux
 
 # Compiles the UT4 (UnrealTournament) Linux client against the pre-built UE5.8
 # engine staged on the `ut4-engine-v2` PVC. Runs on the self-hosted ARC runner
-# `ut4-builder` (pinned to pickhaus-node-002; engine mounted at /engine, dind
-# image cache persisted on that node so ue56-build is pulled once).
+# `ut4-builder` (image = ut4-arc-runner, UE toolchain baked in; engine at /engine;
+# pinned to pickhaus-node-002). The build runs directly in the runner — no dind.
 #
-# v1 = compile only (proves runner -> engine PVC -> dind -> ue56-build pipeline).
-# Cook / stage / pak / release-upload is a follow-up once the compile is green.
+# v1 = compile only. Cook / stage / pak / release-upload is a follow-up.
 
 on:
   workflow_dispatch:
@@ -33,24 +32,20 @@ jobs:
 
       - name: Build UnrealTournament (Linux Development)
         run: |
-          set -eo pipefail
-          docker run --rm \
-            -v /engine:/ue \
-            -v "$GITHUB_WORKSPACE":/src:ro \
-            -w /ue -e HOME=/tmp \
-            ghcr.io/itpick/ue56-build:5.8 \
-            bash -c '
-              set -eux
-              # overlay the freshly checked-out game source onto the pre-built
-              # engine tree; engine binaries/plugins on the PVC are reused.
-              rm -rf /ue/UnrealTournament/Source /ue/UnrealTournament/Config
-              cp -a /src/Source  /ue/UnrealTournament/Source
-              cp -a /src/Config  /ue/UnrealTournament/Config
-              ./Engine/Build/BatchFiles/Linux/Build.sh \
-                UnrealTournament Linux Development \
-                /ue/UnrealTournament/UnrealTournament.uproject -waitmutex
-            '
+          set -eux
+          # Overlay the checked-out game source onto the pre-built engine tree using
+          # CHECKSUM comparison (-c): unchanged files keep their existing mtime on the
+          # PVC, so UBT does an INCREMENTAL build off the persistent game Intermediate/
+          # (the build cache lives on the ut4-engine-v2 PVC, reused every run).
+          # git checkouts stamp all files mtime=now, so a plain cp would force a full
+          # rebuild each time; -c avoids that. --delete drops files removed from the repo.
+          rsync -rc --delete "$GITHUB_WORKSPACE/Source/" /engine/UnrealTournament/Source/
+          rsync -rc --delete "$GITHUB_WORKSPACE/Config/" /engine/UnrealTournament/Config/
+          export HOME=/tmp
+          cd /engine
+          ./Engine/Build/BatchFiles/Linux/Build.sh \
+            UnrealTournament Linux Development \
+            /engine/UnrealTournament/UnrealTournament.uproject -waitmutex
 
       - name: Verify built binary
-        run: |
-          ls -la /engine/UnrealTournament/Binaries/Linux/UnrealTournament
+        run: ls -la /engine/UnrealTournament/Binaries/Linux/UnrealTournament
