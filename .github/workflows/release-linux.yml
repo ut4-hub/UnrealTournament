@@ -34,10 +34,11 @@ jobs:
         run: |
           cd "$UE/UnrealTournament"
           AUTH="https://x-access-token:${{ github.token }}@github.com/itpick/UnrealTournament.git"
-          if [ ! -d .git ]; then git init -q && git remote add origin "$AUTH"; else git remote set-url origin "$AUTH"; fi
-          git fetch --depth=1 -q origin main
-          git reset --hard -q FETCH_HEAD
-          git remote set-url origin "https://github.com/itpick/UnrealTournament.git"
+          # this tree already tracks itpick/UnrealTournament under the remote name 'itpick'
+          git remote set-url itpick "$AUTH" 2>/dev/null || git remote add itpick "$AUTH"
+          git fetch --depth=1 -q itpick main
+          git reset --hard -q itpick/main
+          git remote set-url itpick "https://github.com/itpick/UnrealTournament.git"
 
       - name: Compile (Linux Development)
         run: |
