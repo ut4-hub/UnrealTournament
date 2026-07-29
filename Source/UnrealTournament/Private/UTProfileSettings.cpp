@@ -564,6 +564,18 @@ bool UUTProfileSettings::VersionFixup()
 	// case there was stale data.
 	WeaponSkins.Empty();
 
+	// UE5 PORT FIX: the same zeroed stub-profile blob (WITH_PROFILE=0 master server) can also
+	// deserialize with an EMPTY WeaponCustomizations map (and bAutoWeaponSwitch=false). Every weapon
+	// then resolves to the default customization (priority -1, group -1), which silently disables all
+	// weapon auto-switch (pickup auto-switch, out-of-ammo switch, SwitchToBestWeapon) and breaks
+	// weapon grouping. A real profile always has the Epic default entries, so an empty map means the
+	// blob never contained weapon settings: reseed the Weapons section defaults.
+	if (WeaponCustomizations.Num() == 0)
+	{
+		UE_LOG(UT, Warning, TEXT("PORTFIX: profile has no WeaponCustomizations on load, reseeding weapon defaults"));
+		ResetProfile(EProfileResetType::Weapons);
+	}
+
 	if (WeaponCustomizations.Contains(EpicWeaponCustomizationTags::Sniper))
 	{
 		WeaponCustomizations[EpicWeaponCustomizationTags::Sniper].DefaultCrosshairTag = DefaultWeaponCrosshairs::Sniper;

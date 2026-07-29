@@ -3953,6 +3953,10 @@ void AUTPlayerController::SetMouseSensitivityUT(float NewSensitivity)
 
 float AUTPlayerController::GetWeaponAutoSwitchPriority(AUTWeapon* InWeapon)
 {
+	if (InWeapon == nullptr)
+	{
+		return 0.0f;
+	}
 	if (Cast<UUTLocalPlayer>(Player))
 	{
 		UUTProfileSettings* ProfileSettings = GetProfileSettings();
@@ -3960,10 +3964,18 @@ float AUTPlayerController::GetWeaponAutoSwitchPriority(AUTWeapon* InWeapon)
 		{
 			FWeaponCustomizationInfo WeaponCustomization;
 			ProfileSettings->GetWeaponCustomizationForWeapon(InWeapon, WeaponCustomization);
-			return WeaponCustomization.WeaponAutoSwitchPriority;
+			// PORTFIX: a stub/zeroed profile (WITH_PROFILE=0 master server) or a weapon with no
+			// customization entry yields the FWeaponCustomizationInfo default priority of -1 for
+			// EVERY weapon, which killed all auto-switch (pickup auto-switch, out-of-ammo switch,
+			// SwitchToBestWeapon). Fall back to the weapon's own config-seeded AutoSwitchPriority.
+			if (WeaponCustomization.WeaponAutoSwitchPriority >= 0.0f)
+			{
+				return WeaponCustomization.WeaponAutoSwitchPriority;
+			}
 		}
 	}
-	return 0.0f;
+	// no profile or no valid per-profile entry: use the weapon's own configured priority
+	return InWeapon->AutoSwitchPriority;
 }
 
 int32 AUTPlayerController::GetWeaponGroup(AUTWeapon* InWeapon)

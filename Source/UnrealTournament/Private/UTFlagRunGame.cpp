@@ -1592,7 +1592,10 @@ void AUTFlagRunGame::ScoreObject_Implementation(AUTCarriedObject* GameObject, AU
 
 	if (UTGameState)
 	{
-		UTGameState->ScoringPlayerState = Cast<AUTPlayerState>(HolderPawn->GetPlayerState<APlayerState>());
+		// PORTFIX (crash guard): HolderPawn can be null/dying here - e.g. the flag carrier is killed
+		// by a Redeemer blast in the same tick the capture is processed. Fall back to the holder's
+		// PlayerState rather than dereferencing a null pawn.
+		UTGameState->ScoringPlayerState = (HolderPawn != nullptr) ? Cast<AUTPlayerState>(HolderPawn->GetPlayerState<APlayerState>()) : Holder;
 	}
 }
 
@@ -1956,7 +1959,11 @@ void AUTFlagRunGame::HandleFlagCapture(AUTCharacter* HolderPawn, AUTPlayerState*
 	CheckScore(Holder);
 	if (UTGameState && UTGameState->IsMatchInProgress())
 	{
-		Holder->AddCoolFactorEvent(400.0f);
+		// PORTFIX (crash guard): Holder can be null if the capture races the carrier's death
+		if (Holder != nullptr)
+		{
+			Holder->AddCoolFactorEvent(400.0f);
+		}
 
 		SetMatchState(MatchState::MatchIntermission);
 	}
