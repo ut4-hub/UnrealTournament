@@ -27,6 +27,16 @@ public class UnrealTournamentTarget : TargetRules
 		bUseLoggingInShipping = true;
 		bUseChecksInShipping = true;
 
+		if (Target.Platform == UnrealTargetPlatform.Win64)
+		{
+			// UT4 is old (UE4.15-era) code with many MSVC warnings (C4458 shadow,
+			// C4800 implicit-bool, C4996 deprecations, ...) that clang/Linux/Mac
+			// don't flag. /WX- stops MSVC's /WX making them fatal - the MSVC
+			// equivalent of the Mac -Wno-error relaxation below.
+			bOverrideBuildEnvironment = true;
+			AdditionalCompilerArguments = "/WX-";
+		}
+
 		if (Target.Platform == UnrealTargetPlatform.Mac)
 		{
 			bOverrideBuildEnvironment = true;
