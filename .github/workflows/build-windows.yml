@@ -16,6 +16,11 @@ on:
       - "Config/**"
       - ".github/workflows/build-windows.yml"
 
+# only the newest build matters; cancel superseded ones (the runner is serial)
+concurrency:
+  group: build-windows
+  cancel-in-progress: true
+
 jobs:
   build:
     runs-on: [self-hosted, ut4-win]
@@ -44,6 +49,14 @@ jobs:
           git reset --hard FETCH_HEAD
           # don't leave the token in the on-disk remote url
           git remote set-url origin "https://github.com/itpick/UnrealTournament.git"
+
+      - name: Drop WIP plugins (untracked; use removed-in-UE5.8 APIs, don't compile)
+        shell: powershell
+        run: |
+          foreach ($p in @('UTDomGameMode','MultiTeamGame')) {
+            $dir = "C:\UnrealEngine\UnrealTournament\Plugins\$p"
+            if (Test-Path $dir) { Remove-Item -Recurse -Force $dir; Write-Host "dropped $p" }
+          }
 
       - name: Build UnrealTournament Win64 Development
         shell: cmd
