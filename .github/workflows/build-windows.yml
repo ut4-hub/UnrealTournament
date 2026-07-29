@@ -22,14 +22,14 @@ jobs:
     timeout-minutes: 180
     steps:
       - name: Sanity — engine + disk
-        shell: pwsh
+        shell: powershell
         run: |
           Write-Host "runner=$env:COMPUTERNAME  C:free=$([math]::Round((Get-PSDrive C).Free/1GB,1))GB"
           if (!(Test-Path "C:\UnrealEngine\Engine\Build\BatchFiles\Build.bat")) { throw "Build.bat missing" }
           if (!(Test-Path "C:\UnrealEngine\UnrealTournament\UnrealTournament.uproject")) { throw "uproject missing" }
 
       - name: Sync game source in-place (incremental)
-        shell: pwsh
+        shell: powershell
         run: |
           $ErrorActionPreference = "Stop"
           $tree = "C:\UnrealEngine\UnrealTournament"
@@ -51,7 +51,7 @@ jobs:
           call "C:\UnrealEngine\Engine\Build\BatchFiles\Build.bat" UnrealTournament Win64 Development -project="C:\UnrealEngine\UnrealTournament\UnrealTournament.uproject" -waitmutex
 
       - name: Verify binary
-        shell: pwsh
+        shell: powershell
         run: |
           $exe = "C:\UnrealEngine\UnrealTournament\Binaries\Win64\UnrealTournament.exe"
           if (!(Test-Path $exe)) { throw "UnrealTournament.exe was not produced" }
