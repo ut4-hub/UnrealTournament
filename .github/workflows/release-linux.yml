@@ -68,7 +68,18 @@ jobs:
           [ "$SZ" -gt 1000000000 ] || { echo "::error::pak too small ($SZ) - cook likely OOM-truncated"; exit 1; }
           if grep -aqi 'WorldGridMaterial' "$UE/workspace/stage-full.log" 2>/dev/null; then echo "::warning::WorldGridMaterial referenced"; fi
 
-      - name: Tar + zstd (LinuxNoEditor wrap)
+      - name: Publish to content-addressed store (incremental - only changed files upload)
+        run: |
+          # Populate client-linux-store + publish manifest.json/.tsv on client-linux-5.8.
+          # Paths are prefixed LinuxNoEditor/ to match the installer's RUN_DIR. Only blocks
+          # not already in the store are uploaded, so a rebuild that changes little uploads
+          # little. Installers prefer this manifest; the tarball below stays as a fallback.
+          S="$UE/UnrealTournament/Saved/StagedBuilds/Linux"
+          export UT_GH_TOKEN="$(cat /home/lucaspick/.ghcr_token)"
+          curl -fsSL https://raw.githubusercontent.com/itpick/ut4-install/main/scripts/make-store-manifest.sh -o /tmp/make-store-manifest.sh
+          bash /tmp/make-store-manifest.sh "$S" linux 5.8 LinuxNoEditor
+
+      - name: Tar + zstd (LinuxNoEditor wrap)  # legacy full-archive fallback (safe to drop once store-only is validated live)
         run: |
           S="$UE/UnrealTournament/Saved/StagedBuilds/Linux"
           OUT=/home/lucaspick/workspace/ut4-client-linux.tar.zst
