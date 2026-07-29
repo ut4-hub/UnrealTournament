@@ -222,14 +222,14 @@ void AUTWorldSettings::FadeImpactEffects(float DeltaTime)
 
 	for (int32 i = 0; i < FadingEffects.Num(); i++)
 	{
-		float LastRenderTime = WorldTime;
+		float CompLastRenderTime = WorldTime;
 		UPrimitiveComponent* Prim = Cast<UPrimitiveComponent>(FadingEffects[i].EffectComp);
 		if (Prim != NULL)
 		{
-			LastRenderTime = Prim->GetLastRenderTime();
+			CompLastRenderTime = Prim->GetLastRenderTime();
 		}
 
-		float DesiredTimeout = (WorldTime - LastRenderTime < 1.0f) ? MaxImpactEffectVisibleLifetime : MaxImpactEffectInvisibleLifetime;
+		float DesiredTimeout = (WorldTime - CompLastRenderTime < 1.0f) ? MaxImpactEffectVisibleLifetime : MaxImpactEffectInvisibleLifetime;
 		DesiredTimeout *= FadingEffects[i].LifetimeScaling;
 
 		float TimeLived = WorldTime - FadingEffects[i].CreationTime;
@@ -283,15 +283,15 @@ void AUTWorldSettings::ExpireImpactEffects()
 		}
 		else
 		{
-			// try to get LastRenderTime of component
+			// try to get CompLastRenderTime of component
 			// if it's not available, assume it's visible
-			float LastRenderTime = WorldTime;
+			float CompLastRenderTime = WorldTime;
 			UPrimitiveComponent* Prim = Cast<UPrimitiveComponent>(TimedEffects[i].EffectComp);
 			if (Prim != NULL)
 			{
-				LastRenderTime = Prim->GetLastRenderTime();
+				CompLastRenderTime = Prim->GetLastRenderTime();
 			}
-			float DesiredTimeout = (WorldTime - LastRenderTime < 1.0f) ? MaxImpactEffectVisibleLifetime : MaxImpactEffectInvisibleLifetime;
+			float DesiredTimeout = (WorldTime - CompLastRenderTime < 1.0f) ? MaxImpactEffectVisibleLifetime : MaxImpactEffectInvisibleLifetime;
 			DesiredTimeout *= TimedEffects[i].LifetimeScaling;
 			if (DesiredTimeout > 0.0f)
 			{
