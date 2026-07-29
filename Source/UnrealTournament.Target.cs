@@ -30,11 +30,12 @@ public class UnrealTournamentTarget : TargetRules
 		if (Target.Platform == UnrealTargetPlatform.Win64)
 		{
 			// UT4 is old (UE4.15-era) code with many MSVC warnings (C4458 shadow,
-			// C4800 implicit-bool, C4996 deprecations, ...) that clang/Linux/Mac
-			// don't flag. /WX- stops MSVC's /WX making them fatal - the MSVC
-			// equivalent of the Mac -Wno-error relaxation below.
+			// C4800 implicit-bool, C4834 nodiscard, C4996 deprecations) that
+			// clang/Linux/Mac don't flag. Disable them outright (/wd) - more
+			// reliable than /WX-, which UBT's per-warning /we flags override.
 			bOverrideBuildEnvironment = true;
-			AdditionalCompilerArguments = "/WX-";
+			AdditionalCompilerArguments = "/wd4458 /wd4459 /wd4456 /wd4457 /wd4800 /wd4834 /wd4996 /wd4996 /WX-";
+			ShadowVariableWarningLevel = WarningLevel.Off;
 		}
 
 		if (Target.Platform == UnrealTargetPlatform.Mac)
