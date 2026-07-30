@@ -657,11 +657,15 @@ void AUTBasePlayerController::OnFindSessionsComplete(bool bWasSuccessful)
 
 void AUTBasePlayerController::OnPingBeaconResult(AUTServerBeaconClient* Sender, FServerBeaconInfo ServerInfo)
 {
-	PingBeacon->Destroy();
-	PingBeacon = nullptr;
+	if (PingBeacon != nullptr)
+	{
+		// DestroyBeacon() tears down the beacon's net driver as well; a bare Destroy() leaks it
+		PingBeacon->DestroyBeacon();
+		PingBeacon = nullptr;
+	}
 
 	UUTLocalPlayer* LP = Cast<UUTLocalPlayer>(Player);
-	if (LP)
+	if (LP && GUIDSessionSearchSettings.IsValid() && GUIDSessionSearchSettings->SearchResults.Num() > 0)
 	{
 		LP->JoinSession(GUIDSessionSearchSettings->SearchResults[0], GUIDJoinWantsToSpectate, GUIDJoinDesiredTeam);
 	}
@@ -670,7 +674,8 @@ void AUTBasePlayerController::OnPingBeaconFailure(AUTServerBeaconClient* Sender)
 {
 	if (PingBeacon != nullptr)
 	{
-		PingBeacon->Destroy();
+		// DestroyBeacon() tears down the beacon's net driver as well; a bare Destroy() leaks it
+		PingBeacon->DestroyBeacon();
 		PingBeacon = nullptr;
 	}
 
