@@ -719,8 +719,11 @@ void SUTGameSetupDialog::OnStoreDialogResult(TSharedPtr<SCompoundWidget> Widget,
 void SUTGameSetupDialog::OnStoreReturnResult(TSharedPtr<SCompoundWidget> Widget, uint16 ButtonID)
 {
 	// TODO: Refresh entitlements and rebuild rights flags
-	MapPlayList[DesiredMapIndex].MapInfo->bHasRights = true;
-	BuildMapPanel();
+	if (MapPlayList.IsValidIndex(DesiredMapIndex) && MapPlayList[DesiredMapIndex].MapInfo.IsValid())
+	{
+		MapPlayList[DesiredMapIndex].MapInfo->bHasRights = true;
+		BuildMapPanel();
+	}
 }
 
 FText SUTGameSetupDialog::GetMatchRulesTitle() const

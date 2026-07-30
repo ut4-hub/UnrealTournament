@@ -42,7 +42,7 @@ static void MipBiasClamp()
 	if (MipBiasVar != NULL)
 	{
 		TConsoleVariableData<float>* FloatVar = MipBiasVar->AsVariableFloat();
-		if (FloatVar->GetValueOnGameThread() > 1.0f)
+		if (FloatVar != NULL && FloatVar->GetValueOnGameThread() > 1.0f)
 		{
 			MipBiasVar->ClearFlags(ECVF_SetByConsole);
 			MipBiasVar->Set(1.0f);
