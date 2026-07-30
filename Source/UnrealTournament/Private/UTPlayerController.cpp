@@ -85,6 +85,10 @@ AUTPlayerController::AUTPlayerController(const class FObjectInitializer& ObjectI
 	LastTapRightTime = -10.f;
 	LastTapForwardTime = -10.f;
 	LastTapBackTime = -10.f;
+	bWasTapForwardPressed = false;
+	bWasTapBackPressed = false;
+	bWasTapLeftPressed = false;
+	bWasTapRightPressed = false;
 	bCrouchTriggersSlide = true;
 	bSingleTapWallDodge = true;
 	bSingleTapAfterJump = true;
@@ -467,16 +471,13 @@ void AUTPlayerController::SetupInputComponent()
 	InputComponent->BindAction("Slide", IE_Pressed, this, &AUTPlayerController::Slide);
 	InputComponent->BindAction("Slide", IE_Released, this, &AUTPlayerController::StopSlide);
 
-	InputComponent->BindAction("TapLeft", IE_Pressed, this, &AUTPlayerController::OnTapLeft);
-	InputComponent->BindAction("TapRight", IE_Pressed, this, &AUTPlayerController::OnTapRight);
-	InputComponent->BindAction("TapForward", IE_Pressed, this, &AUTPlayerController::OnTapForward);
-	InputComponent->BindAction("TapBack", IE_Pressed, this, &AUTPlayerController::OnTapBack);
+	// NOTE: TapForward/TapBack/TapLeft/TapRight are intentionally NOT bound as actions.
+	// They share the movement keys (W/A/S/D), and under UE5.8 legacy action events do not
+	// fire on axis-shared keys - that broke double-tap dodge (shift/SingleTapDodge, on its
+	// own key, still worked). The tap edges are now detected in the MoveForward/MoveBackward/
+	// MoveLeft/MoveRight axis handlers (which fire reliably) and routed to the OnTap*/
+	// OnTap*Release handlers via CheckTapDodge(). Binding them here too would double-fire.
 	InputComponent->BindAction("SingleTapDodge", IE_Pressed, this, &AUTPlayerController::OnSingleTapDodge);
-
-	InputComponent->BindAction("TapLeft", IE_Released, this, &AUTPlayerController::OnTapLeftRelease);
-	InputComponent->BindAction("TapRight", IE_Released, this, &AUTPlayerController::OnTapRightRelease);
-	InputComponent->BindAction("TapForward", IE_Released, this, &AUTPlayerController::OnTapForwardRelease);
-	InputComponent->BindAction("TapBack", IE_Released, this, &AUTPlayerController::OnTapBackRelease);
 
 	// We have 2 versions of the rotation bindings to handle different kinds of devices differently
 	// "turn" handles devices that provide an absolute delta, such as a mouse.
@@ -1690,8 +1691,32 @@ void AUTPlayerController::OnStopAltFire()
 	}
 }
 
+// Route a movement-axis press/release edge to the tap-dodge handlers. Detects double-tap
+// dodge from the axis input because the Tap* action events don't fire on the axis-shared
+// movement keys under UE5.8. bPressed uses a 0.5 threshold so a keyboard key (1.0) counts
+// and an analog stick only taps past half-deflection.
+void AUTPlayerController::CheckTapDodge(bool bPressed, bool& bWasPressed, bool bForward, bool bBack, bool bLeft, bool bRight)
+{
+	if (bPressed && !bWasPressed)
+	{
+		if (bForward) { OnTapForward(); }
+		else if (bBack) { OnTapBack(); }
+		else if (bLeft) { OnTapLeft(); }
+		else if (bRight) { OnTapRight(); }
+	}
+	else if (!bPressed && bWasPressed)
+	{
+		if (bForward) { OnTapForwardRelease(); }
+		else if (bBack) { OnTapBackRelease(); }
+		else if (bLeft) { OnTapLeftRelease(); }
+		else if (bRight) { OnTapRightRelease(); }
+	}
+	bWasPressed = bPressed;
+}
+
 void AUTPlayerController::MoveForward(float Value)
 {
+	CheckTapDodge(Value > 0.5f, bWasTapForwardPressed, true, false, false, false);
 	if (Value != 0.0f && UTCharacter != NULL)
 	{
 		MovementForwardAxis = Value;
@@ -1705,16 +1730,36 @@ void AUTPlayerController::MoveForward(float Value)
 
 void AUTPlayerController::MoveBackward(float Value)
 {
-	MoveForward(Value * -1);
+	// inlined (not MoveForward(-Value)) so the backward key gets its own tap-edge detection
+	CheckTapDodge(Value > 0.5f, bWasTapBackPressed, false, true, false, false);
+	if (Value != 0.0f && UTCharacter != NULL)
+	{
+		MovementForwardAxis = -Value;
+		UTCharacter->MoveForward(-Value);
+	}
+	else if (GetSpectatorPawn() != NULL)
+	{
+		GetSpectatorPawn()->MoveForward(-Value);
+	}
 }
 
 void AUTPlayerController::MoveLeft(float Value)
 {
-	MoveRight(Value * -1);
+	CheckTapDodge(Value > 0.5f, bWasTapLeftPressed, false, false, true, false);
+	if (Value != 0.0f && UTCharacter != NULL)
+	{
+		MovementStrafeAxis = -Value;
+		UTCharacter->MoveRight(-Value);
+	}
+	else if (GetSpectatorPawn() != NULL)
+	{
+		GetSpectatorPawn()->MoveRight(-Value);
+	}
 }
 
 void AUTPlayerController::MoveRight(float Value)
 {
+	CheckTapDodge(Value > 0.5f, bWasTapRightPressed, false, false, false, true);
 	if (Value != 0.0f && UTCharacter != NULL)
 	{
 		MovementStrafeAxis = Value;

@@ -929,6 +929,13 @@ protected:
 	UPROPERTY(BluePrintReadOnly, Category = Dodging)
 	float LastTapBackTime;
 
+	/** Prior-frame pressed state of each movement direction, for axis-driven double-tap
+	    detection (the Tap* action events don't fire on the axis-shared W/A/S/D keys under UE5.8). */
+	bool bWasTapForwardPressed;
+	bool bWasTapBackPressed;
+	bool bWasTapLeftPressed;
+	bool bWasTapRightPressed;
+
 	/** if true, single tap dodge requested */
 	UPROPERTY(BluePrintReadOnly, Category = Dodging)
 	bool bRequestedDodge;
@@ -1018,6 +1025,10 @@ protected:
 
 	/** If double tap, tell pawn to dodge */
 	void CheckDodge(float LastTapTime, float MaxClickTime, bool bForward, bool bBack, bool bLeft, bool bRight);
+
+	/** Detect a movement-axis press/release edge and route it to the OnTapX / OnTapXRelease
+	    handlers (axis-driven double-tap dodge - see MoveForward). */
+	void CheckTapDodge(bool bPressed, bool& bWasPressed, bool bForward, bool bBack, bool bLeft, bool bRight);
 
 	/** Dodge tap input handling */
 	void OnTapLeft();
