@@ -973,7 +973,7 @@ bool AUTGameState::InOrder( AUTPlayerState* P1, AUTPlayerState* P2 )
 			if ( LP2 != NULL )
 			{
 				// make sure ordering is consistent for splitscreen players
-				ULocalPlayer* LP1 = Cast<ULocalPlayer>(Cast<APlayerController>(P2->GetOwner())->Player);
+				ULocalPlayer* LP1 = (Cast<APlayerController>(P1->GetOwner()) != NULL) ? Cast<ULocalPlayer>(Cast<APlayerController>(P1->GetOwner())->Player) : NULL;
 				return ( LP1 != NULL );
 			}
 		}

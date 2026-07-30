@@ -97,7 +97,7 @@ void AUTServerBeaconClient::ServerRequestInfo_Implementation()
 	AUTGameMode* GameMode = GetWorld()->GetAuthGameMode<AUTGameMode>();
 	if (GameMode)
 	{
-		ServerInfo.CurrentGameMode = GameMode->StaticClass()->GetPathName();
+		ServerInfo.CurrentGameMode = GameMode->GetClass()->GetPathName();
 		ServerInfo.ServerRules = TEXT("");
 		GameMode->BuildServerResponseRules(ServerInfo.ServerRules);	
 	}
