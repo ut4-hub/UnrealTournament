@@ -14,10 +14,10 @@
 
 void AUTLobbyMatchInfo::EndPlay(const EEndPlayReason::Type EndPlayReason)
 {
-	// Kill any associated instance beacon
+	// Kill any associated instance beacon (DestroyBeacon also tears down its net driver)
 	if (InstanceBeacon)
 	{
-		InstanceBeacon->Destroy();
+		InstanceBeacon->DestroyBeacon();
 		InstanceBeacon = NULL;
 	}
 
