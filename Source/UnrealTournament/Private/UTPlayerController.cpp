@@ -2694,9 +2694,10 @@ void AUTPlayerController::ServerSwitchTeam_Implementation()
 	// Flag this player as not being idle
 	if (UTPlayerState) UTPlayerState->NotIdle();
 
-	if (UTPlayerState != NULL && UTPlayerState->Team != NULL)
+	AUTGameState* GS = GetWorld()->GetGameState<AUTGameState>();
+	if (UTPlayerState != NULL && UTPlayerState->Team != NULL && GS != NULL && GS->Teams.Num() > 0)
 	{
-		uint8 NewTeam = (UTPlayerState->Team->TeamIndex + 1) % GetWorld()->GetGameState<AUTGameState>()->Teams.Num();
+		uint8 NewTeam = (UTPlayerState->Team->TeamIndex + 1) % GS->Teams.Num();
 		if (UTPlayerState->bPendingTeamSwitch)
 		{
 			UTPlayerState->bPendingTeamSwitch = false;
