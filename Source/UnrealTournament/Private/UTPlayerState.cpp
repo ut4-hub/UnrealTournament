@@ -1559,7 +1559,7 @@ void AUTPlayerState::SetCharacter(const FString& CharacterPath)
 						{
 							PS->SetCharacter(CharacterPath);
 						}
-						else
+						else if (PS.IsValid())
 						{
 							// redirectors don't work when using FindObject, handle that case
 							UObjectRedirector* Redirector = FindObject<UObjectRedirector>(NULL, *CharacterPath, true);

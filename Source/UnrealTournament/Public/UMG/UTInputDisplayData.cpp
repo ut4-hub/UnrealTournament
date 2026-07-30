@@ -217,7 +217,7 @@ const FSlateBrush& UUTInputDisplayData::GetButtonBrush(const FKey& Key, bool bPr
 			{
 				return GamepadArt->PS4Icon;
 			}
-			if ((CvarIsOnGFNPtr->GetInt() != 0) && GamepadArt->NVShieldIcon.GetResourceObject() != nullptr)
+			if (CvarIsOnGFNPtr != nullptr && (CvarIsOnGFNPtr->GetInt() != 0) && GamepadArt->NVShieldIcon.GetResourceObject() != nullptr)
 			{
 				return GamepadArt->NVShieldIcon;
 			}

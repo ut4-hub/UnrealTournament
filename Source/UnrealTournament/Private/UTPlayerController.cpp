@@ -693,7 +693,10 @@ void AUTPlayerController::ClientRestart_Implementation(APawn* NewPawn)
 
 	// JackP recommended course of action
 	static auto DitheredLODCVar = IConsoleManager::Get().FindConsoleVariable(TEXT("foliage.DitheredLOD"));
-	DitheredLODCVar->Set(false, ECVF_SetByGameSetting);
+	if (DitheredLODCVar)
+	{
+		DitheredLODCVar->Set(false, ECVF_SetByGameSetting);
+	}
 	FTimerHandle TimerHandle;
 	GetWorldTimerManager().SetTimer(TimerHandle, this, &AUTPlayerController::ResetFoliageDitheredLOD, 0.5f, false);
 
@@ -4873,7 +4876,10 @@ void AUTPlayerController::TestCallstack()
 void AUTPlayerController::ResetFoliageDitheredLOD()
 {
 	static auto DitheredLODCVar = IConsoleManager::Get().FindConsoleVariable(TEXT("foliage.DitheredLOD"));
-	DitheredLODCVar->Set(true, ECVF_SetByGameSetting);
+	if (DitheredLODCVar)
+	{
+		DitheredLODCVar->Set(true, ECVF_SetByGameSetting);
+	}
 }
 
 void AUTPlayerController::ShowComsMenu()

@@ -1445,7 +1445,10 @@ FReply SUTSystemSettingsDialog::OKClick()
 
 	// Immediately change the vsync, UserSettings would do it, but it's in a function that we don't typically call
 	static auto CVar = IConsoleManager::Get().FindConsoleVariable(TEXT("r.VSync"));
-	CVar->Set(VSync->IsChecked(), ECVF_SetByGameSetting);
+	if (CVar)
+	{
+		CVar->Set(VSync->IsChecked(), ECVF_SetByGameSetting);
+	}
 
 	UUTGameEngine* UTEngine = Cast<UUTGameEngine>(GEngine);
 	if (UTEngine == NULL) // PIE

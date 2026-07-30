@@ -1063,18 +1063,24 @@ void SUTPlayerSettingsDialog::Construct(const FArguments& InArgs)
 
 	// Turn on Screen Space Reflection max quality
 	auto SSRQualityCVar = IConsoleManager::Get().FindConsoleVariable(TEXT("r.SSR.Quality"));
-	OldSSRQuality = SSRQualityCVar->GetInt();
-	SSRQualityCVar->Set(4, ECVF_SetByCode);
+	if (SSRQualityCVar)
+	{
+		OldSSRQuality = SSRQualityCVar->GetInt();
+		SSRQualityCVar->Set(4, ECVF_SetByCode);
+	}
 }
 
 SUTPlayerSettingsDialog::~SUTPlayerSettingsDialog()
 {
 	// Reset Screen Space Reflection max quality, wish there was a cleaner way to reset the flags
 	auto SSRQualityCVar = IConsoleManager::Get().FindConsoleVariable(TEXT("r.SSR.Quality"));
-	EConsoleVariableFlags Flags = SSRQualityCVar->GetFlags();
-	Flags = (EConsoleVariableFlags)(((uint32)Flags & ~ECVF_SetByMask) | ECVF_SetByScalability);
-	SSRQualityCVar->Set(OldSSRQuality, ECVF_SetByCode);
-	SSRQualityCVar->SetFlags(Flags);
+	if (SSRQualityCVar)
+	{
+		EConsoleVariableFlags Flags = SSRQualityCVar->GetFlags();
+		Flags = (EConsoleVariableFlags)(((uint32)Flags & ~ECVF_SetByMask) | ECVF_SetByScalability);
+		SSRQualityCVar->Set(OldSSRQuality, ECVF_SetByCode);
+		SSRQualityCVar->SetFlags(Flags);
+	}
 
 	if (!GExitPurge)
 	{
