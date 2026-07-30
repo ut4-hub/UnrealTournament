@@ -1444,8 +1444,8 @@ FReply SUTSystemSettingsDialog::OKClick()
 	UserSettings->ApplyResolutionSettings(false);
 
 	// Immediately change the vsync, UserSettings would do it, but it's in a function that we don't typically call
-	static auto CVar = IConsoleManager::Get().FindConsoleVariable(TEXT("r.VSync"));
-	if (CVar)
+	static IConsoleVariable* CVar = nullptr;
+	if (UTFindCVar(CVar, TEXT("r.VSync")))
 	{
 		CVar->Set(VSync->IsChecked(), ECVF_SetByGameSetting);
 	}

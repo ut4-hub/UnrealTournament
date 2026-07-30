@@ -210,7 +210,8 @@ const FSlateBrush& UUTInputDisplayData::GetButtonBrush(const FKey& Key, bool bPr
 			return GamepadArt->PS4Icon;
 #else
 			//check for Nvidia Shield
-			static const IConsoleVariable* CvarIsOnGFNPtr = IConsoleManager::Get().FindConsoleVariable(TEXT("UT.IsOnGFN"));
+			static IConsoleVariable* CvarIsOnGFNPtr = nullptr;
+			UTFindCVar(CvarIsOnGFNPtr, TEXT("UT.IsOnGFN"));
 			const static bool bForcePS4 = FParse::Param(FCommandLine::Get(), TEXT("ForcePS4Icons"));
 
 			if (bForcePS4)

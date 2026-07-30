@@ -1069,6 +1069,7 @@ void UUTGameplayStatics::ReloadModConfig()
 
 bool UUTGameplayStatics::IsForcingSingleSampleShadowFromStationaryLights()
 {
-	static IConsoleVariable* CVarForceSingleSampleShadowingFromStationary = IConsoleManager::Get().FindConsoleVariable(TEXT("r.Shadow.ForceSingleSampleShadowingFromStationary"));
+	static IConsoleVariable* CVarForceSingleSampleShadowingFromStationary = nullptr;
+	UTFindCVar(CVarForceSingleSampleShadowingFromStationary, TEXT("r.Shadow.ForceSingleSampleShadowingFromStationary"));
 	return CVarForceSingleSampleShadowingFromStationary != nullptr && CVarForceSingleSampleShadowingFromStationary->GetInt() == 1;
 }
