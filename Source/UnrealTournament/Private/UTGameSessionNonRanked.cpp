@@ -62,7 +62,7 @@ void AUTGameSessionNonRanked::InitHostBeacon(FOnlineSessionSettings* SessionSett
 	{
 		BeaconHostListener->RegisterHost(BeaconHost);
 		UE_LOG(UT, Log, TEXT("---------------------------------------"));
-		UE_LOG(UT, Log, TEXT("Server Active Port (ignore ip): %s"), *GetNetDriver()->LowLevelGetNetworkNumber());
+		UE_LOG(UT, Log, TEXT("Server Active Port (ignore ip): %s"), GetNetDriver() ? *GetNetDriver()->LowLevelGetNetworkNumber() : TEXT("none"));
 		UE_LOG(UT, Log, TEXT("Server Beacon Port: %i"), BeaconHostListener->GetListenPort());
 		UE_LOG(UT, Log, TEXT("---------------------------------------"));
 

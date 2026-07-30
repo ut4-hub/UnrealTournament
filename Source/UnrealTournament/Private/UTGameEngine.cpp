@@ -188,7 +188,10 @@ void UUTGameEngine::Init(IEngineLoop* InEngineLoop)
 	{
 		UE_LOG(UT, Log, TEXT("Enabling r.RHICmdBypass due to not having %d logical cores"), ParallelRendererProcessorRequirement);
 		IConsoleVariable* BypassVar = IConsoleManager::Get().FindConsoleVariable(TEXT("r.RHICmdBypass"));
-		BypassVar->Set(1);
+		if (BypassVar)
+		{
+			BypassVar->Set(1);
+		}
 	}
 
 	FParse::Value(FCommandLine::Get(), TEXT("ClientProcID="), OwningProcessID);
