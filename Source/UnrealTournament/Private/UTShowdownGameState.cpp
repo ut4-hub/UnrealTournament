@@ -151,7 +151,8 @@ void AUTShowdownGameState::CheckTimerMessage()
 
 		if (TimerMessageIndex >= 0)
 		{
-			AInfo* CurrentTiebreakWinner = GetWorld()->GetAuthGameMode<AUTShowdownGame>()->GetTiebreakWinner();
+			AUTShowdownGame* Game = GetWorld()->GetAuthGameMode<AUTShowdownGame>();
+			AInfo* CurrentTiebreakWinner = (Game != NULL) ? Game->GetTiebreakWinner() : NULL;
 			for (FConstPlayerControllerIterator It = GetWorld()->GetPlayerControllerIterator(); It; ++It)
 			{
 				AUTPlayerController* PC = Cast<AUTPlayerController>(*It);

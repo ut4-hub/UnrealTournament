@@ -212,9 +212,12 @@ void UUTChestOpeningScreen::FireSpinner(const UUtMcpCardPackItem* PackToOpen, co
 
 			TSoftObjectPtr<UObject> IconAsset = ItemDef->GetIconAsset();
 			UUTGlobals::Get().StreamableManager.RequestAsyncLoad(IconAsset.ToSoftObjectPath(),
-				[this, IconAsset]
+				[WeakThis = TWeakObjectPtr<UUTChestOpeningScreen>(this), IconAsset]
 				{
-					this->LoadedImages.AddUnique(IconAsset.Get());
+					if (WeakThis.IsValid())
+					{
+						WeakThis->LoadedImages.AddUnique(IconAsset.Get());
+					}
 				},
 				TEnumValue(EUTAsyncLoadingPriority::HighPriorityForGameFlow));
 
@@ -222,9 +225,12 @@ void UUTChestOpeningScreen::FireSpinner(const UUtMcpCardPackItem* PackToOpen, co
 			if (TokenItemDef && !TokenItemDef->LootCrateDisplayAsset.ToString().IsEmpty())
 			{
 				UUTGlobals::Get().StreamableManager.RequestAsyncLoad(TokenItemDef->LootCrateDisplayAsset.ToSoftObjectPath(),
-				[this, TokenItemDef]
+				[WeakThis = TWeakObjectPtr<UUTChestOpeningScreen>(this), TokenItemDef]
 				{
-					this->LoadedImages.AddUnique(TokenItemDef->LootCrateDisplayAsset.Get());
+					if (WeakThis.IsValid() && TokenItemDef != nullptr)
+					{
+						WeakThis->LoadedImages.AddUnique(TokenItemDef->LootCrateDisplayAsset.Get());
+					}
 				},
 				TEnumValue(EUTAsyncLoadingPriority::HighPriorityForGameFlow));
 			}
@@ -249,9 +255,12 @@ void UUTChestOpeningScreen::FireSpinner(const UUtMcpCardPackItem* PackToOpen, co
 
 			TSoftObjectPtr<UObject> IconAsset = ItemDef->GetIconAsset();
 			UUTGlobals::Get().StreamableManager.RequestAsyncLoad(IconAsset.ToSoftObjectPath(),
-				[this, IconAsset]
+				[WeakThis = TWeakObjectPtr<UUTChestOpeningScreen>(this), IconAsset]
 				{
-					this->LoadedImages.AddUnique(IconAsset.Get());
+					if (WeakThis.IsValid())
+					{
+						WeakThis->LoadedImages.AddUnique(IconAsset.Get());
+					}
 				},
 				TEnumValue(EUTAsyncLoadingPriority::HighPriorityForGameFlow));
 
@@ -259,9 +268,12 @@ void UUTChestOpeningScreen::FireSpinner(const UUtMcpCardPackItem* PackToOpen, co
 			if (TokenItemDef && !TokenItemDef->LootCrateDisplayAsset.ToString().IsEmpty())
 			{
 				UUTGlobals::Get().StreamableManager.RequestAsyncLoad(TokenItemDef->LootCrateDisplayAsset.ToSoftObjectPath(),
-				[this, TokenItemDef]
+				[WeakThis = TWeakObjectPtr<UUTChestOpeningScreen>(this), TokenItemDef]
 				{
-					this->LoadedImages.AddUnique(TokenItemDef->LootCrateDisplayAsset.Get());
+					if (WeakThis.IsValid() && TokenItemDef != nullptr)
+					{
+						WeakThis->LoadedImages.AddUnique(TokenItemDef->LootCrateDisplayAsset.Get());
+					}
 				},
 				TEnumValue(EUTAsyncLoadingPriority::HighPriorityForGameFlow));
 			}
@@ -406,9 +418,12 @@ void UUTChestOpeningScreen::LoadFluffRewardsInternal(TArray<FChestResultEntryRow
 
 			TSoftObjectPtr<UObject> IconAsset = RewardArray[RandomIdx].RewardItem->GetIconAsset();
 			UUTGlobals::Get().StreamableManager.RequestAsyncLoad(IconAsset.ToSoftObjectPath(),
-				[this, IconAsset]
+				[WeakThis = TWeakObjectPtr<UUTChestOpeningScreen>(this), IconAsset]
 				{
-					this->LoadedImages.AddUnique(IconAsset.Get());
+					if (WeakThis.IsValid())
+					{
+						WeakThis->LoadedImages.AddUnique(IconAsset.Get());
+					}
 				}, 
 				TEnumValue(EUTAsyncLoadingPriority::HighPriorityForGameFlow));
 
@@ -416,9 +431,12 @@ void UUTChestOpeningScreen::LoadFluffRewardsInternal(TArray<FChestResultEntryRow
 			if (TokenItemDef && !TokenItemDef->LootCrateDisplayAsset.ToString().IsEmpty())
 			{
 				UUTGlobals::Get().StreamableManager.RequestAsyncLoad(TokenItemDef->LootCrateDisplayAsset.ToSoftObjectPath(),
-				[this, TokenItemDef]
+				[WeakThis = TWeakObjectPtr<UUTChestOpeningScreen>(this), TokenItemDef]
 				{
-					this->LoadedImages.AddUnique(TokenItemDef->LootCrateDisplayAsset.Get());
+					if (WeakThis.IsValid() && TokenItemDef != nullptr)
+					{
+						WeakThis->LoadedImages.AddUnique(TokenItemDef->LootCrateDisplayAsset.Get());
+					}
 				},
 				TEnumValue(EUTAsyncLoadingPriority::HighPriorityForGameFlow));
 			}

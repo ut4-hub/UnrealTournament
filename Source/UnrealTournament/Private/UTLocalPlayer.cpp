@@ -5403,7 +5403,7 @@ void UUTLocalPlayer::ShowAdminDialog(AUTRconAdminInfo* AdminInfo)
 {
 #if !UE_SERVER
 
-	if (ViewportClient->ViewportConsole)
+	if (ViewportClient && ViewportClient->ViewportConsole)
 	{
 		ViewportClient->ViewportConsole->FakeGotoState(NAME_None);
 	}
@@ -6116,7 +6116,7 @@ void UUTLocalPlayer::VerifyChatWidget()
 
 void UUTLocalPlayer::ChatWidgetConsoleKeyPressed()
 {
-	if (ViewportClient->ViewportConsole)
+	if (ViewportClient && ViewportClient->ViewportConsole)
 	{
 		ViewportClient->ViewportConsole->FakeGotoState(FName(TEXT("Typing")));
 	}

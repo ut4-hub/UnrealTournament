@@ -4271,7 +4271,10 @@ void AUTPlayerController::OnRep_CastingGuide()
 					URL.AddOption(TEXT("SpectatorOnly=1"));
 					FString URLString = URL.ToString();
 					FUniqueNetIdRepl UniqueId = LP->GetPreferredUniqueNetId().GetUniqueNetId();
-					FNetControlMessage<NMT_JoinSplit>::Send(GetWorld()->GetNetDriver()->ServerConnection, URLString, UniqueId);
+					if (GetWorld()->GetNetDriver() != NULL && GetWorld()->GetNetDriver()->ServerConnection != NULL)
+					{
+						FNetControlMessage<NMT_JoinSplit>::Send(GetWorld()->GetNetDriver()->ServerConnection, URLString, UniqueId);
+					}
 					NewPlayer->bSentSplitJoin = true;
 				}
 			}
