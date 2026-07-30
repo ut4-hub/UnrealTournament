@@ -571,6 +571,11 @@ void UUTLocalPlayer::OpenWindow(TSharedPtr<SUTWindowBase> WindowToOpen, int32 ZO
 	// Make sure this window isn't already in the stack.
 	if (WindowStack.Find(WindowToOpen) == INDEX_NONE)
 	{
+		if (GEngine == nullptr || GEngine->GameViewport == nullptr)
+		{
+			return;
+		}
+
 		// Toggle on the proper input mode
 		if (PlayerController)
 		{
@@ -668,7 +673,7 @@ void UUTLocalPlayer::ShowMenu(const FString& Parameters)
 			}
 
 		}
-		if (DesktopSlateWidget.IsValid())
+		if (DesktopSlateWidget.IsValid() && GEngine != nullptr && GEngine->GameViewport != nullptr)
 		{
 			// UE5 port: add the menu directly instead of via SWeakWidget. The weak wrapper
 		// breaks the menu's parent chain, so UE5.8's focus check ("is the widget in
@@ -735,7 +740,10 @@ void UUTLocalPlayer::HideMenu()
 
 	if (DesktopSlateWidget.IsValid())
 	{
-		GEngine->GameViewport->RemoveViewportWidgetContent(DesktopSlateWidget.ToSharedRef());
+		if (GEngine != nullptr && GEngine->GameViewport != nullptr)
+		{
+			GEngine->GameViewport->RemoveViewportWidgetContent(DesktopSlateWidget.ToSharedRef());
+		}
 		DesktopSlateWidget->OnMenuClosed();
 		DesktopSlateWidget.Reset();
 		if (PlayerController)
@@ -850,7 +858,10 @@ TSharedPtr<class SUTDialogBase> UUTLocalPlayer::ShowSupressableConfirmation(FTex
 
 void UUTLocalPlayer::OpenDialog(TSharedRef<SUTDialogBase> Dialog, int32 ZOrder)
 {
-	GEngine->GameViewport->AddViewportWidgetContent(Dialog, ZOrder);
+	if (GEngine != nullptr && GEngine->GameViewport != nullptr)
+	{
+		GEngine->GameViewport->AddViewportWidgetContent(Dialog, ZOrder);
+	}
 	Dialog->ZOrder = ZOrder;
 	Dialog->OnDialogOpened();
 	OpenDialogs.Add(Dialog);
@@ -860,7 +871,10 @@ void UUTLocalPlayer::CloseDialog(TSharedRef<SUTDialogBase> Dialog)
 {
 	OpenDialogs.Remove(Dialog);
 	Dialog->OnDialogClosed();
-	GEngine->GameViewport->RemoveViewportWidgetContent(Dialog);
+	if (GEngine != nullptr && GEngine->GameViewport != nullptr)
+	{
+		GEngine->GameViewport->RemoveViewportWidgetContent(Dialog);
+	}
 
 	if (DesktopSlateWidget.IsValid())
 	{
@@ -1435,6 +1449,11 @@ void UUTLocalPlayer::ShowAuth()
 #if !UE_SERVER
 	if (!LoginDialog.IsValid())
 	{
+		if (GEngine == nullptr || GEngine->GameViewport == nullptr)
+		{
+			return;
+		}
+
 		SAssignNew(LoginDialog, SUTLoginDialog)
 		.OnDialogResult(FDialogResultDelegate::CreateUObject(this, &UUTLocalPlayer::AuthDialogClosed))
 		.UserIDText(PendingLoginUserName)
@@ -1654,7 +1673,10 @@ void UUTLocalPlayer::CloseAuth()
 {
 	if (LoginDialog.IsValid())
 	{
-		GEngine->GameViewport->RemoveViewportWidgetContent(LoginDialog.ToSharedRef());
+		if (GEngine != nullptr && GEngine->GameViewport != nullptr)
+		{
+			GEngine->GameViewport->RemoveViewportWidgetContent(LoginDialog.ToSharedRef());
+		}
 		LoginDialog.Reset();
 
 		// Look to see if we are in the menu level.  If we are, then open the main menu if it's not already open.
@@ -3216,7 +3238,7 @@ void UUTLocalPlayer::ShowContentLoadingMessage()
 		];
 	}
 
-	if (ContentLoadingMessage.IsValid())
+	if (ContentLoadingMessage.IsValid() && GEngine != nullptr && GEngine->GameViewport != nullptr)
 	{
 		GEngine->GameViewport->AddViewportWidgetContent(ContentLoadingMessage.ToSharedRef(), 255);
 	}
@@ -3226,7 +3248,10 @@ void UUTLocalPlayer::HideContentLoadingMessage()
 {
 	if (ContentLoadingMessage.IsValid())
 	{
-		GEngine->GameViewport->RemoveViewportWidgetContent(ContentLoadingMessage.ToSharedRef());			
+		if (GEngine != nullptr && GEngine->GameViewport != nullptr)
+		{
+			GEngine->GameViewport->RemoveViewportWidgetContent(ContentLoadingMessage.ToSharedRef());
+		}
 		ContentLoadingMessage.Reset();
 	}
 }
@@ -4573,7 +4598,7 @@ void UUTLocalPlayer::OpenReplayWindow()
 				.PlayerOwner(this)
 				.DemoNetDriver(DemoDriver);
 
-			UUTGameViewportClient* UTGVC = Cast<UUTGameViewportClient>(GEngine->GameViewport);
+			UUTGameViewportClient* UTGVC = (GEngine != nullptr) ? Cast<UUTGameViewportClient>(GEngine->GameViewport) : nullptr;
 			if (ReplayWindow.IsValid() && UTGVC != nullptr)
 			{
 				UTGVC->AddViewportWidgetContent_NoAspect(ReplayWindow.ToSharedRef(), 0);
@@ -4588,7 +4613,7 @@ void UUTLocalPlayer::OpenReplayWindow()
 void UUTLocalPlayer::CloseReplayWindow()
 {
 #if !UE_SERVER
-	UUTGameViewportClient* UTGVC = Cast<UUTGameViewportClient>(GEngine->GameViewport);
+	UUTGameViewportClient* UTGVC = (GEngine != nullptr) ? Cast<UUTGameViewportClient>(GEngine->GameViewport) : nullptr;
 	if (ReplayWindow.IsValid() && UTGVC != nullptr)
 	{
 		UTGVC->RemoveViewportWidgetContent_NoAspect(ReplayWindow.ToSharedRef());
@@ -5057,7 +5082,7 @@ void UUTLocalPlayer::CloseAllUI(bool bExceptDialogs)
 	CloseAuth();
 #endif
 
-	if (GetWorld() && GetWorld()->WorldType == EWorldType::Game)
+	if (GetWorld() && GetWorld()->WorldType == EWorldType::Game && GEngine != nullptr && GEngine->GameViewport != nullptr)
 	{
 		GEngine->GameViewport->RemoveAllViewportWidgets();
 	}
@@ -5071,7 +5096,7 @@ void UUTLocalPlayer::CloseAllUI(bool bExceptDialogs)
 		{
 			DialogsToClose.Add(Dialog);
 		}
-		else
+		else if (Dialog.IsValid() && GEngine != nullptr && GEngine->GameViewport != nullptr)
 		{
 			// ReAdd this dialog to the viewport.  This is a hacky solution until we have time to
 			// go through and make sure noone is opening dialogs/windows/etc that aren't in the stacks
@@ -6952,7 +6977,7 @@ FReply UUTLocalPlayer::ToggleFriendsAndChat()
 	if (bShowingFriendsMenu)
 	{
 		TSharedPtr<SUTFriendsPopupWindow> Popup = GetFriendsPopup();
-		if (Popup.IsValid())
+		if (Popup.IsValid() && GEngine != nullptr && GEngine->GameViewport != nullptr)
 		{
 			GEngine->GameViewport->RemoveViewportWidgetContent(Popup.ToSharedRef());
 			SetShowingFriendsPopup(false);
@@ -6961,7 +6986,7 @@ FReply UUTLocalPlayer::ToggleFriendsAndChat()
 	else
 	{
 		TSharedPtr<SUTFriendsPopupWindow> Popup = GetFriendsPopup();
-		if (Popup.IsValid())
+		if (Popup.IsValid() && GEngine != nullptr && GEngine->GameViewport != nullptr)
 		{
 			GEngine->GameViewport->AddViewportWidgetContent(Popup.ToSharedRef(), 6000);
 			SetShowingFriendsPopup(true);
@@ -7119,6 +7144,11 @@ UUTUMGWidget* UUTLocalPlayer::OpenExistingUMGWidget(UUTUMGWidget* WidgetToOpen)
 
 		if (WidgetToOpen->bUniqueUMG && Cnt > 0) return nullptr;	// Don't add widgets if they are unique and already exist.
 
+		if (GEngine == nullptr || GEngine->GameViewport == nullptr)
+		{
+			return nullptr;
+		}
+
 		// If there are multiples of this widget open, offset them.
 		GEngine->GameViewport->AddViewportWidgetContent(WidgetToOpen->TakeWidget(), WidgetToOpen->DisplayZOrder - Cnt);
 		
@@ -7170,7 +7200,10 @@ void UUTLocalPlayer::CloseUMGWidget(UUTUMGWidget* WidgetToClose)
 {
 	if (WidgetToClose != nullptr)
 	{
-		GEngine->GameViewport->RemoveViewportWidgetContent(WidgetToClose->TakeWidget());
+		if (GEngine != nullptr && GEngine->GameViewport != nullptr)
+		{
+			GEngine->GameViewport->RemoveViewportWidgetContent(WidgetToClose->TakeWidget());
+		}
 		WidgetToClose->WidgetClosed();
 
 		UMGWidgetStack.Remove(WidgetToClose);
