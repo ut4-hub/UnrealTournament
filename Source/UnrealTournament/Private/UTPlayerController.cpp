@@ -701,8 +701,8 @@ void AUTPlayerController::ClientRestart_Implementation(APawn* NewPawn)
 	}
 
 	// JackP recommended course of action
-	static auto DitheredLODCVar = IConsoleManager::Get().FindConsoleVariable(TEXT("foliage.DitheredLOD"));
-	if (DitheredLODCVar)
+	static IConsoleVariable* DitheredLODCVar = nullptr;
+	if (UTFindCVar(DitheredLODCVar, TEXT("foliage.DitheredLOD")))
 	{
 		DitheredLODCVar->Set(false, ECVF_SetByGameSetting);
 	}
@@ -4888,8 +4888,8 @@ void AUTPlayerController::TestCallstack()
 
 void AUTPlayerController::ResetFoliageDitheredLOD()
 {
-	static auto DitheredLODCVar = IConsoleManager::Get().FindConsoleVariable(TEXT("foliage.DitheredLOD"));
-	if (DitheredLODCVar)
+	static IConsoleVariable* DitheredLODCVar = nullptr;
+	if (UTFindCVar(DitheredLODCVar, TEXT("foliage.DitheredLOD")))
 	{
 		DitheredLODCVar->Set(true, ECVF_SetByGameSetting);
 	}
