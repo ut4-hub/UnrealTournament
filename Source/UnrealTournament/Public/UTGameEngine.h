@@ -114,7 +114,10 @@ public:
 	virtual float GetMaxTickRate(float DeltaTime, bool bAllowFrameRateSmoothing) const override;
 	virtual void UpdateRunningAverageDeltaTime(float DeltaTime, bool bAllowFrameRateSmoothing = true) override;
 	virtual void IndexExpansionContent();
-	virtual void AddAssetRegistry(const FString& PakFilename);
+	/** merges the loose <Pak>-AssetRegistry.bin sidecar for a mounted pak into the asset registry; returns false if no sidecar exists (caller should follow up with ScanMountedMapPaths()) */
+	virtual bool AddAssetRegistry(const FString& PakFilename);
+	/** registers runtime-mounted cooked map packages that have no AssetRegistry sidecar (downloaded map paks) by scanning the map roots; non-forced, so already-registered packages are untouched (ut4-install #32) */
+	virtual void ScanMountedMapPaths();
 
 	// return whether the given pak with the given checksum is among the downloaded content list
 	// can pass in empty string for checksum to match by filename only

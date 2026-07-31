@@ -646,7 +646,7 @@ bool UUTGameEngine::CheckVersionOfPakFile(const FString& PakFilename) const
 	return bValidPak;
 }
 
-void UUTGameEngine::AddAssetRegistry(const FString& PakFilename)
+bool UUTGameEngine::AddAssetRegistry(const FString& PakFilename)
 {
 	FAssetRegistryModule& AssetRegistryModule = FModuleManager::LoadModuleChecked<FAssetRegistryModule>("AssetRegistry");
 
@@ -661,12 +661,34 @@ void UUTGameEngine::AddAssetRegistry(const FString& PakFilename)
 			// serialize the data with the memory reader (will convert FStrings to FNames, etc)
 			AssetRegistryModule.Get().Serialize(SerializedAssetData);
 			UE_LOG(UT, Log, TEXT("%s merged into the asset registry"), *AssetRegistryName);
+			return true;
 		}
 		else
 		{
-			UE_LOG(UT, Warning, TEXT("%s could not be found"), *AssetRegistryName);
+			// itpick (ut4-install #32): downloaded map paks ship no sidecar; caller registers the
+			// mounted content via ScanMountedMapPaths() instead, so this is expected -- not an error.
+			UE_LOG(UT, Log, TEXT("%s could not be found; mounted content will be registered by scanning"), *AssetRegistryName);
 		}
 	}
+	return false;
+}
+
+void UUTGameEngine::ScanMountedMapPaths()
+{
+	// itpick (ut4-install #32): downloaded map paks (installer -> Content/Paks, "Download All Maps" /
+	// hub redirects -> Saved/Paks/DownloadedPaks) contain only the cooked map packages -- no
+	// <Map>-AssetRegistry.bin sidecar, loose or in-pak. Mounting alone never adds their assets to the
+	// AssetRegistry, so the maps stayed invisible in every map list. Register them by synchronously
+	// scanning the map roots; the scan reads the cooked package headers of mounted content.
+	// NOT a force-rescan: stock maps are already registered from the cooked AssetRegistry.bin WITH
+	// their rich UTLevelSummary tags (screenshot/title/WIP); a forced rescan would overwrite those
+	// with bare on-disk entries and re-read every map. A non-forced scan only reads packages not yet
+	// known to the registry -- i.e. just the newly mounted paks -- so repeat calls are cheap.
+	FAssetRegistryModule& AssetRegistryModule = FModuleManager::LoadModuleChecked<FAssetRegistryModule>("AssetRegistry");
+	TArray<FString> MapScanPaths;
+	MapScanPaths.Add(TEXT("/Game/RestrictedAssets/Maps/"));
+	MapScanPaths.Add(TEXT("/Game/Maps/"));
+	AssetRegistryModule.Get().ScanPathsSynchronous(MapScanPaths, /*bForceRescan=*/false);
 }
 
 // UE5-PORT(startup hitch): pak checksums used to be computed by reading each entire pak into RAM
@@ -760,6 +782,9 @@ void UUTGameEngine::IndexExpansionContent()
 		
 		// Search for pak files that were downloaded through redirects
 		const bool bAltPaks = FParse::Param(FCommandLine::Get(), TEXT("altpaks"));
+		// itpick (ut4-install #32): set when any mounted pak has no AssetRegistry sidecar; we then do
+		// ONE ScanMountedMapPaths() after all the loops below instead of a rescan per pak (~40 map paks)
+		bool bAnyPakWithoutSidecar = false;
 		TArray<FString>	FoundPaks;
 		FPakFileSearchVisitor PakVisitor(FoundPaks);
 		IPlatformFile& PlatformFile = FPlatformFileManager::Get().GetPlatformFile();
@@ -795,7 +820,7 @@ void UUTGameEngine::IndexExpansionContent()
 					MountedDownloadedContentChecksums.Add(PakFilename, MD5);
 				}
 
-				AddAssetRegistry(PakFilename);
+				bAnyPakWithoutSidecar |= !AddAssetRegistry(PakFilename);
 			}
 			else
 			{
@@ -835,7 +860,7 @@ void UUTGameEngine::IndexExpansionContent()
 					LocalContentChecksums.Add(PakFilename, MD5);
 				}
 
-				AddAssetRegistry(PakFilename);
+				bAnyPakWithoutSidecar |= !AddAssetRegistry(PakFilename);
 			}
 			else
 			{
@@ -879,7 +904,7 @@ void UUTGameEngine::IndexExpansionContent()
 							MountedDownloadedContentChecksums.Add(PakFilename, MD5);
 						}
 					}
-					AddAssetRegistry(PakFilename);
+					bAnyPakWithoutSidecar |= !AddAssetRegistry(PakFilename);
 				}
 				else
 				{
@@ -902,8 +927,15 @@ void UUTGameEngine::IndexExpansionContent()
 				}
 			}
 		}
+
+		// itpick (ut4-install #32): every mounted pak without an AssetRegistry sidecar (all downloaded
+		// map paks) is registered here with a single scan of the map roots, after all paks are mounted
+		if (bAnyPakWithoutSidecar)
+		{
+			ScanMountedMapPaths();
+		}
 	}
-	
+
 	double IndexExpansionContentDuration = FPlatformTime::Seconds() - IndexExpansionContentStartTime;
 	UE_LOG(LogInit, Display, TEXT("IndexExpansionContent took %f seconds"), IndexExpansionContentDuration);
 }
