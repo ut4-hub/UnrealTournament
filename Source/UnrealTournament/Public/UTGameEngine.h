@@ -151,6 +151,8 @@ public:
 
 	/** load the level summary out of a map package */
 	static class UUTLevelSummary* LoadLevelSummary(const FString& MapName);
+	/** as LoadLevelSummary() but takes the long package name (e.g. /Game/RestrictedAssets/Maps/DM-Foo), skipping the short-name lookup */
+	static class UUTLevelSummary* LoadLevelSummaryFromPackage(const FString& MapPackageName);
 
 	bool GetMonitorRefreshRate(int32& MonitorRefreshRate);
 

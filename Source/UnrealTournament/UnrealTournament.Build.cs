@@ -90,6 +90,9 @@ public class UnrealTournament : ModuleRules
             "GameplayCameras",
             "EngineCameras",  // ULegacyCameraShake moved here in UE5 (Plugins/Cameras/EngineCameras, Shakes/LegacyCameraShake.h)
             "PakFile",
+            // ut4-install #35: FAssetRegistryState (downloaded-map tag backfill) needs an explicit
+            // link dependency; the virtual-only IAssetRegistry calls used before did not.
+            "AssetRegistry",
             "BuildSettings",
             "UnrealTournamentFullScreenMovie",
             "PhysicsCore"

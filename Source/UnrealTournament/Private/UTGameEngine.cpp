@@ -6,6 +6,7 @@
 #include "UTAnalytics.h"
 #include "Runtime/Core/Public/Features/IModularFeatures.h"
 #include "AssetRegistry/AssetRegistryModule.h"
+#include "AssetRegistry/AssetRegistryState.h"
 #include "UTLevelSummary.h"
 #include "Engine/Console.h"
 #include "Runtime/Launch/Resources/Version.h"
@@ -685,10 +686,55 @@ void UUTGameEngine::ScanMountedMapPaths()
 	// with bare on-disk entries and re-read every map. A non-forced scan only reads packages not yet
 	// known to the registry -- i.e. just the newly mounted paks -- so repeat calls are cheap.
 	FAssetRegistryModule& AssetRegistryModule = FModuleManager::LoadModuleChecked<FAssetRegistryModule>("AssetRegistry");
+	IAssetRegistry& AssetRegistry = AssetRegistryModule.Get();
 	TArray<FString> MapScanPaths;
 	MapScanPaths.Add(TEXT("/Game/RestrictedAssets/Maps/"));
 	MapScanPaths.Add(TEXT("/Game/Maps/"));
-	AssetRegistryModule.Get().ScanPathsSynchronous(MapScanPaths, /*bForceRescan=*/false);
+	AssetRegistry.ScanPathsSynchronous(MapScanPaths, /*bForceRescan=*/false);
+
+	// itpick (ut4-install #35): the scan above registers the downloaded maps, but it can NEVER
+	// recover their UTLevelSummary tags: scanning a COOKED package always yields an entry with an
+	// empty tag map (FPackageReader::ReadAssetRegistryDataFromCookedPackage() -- the tags only
+	// exist in the cooked AssetRegistry.bin, which downloaded paks don't ship). Stock maps got
+	// their Title/Author/Description/ScreenshotReference/OptimalPlayerCount tags from the shipped
+	// AssetRegistry.bin, so only the downloaded maps showed with no title/preview in the map lists.
+	// Backfill: any map entry with no Title tag is a bare downloaded-map entry; load just its
+	// LevelSummary export (linker-level -- does not load the map) and generate the same tags the
+	// cooker would have (UObject::GetAssetRegistryTags() on the summary reads its
+	// AssetRegistrySearchable properties, exactly what the editor save hook does), then
+	// AppendState() updates the existing bare entries in place. Stock maps all carry a Title tag
+	// and are skipped, so their cooked registry entries are never touched.
+	static const FName NAME_LevelSummaryTitleTag(TEXT("Title"));
+	FARFilter MapFilter;
+	MapFilter.ClassPaths.Add(UWorld::StaticClass()->GetClassPathName());
+	MapFilter.PackagePaths.Add(FName(TEXT("/Game/RestrictedAssets/Maps")));
+	MapFilter.PackagePaths.Add(FName(TEXT("/Game/Maps")));
+	MapFilter.bRecursivePaths = true;
+	MapFilter.bIncludeOnlyOnDiskAssets = true;
+	TArray<FAssetData> MapAssets;
+	AssetRegistry.GetAssets(MapFilter, MapAssets);
+
+	FAssetRegistryState EnrichedState;
+	int32 NumEnriched = 0;
+	for (const FAssetData& Asset : MapAssets)
+	{
+		if (!Asset.TagsAndValues.FindTag(NAME_LevelSummaryTitleTag).IsSet())
+		{
+			UUTLevelSummary* Summary = LoadLevelSummaryFromPackage(Asset.PackageName.ToString());
+			if (Summary != NULL)
+			{
+				FAssetData* Enriched = new FAssetData(Asset);
+				Summary->GetAssetRegistryTags(*Enriched); // fills Enriched->TagsAndValues from the summary's AssetRegistrySearchable properties
+				EnrichedState.AddAssetData(Enriched); // state takes ownership
+				NumEnriched++;
+			}
+		}
+	}
+	if (NumEnriched > 0)
+	{
+		AssetRegistry.AppendState(EnrichedState); // EAppendMode::Append: updates the existing bare entries in place
+		UE_LOG(UT, Log, TEXT("Backfilled LevelSummary tags for %d downloaded map(s)"), NumEnriched);
+	}
 }
 
 // UE5-PORT(startup hitch): pak checksums used to be computed by reading each entire pak into RAM
@@ -1064,7 +1110,6 @@ void UUTGameEngine::PromptForEULAAcceptance()
 
 UUTLevelSummary* UUTGameEngine::LoadLevelSummary(const FString& MapName)
 {
-	UUTLevelSummary* Summary = NULL;
 	FString MapFullName;
 	// querying the asset registry and iterating its results is actually faster than SearchForPackageOnDisk() assuming the registry has been initialized already
 	TArray<FAssetData> AssetList;
@@ -1079,6 +1124,16 @@ UUTLevelSummary* UUTGameEngine::LoadLevelSummary(const FString& MapName)
 		}
 	}
 	if (MapFullName.Len() > 0 || FPackageName::SearchForPackageOnDisk(MapName + FPackageName::GetMapPackageExtension(), &MapFullName))
+	{
+		return LoadLevelSummaryFromPackage(MapFullName);
+	}
+	return NULL;
+}
+
+UUTLevelSummary* UUTGameEngine::LoadLevelSummaryFromPackage(const FString& MapPackageName)
+{
+	UUTLevelSummary* Summary = NULL;
+	const FString& MapFullName = MapPackageName;
 	{
 		static FName NAME_LevelSummary(TEXT("LevelSummary"));
 
