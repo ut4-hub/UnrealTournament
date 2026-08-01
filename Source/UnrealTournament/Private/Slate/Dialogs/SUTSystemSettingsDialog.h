@@ -199,6 +199,7 @@ protected:
 	TSharedPtr<STextBlock> SelectedMatchmakingRegion;
 	bool bChangedMatchmakingRegion;
 	TSharedPtr<SCheckBox> KeyboardLightingCheckbox;
+	TSharedPtr<SCheckBox> AutoReportCrashesCheckbox;
 
 	TArray<TSharedPtr<FString>> BotSpeechList;
 	TSharedPtr<SComboBox<TSharedPtr<FString>>> BotSpeechCombo;

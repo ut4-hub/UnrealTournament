@@ -10,7 +10,7 @@
 /**
  *	"Report a Bug" dialog.  Lets the player describe a problem, then uploads the tail of the
  *	current UnrealTournament.log (with a system-info header prepended) to the master server
- *	as a multipart/form-data POST.  On success the server's report id is shown so the player
+ *	via the shared FUTLogUploader.  On success the server's report id is shown so the player
  *	can quote it when asking for help.
  **/
 class UNREALTOURNAMENT_API SUTReportLogDialog : public SUTDialogBase
@@ -85,17 +85,12 @@ protected:
 
 	FReply OnSendClicked();
 
-	void UploadRequestComplete(FHttpRequestPtr HttpRequest, FHttpResponsePtr HttpResponse, bool bSucceeded);
+	/** FUTLogUploader completion (bound weakly via CreateSP). */
+	void UploadComplete(bool bSucceeded, const FString& InReportId, int32 ResponseCode);
 	void UploadRequestProgress(FHttpRequestPtr InHttpRequest, uint64 NumBytesSent, uint64 NumBytesRecv);
 
-	/** Finds the log file to send and caches its path/size.  Returns true if one was found. */
+	/** Finds the log file to send (via FUTLogUploader) and caches its path/size.  Returns true if one was found. */
 	bool FindLogFile();
-
-	/** Reads (at most the last MAX_UPLOAD_LOG_BYTES of) the log file.  Returns false on failure. */
-	bool ReadLogTail(TArray<uint8>& OutBytes) const;
-
-	/** Builds the system-info header prepended to the uploaded log. */
-	FString BuildSystemInfoHeader(const FString& PlayerText, const FString& NoteText) const;
 
 	FText GetSummaryText() const;
 	FText GetStatusText() const;

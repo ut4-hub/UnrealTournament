@@ -70,6 +70,14 @@ public:
 	virtual bool IsKeyboardLightingEnabled();
 	virtual void SetKeyboardLightingEnabled(bool NewKeyboardLightingEnabled);
 
+	/** Opt-in: when true, the next launch after an unclean shutdown uploads the previous session's log anonymously. */
+	virtual bool GetAutoReportCrashes() const;
+	virtual void SetAutoReportCrashes(bool bNewAutoReportCrashes);
+
+	/** Whether the one-time "auto-send crash logs?" consent prompt has been shown. */
+	virtual bool GetCrashReportConsentAsked() const;
+	virtual void SetCrashReportConsentAsked(bool bNewConsentAsked);
+
 #if !UE_SERVER
 	DECLARE_EVENT_OneParam(UUTGameUserSettings, FSettingsAutodetected, const Scalability::FQualityLevels& /*DetectedQuality*/);
 	virtual FSettingsAutodetected& OnSettingsAutodetected() { return SettingsAutodetectedEvent; }
@@ -135,6 +143,14 @@ protected:
 
 	UPROPERTY(config)
 	bool bDisableKeyboardLighting;
+
+	/** Opt-in (default off): automatically upload the previous session's log after a detected crash. */
+	UPROPERTY(config)
+	bool bAutoReportCrashes;
+
+	/** Tracks whether the one-time crash-report consent prompt has been shown on the main menu. */
+	UPROPERTY(config)
+	bool bCrashReportConsentAsked;
 
 public:
 	UPROPERTY(config)

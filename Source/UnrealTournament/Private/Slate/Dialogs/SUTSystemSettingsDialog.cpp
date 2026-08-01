@@ -844,6 +844,33 @@ TSharedRef<SWidget> SUTSystemSettingsDialog::BuildGeneralTab()
 			[
 				SNew(STextBlock)
 				.TextStyle(SUWindowsStyle::Get(), "UT.Common.NormalText")
+				.Text(NSLOCTEXT("SUTSystemSettingsDialog", "AutoReportCrashes", "Automatically send crash logs anonymously"))
+				.ToolTip(SUTUtils::CreateTooltip(NSLOCTEXT("SUTSystemSettingsDialog", "AutoReportCrashes_Tooltip", "If the game did not shut down cleanly, upload the previous session's game log anonymously on the next launch to help track down crashes.")))
+			]
+		]
+		+ SHorizontalBox::Slot()
+		.AutoWidth()
+		.VAlign(VAlign_Center)
+		[
+			SAssignNew(AutoReportCrashesCheckbox, SCheckBox)
+			.Style(SUWindowsStyle::Get(), "UT.Common.CheckBox")
+			.IsChecked(UserSettings->GetAutoReportCrashes() ? ECheckBoxState::Checked : ECheckBoxState::Unchecked)
+		]
+	]
+	+ SVerticalBox::Slot()
+	.AutoHeight()
+	.Padding(FMargin(10.0f, 5.0f, 10.0f, 5.0f))
+	[
+		SNew(SHorizontalBox)
+		+ SHorizontalBox::Slot()
+		.AutoWidth()
+		.VAlign(VAlign_Center)
+		[
+			SNew(SBox)
+			.WidthOverride(650)
+			[
+				SNew(STextBlock)
+				.TextStyle(SUWindowsStyle::Get(), "UT.Common.NormalText")
 				.Text(NSLOCTEXT("SUTSystemSettingsDialog", "ComFilter", "Communication Filter"))
 				.ToolTip(SUTUtils::CreateTooltip(NSLOCTEXT("SUTSystemSettingsDialog", "ComFilter_Tooltip", "Select what types of commuications you wish to allow.")))
 			]
@@ -1438,6 +1465,10 @@ FReply SUTSystemSettingsDialog::OKClick()
 	int32 Y=FCString::Atoi(CmdTemp);
 	UserSettings->SetVSyncEnabled(VSync->IsChecked());
 	UserSettings->SetKeyboardLightingEnabled(KeyboardLightingCheckbox->IsChecked());
+	if (AutoReportCrashesCheckbox.IsValid())
+	{
+		UserSettings->SetAutoReportCrashes(AutoReportCrashesCheckbox->IsChecked());
+	}
 	UserSettings->SetScreenResolution(FIntPoint(X, Y));
 	UserSettings->SaveConfig();
 
