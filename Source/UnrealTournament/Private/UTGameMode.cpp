@@ -1821,7 +1821,7 @@ void AUTGameMode::AddKillEventToReplay(AController* Killer, AController* Other, 
 	UDemoNetDriver* DemoNetDriver = GetWorld()->GetDemoNetDriver();
 	if (DemoNetDriver != nullptr && DemoNetDriver->ServerConnection == nullptr)
 	{
-		AUTPlayerState* KillerPlayerState = Cast<AUTPlayerState>(Killer->PlayerState);
+		AUTPlayerState* KillerPlayerState = Killer ? Cast<AUTPlayerState>(Killer->PlayerState) : nullptr;
 		AUTPlayerState* OtherPlayerState = Cast<AUTPlayerState>(Other->PlayerState);
 
 		FString KillerName = KillerPlayerState ? *KillerPlayerState->GetPlayerName() : TEXT("None");
