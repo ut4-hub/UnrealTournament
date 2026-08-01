@@ -119,7 +119,8 @@ void SUTYoutubeUploadDialog::Construct(const FArguments& InArgs)
 	FHttpRequestPtr YoutubeResumableRequest = FHttpModule::Get().CreateRequest();
 	YoutubeResumableRequest->SetVerb(TEXT("POST"));
 	YoutubeResumableRequest->SetURL(RequestUrl);
-	YoutubeResumableRequest->OnProcessRequestComplete().BindRaw(this, &SUTYoutubeUploadDialog::YoutubeResumableSessionRequestComplete);
+	// BindSP so an in-flight request can't call back into a destroyed dialog
+	YoutubeResumableRequest->OnProcessRequestComplete().BindSP(this, &SUTYoutubeUploadDialog::YoutubeResumableSessionRequestComplete);
 	YoutubeResumableRequest->SetHeader(TEXT("Authorization"), TEXT("Bearer ") + AccessToken);
 	//YoutubeResumableRequest->SetHeader(TEXT("Content-Length"), FString::FromInt(RequestPayload.Num()));
 	YoutubeResumableRequest->SetHeader(TEXT("Content-Type"), TEXT("application/json"));
@@ -142,13 +143,24 @@ void SUTYoutubeUploadDialog::YoutubeResumableSessionRequestComplete(FHttpRequest
 			// Location HTTP header section is where we upload to
 			FString UploadUrl = HttpResponse->GetHeader(TEXT("Location"));
 			FArchive* VideoTempFile = IFileManager::Get().CreateFileReader(*VideoFilename);
+			if (VideoTempFile == nullptr)
+			{
+				UE_LOG(UT, Warning, TEXT("Failed to reopen video file %s"), *VideoFilename);
+				OnDialogResult.ExecuteIfBound(SharedThis(this), UTDIALOG_BUTTON_CANCEL);
+				GetPlayerOwner()->CloseDialog(SharedThis(this));
+				return;
+			}
 			VideoTempFile->Serialize(YoutubeUploadBinaryData.GetData(), YoutubeUploadBinaryData.Num());
+			VideoTempFile->Close();
+			delete VideoTempFile;
 
 			YoutubeUploadRequest = FHttpModule::Get().CreateRequest();
 			YoutubeUploadRequest->SetVerb(TEXT("PUT"));
 			YoutubeUploadRequest->SetURL(UploadUrl);
-			YoutubeUploadRequest->OnProcessRequestComplete().BindRaw(this, &SUTYoutubeUploadDialog::YoutubeFileUploadRequestComplete);
-			HttpRequest->OnRequestProgress64().BindRaw(this, &SUTYoutubeUploadDialog::YoutubeFileUploadProgress);
+			// BindSP so an in-flight request can't call back into a destroyed dialog; the progress
+			// delegate also belongs on the new upload request, not the completed session request
+			YoutubeUploadRequest->OnProcessRequestComplete().BindSP(this, &SUTYoutubeUploadDialog::YoutubeFileUploadRequestComplete);
+			YoutubeUploadRequest->OnRequestProgress64().BindSP(this, &SUTYoutubeUploadDialog::YoutubeFileUploadProgress);
 			YoutubeUploadRequest->SetHeader(TEXT("Authorization"), TEXT("Bearer ") + AccessToken);
 			YoutubeUploadRequest->SetHeader(TEXT("Content-Length"), FString::FromInt(YoutubeUploadBinaryData.Num()));
 			YoutubeUploadRequest->SetHeader(TEXT("Content-Type"), TEXT("video/webm"));
