@@ -307,7 +307,11 @@ void AUTGameSessionNonRanked::OnEndSessionComplete(FName InSessionName, bool bWa
 	if (!bWasSuccessful)
 	{
 		UE_LOG(UT, Log, TEXT("Failed to end the session '%s' so match stats will not save.  See the logs!"), *InSessionName.ToString());
-		IOnlineSubsystem::Get()->GetSessionInterface()->DumpSessionState();
+		IOnlineSubsystem* DumpOnlineSub = IOnlineSubsystem::Get();
+		if (DumpOnlineSub && DumpOnlineSub->GetSessionInterface().IsValid())
+		{
+			DumpOnlineSub->GetSessionInterface()->DumpSessionState();
+		}
 	}
 	else
 	{
