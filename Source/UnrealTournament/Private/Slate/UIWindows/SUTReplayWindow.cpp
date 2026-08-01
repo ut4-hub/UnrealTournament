@@ -841,7 +841,8 @@ void SUTReplayWindow::CommentDialogResult(TSharedPtr<SCompoundWidget> Widget, ui
 				IOnlineIdentityPtr OnlineIdentityInterface = OnlineSubsystem->GetIdentityInterface();
 				if (OnlineIdentityInterface.IsValid())
 				{
-					FString PlayerId = OnlineIdentityInterface->GetUniquePlayerId(0)->ToString();
+					TSharedPtr<const FUniqueNetId> UniqueId = OnlineIdentityInterface->GetUniquePlayerId(0);
+					FString PlayerId = UniqueId.IsValid() ? UniqueId->ToString() : FString();
 					if (!PlayerId.IsEmpty() && PlayerOwner->PlayerController && PlayerOwner->PlayerController->PlayerState)
 					{
 						FString CommentEvent = FString::Printf(TEXT("%s: %s"), *PlayerOwner->PlayerController->PlayerState->GetPlayerName(), *CommentText);
@@ -864,7 +865,7 @@ void SUTReplayWindow::CommentDialogResult(TSharedPtr<SCompoundWidget> Widget, ui
 FReply SUTReplayWindow::OnScreenshotConfigButtonClicked()
 {
 	FDialogResultDelegate Callback;
-	Callback.BindRaw(this, &SUTReplayWindow::ScreenshotConfigResult);
+	Callback.BindSP(this, &SUTReplayWindow::ScreenshotConfigResult);
 
 	TSharedPtr<SUTDialogBase> NewDialog; // important to make sure the ref count stays until OpenDialog()
 	SAssignNew(NewDialog, SUTScreenshotConfigDialog)

@@ -470,7 +470,8 @@ FReply SUTMainMenu::OnYourReplaysClick()
 
 		if (ReplayBrowser == ActivePanel)
 		{
-			ReplayBrowser->BuildReplayList(PlayerOwner->GetPreferredUniqueNetId().GetUniqueNetId()->ToString());
+			FUniqueNetIdRepl PreferredId = PlayerOwner->GetPreferredUniqueNetId();
+			ReplayBrowser->BuildReplayList(PreferredId.IsValid() ? PreferredId->ToString() : FString());
 		}
 		else
 		{
