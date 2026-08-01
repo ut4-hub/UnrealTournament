@@ -273,7 +273,11 @@ void AUTFlag::Tick(float DeltaTime)
 						AUTCTFGameState* CTFGameState = GetWorld()->GetGameState<AUTCTFGameState>();
 						if (CTFGameState)
 						{
-							OtherBase = CTFGameState->FlagBases[1 - GetTeamNum()];
+							const int32 OtherBaseIndex = 1 - int32(GetTeamNum());
+							if (CTFGameState->FlagBases.IsValidIndex(OtherBaseIndex))
+							{
+								OtherBase = CTFGameState->FlagBases[OtherBaseIndex];
+							}
 						}
 						else
 						{
