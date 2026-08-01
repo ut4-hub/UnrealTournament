@@ -13,6 +13,7 @@
 #include "../Dialogs/SUTInputBoxDialog.h"
 #include "../Dialogs/SUTMessageBoxDialog.h"
 #include "../Dialogs/SUTGameSetupDialog.h"
+#include "../Dialogs/SUTReportLogDialog.h"
 #include "../Widgets/SUTScaleBox.h"
 #include "../Dialogs/SUTDifficultyLevel.h"
 #include "UTGameEngine.h"
@@ -140,6 +141,30 @@ void SUTMainMenu::BuildLeftMenuBar()
 		.AutoWidth()
 		[
 			BuildWatchSubMenu()
+		];
+
+		LeftMenuBar->AddSlot()
+		.Padding(40.0f,0.0f,0.0f,0.0f)
+		.AutoWidth()
+		[
+			SNew(SBox)
+			.HeightOverride(56)
+			[
+				SNew(SUTButton)
+				.ButtonStyle(SUTStyle::Get(), "UT.Button.MenuBar")
+				.OnClicked(this, &SUTMainMenu::OnReportBugClick)
+				.ContentPadding(FMargin(35.0,0.0,35.0,0.0))
+				[
+					SNew(SHorizontalBox)
+					+SHorizontalBox::Slot().AutoWidth()
+					.VAlign(VAlign_Center)
+					[
+						SNew(STextBlock)
+						.Text(NSLOCTEXT("SUTMenuBase", "MenuBar_ReportBug", "REPORT A BUG"))
+						.TextStyle(SUTStyle::Get(), "UT.Font.MenuBarText")
+					]
+				]
+			]
 		];
 	}
 }
@@ -550,6 +575,15 @@ void SUTMainMenu::ShowLiveGameReplays()
 FReply SUTMainMenu::OnCommunityClick()
 {
 	ShowCommunity();
+	return FReply::Handled();
+}
+
+FReply SUTMainMenu::OnReportBugClick()
+{
+	if (PlayerOwner.IsValid())
+	{
+		PlayerOwner->OpenDialog(SNew(SUTReportLogDialog).PlayerOwner(PlayerOwner));
+	}
 	return FReply::Handled();
 }
 
