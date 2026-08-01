@@ -1723,7 +1723,10 @@ bool AUTCharacter::Died(AController* EventInstigator, const FDamageEvent& Damage
 			}
 
 			AUTPlayerState* PS = Cast<AUTPlayerState>(GetPlayerState());
-			GetWorld()->GetAuthGameMode<AUTGameMode>()->Killed(EventInstigator, ControllerKilled, this, DamageEvent.DamageTypeClass);
+			if (Game != NULL)
+			{
+				Game->Killed(EventInstigator, ControllerKilled, this, DamageEvent.DamageTypeClass);
+			}
 
 			// Drop any carried objects when you die.
 			if (PS != NULL && PS->CarriedObject != NULL)
