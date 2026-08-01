@@ -55,6 +55,10 @@ TSharedRef<SWidget> SUTPanelBase::GenerateStringListWidget(TSharedPtr<FString> I
 
 AUTPlayerState* SUTPanelBase::GetOwnerPlayerState()
 {
+	if (!PlayerOwner.IsValid())
+	{
+		return NULL;
+	}
 	AUTBasePlayerController* PC = Cast<AUTBasePlayerController>(PlayerOwner->PlayerController);
 	if (PC) 
 	{
