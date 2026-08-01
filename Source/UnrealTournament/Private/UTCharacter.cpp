@@ -6358,6 +6358,10 @@ void AUTCharacter::CascadeGroupTaunt()
 
 void AUTCharacter::PlayGroupTaunt(TSubclassOf<AUTGroupTaunt> TauntToPlay)
 {
+	if (TauntToPlay == nullptr)
+	{
+		return;
+	}
 	GetMesh()->bPauseAnims = false;
 	UAnimInstance* AnimInstance = GetMesh()->GetAnimInstance();
 	if (AnimInstance != NULL)
