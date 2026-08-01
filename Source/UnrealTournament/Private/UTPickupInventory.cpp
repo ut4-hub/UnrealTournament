@@ -639,13 +639,16 @@ void AUTPickupInventory::AnnouncePickup(AUTCharacter* P)
 			{
 				UTPC->PlayTutorialAnnouncement(Index, this);
 			}
-			for (int32 Index = 0; Index < InventoryType->GetDefaultObject<AUTInventory>()->TutorialAnnouncements.Num(); Index++)
+			if (InventoryType != nullptr)
 			{
-				UTPC->PlayTutorialAnnouncement(Index, InventoryType->GetDefaultObject());
+				for (int32 Index = 0; Index < InventoryType->GetDefaultObject<AUTInventory>()->TutorialAnnouncements.Num(); Index++)
+				{
+					UTPC->PlayTutorialAnnouncement(Index, InventoryType->GetDefaultObject());
+				}
 			}
 		}
 	}
-	if (GM && GM->bAllowPickupAnnouncements && InventoryType && (InventoryType.GetDefaultObject()->PickupAnnouncementName != NAME_None))
+	if (GM && GM->bAllowPickupAnnouncements && (P != nullptr) && InventoryType && (InventoryType.GetDefaultObject()->PickupAnnouncementName != NAME_None))
 	{
 		AUTPlayerState* PS = Cast<AUTPlayerState>(P->GetPlayerState<APlayerState>());
 		if (PS)
