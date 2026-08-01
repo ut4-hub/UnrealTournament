@@ -161,6 +161,18 @@ protected:
 	void OnLoadingMoviePlaybackFinished();
 	void PromptForEULAAcceptance();
 
+	/** True when startup found a stale running.lock, i.e. the previous session did not shut down cleanly. */
+	bool bPreviousSessionCrashed;
+
+	/** Full path of the sentinel file used to detect unclean shutdowns (Saved/running.lock). */
+	static FString GetRunningLockFilePath();
+
+	/** Crash detection: checks for / (re)creates the running.lock sentinel; the sentinel is removed in PreExit() on clean shutdown. */
+	void InitCrashReporting();
+
+	/** If the player opted in, fire-and-forget uploads the previous (crashed) session's backup log via FUTLogUploader. */
+	void AutoReportPreviousSessionCrash();
+
 public:
 	static FText ConvertTime(FText Prefix, FText Suffix, int32 Seconds, bool bForceHours = true, bool bForceMinutes = true, bool bForceTwoDigits = true)
 	{

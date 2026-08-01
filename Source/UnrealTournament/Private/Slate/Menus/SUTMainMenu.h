@@ -33,6 +33,7 @@ protected:
 	virtual void SetInitialPanel();
 
 	virtual void BuildLeftMenuBar();
+	virtual void BuildRightMenuBar() override;
 
 	virtual TSharedRef<SWidget> BuildWatchSubMenu();
 	virtual TSharedRef<SWidget> BuildTutorialSubMenu();
@@ -48,6 +49,10 @@ protected:
 	virtual FReply OnDownloadMapsClick();
 	virtual FReply OnCommunityClick();
 	virtual FReply OnReportBugClick();
+
+	/** One-time "auto-send crash logs?" consent prompt, shown the first time the main menu opens. */
+	void MaybeAskCrashReportConsent();
+	void CrashReportConsentResult(TSharedPtr<SCompoundWidget> Widget, uint16 ButtonID);
 
 
 	virtual FReply OnPlayQuickMatch(int32 PlaylistId);
