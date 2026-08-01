@@ -47,6 +47,7 @@ protected:
 	virtual FReply OnBootCampClick();
 	virtual FReply OnDownloadMapsClick();
 	virtual FReply OnCommunityClick();
+	virtual FReply OnReportBugClick();
 
 
 	virtual FReply OnPlayQuickMatch(int32 PlaylistId);

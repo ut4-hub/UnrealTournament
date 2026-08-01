@@ -27,6 +27,7 @@ protected:
 	virtual void OnMenuClosed();
 
 	virtual FReply OnMapVoteClick();
+	virtual FReply OnReportBugClick();
 	virtual void SetInitialPanel();
 	
 	virtual FReply OpenHUDSettings();
