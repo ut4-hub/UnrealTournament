@@ -9,7 +9,9 @@ UCLASS(Blueprintable, Abstract)
 class UNREALTOURNAMENT_API AUTPickupToken : public AActor
 {
 	GENERATED_UCLASS_BODY()
-		
+
+	virtual void BeginPlay() override;
+
 #if WITH_EDITOR
 	virtual void CheckForErrors() override;
 #endif
