@@ -57,6 +57,10 @@ public:
 	virtual EBotSpeechOption GetBotSpeech() const;
 	virtual void SetBotSpeech(EBotSpeechOption NewSetting);
 
+	/** Persistent player-facing FPS/ping readout (the NetInfo HUD widget). Toggled from System Settings. */
+	virtual bool GetShowPerformanceStats() const;
+	virtual void SetShowPerformanceStats(bool bEnabled);
+
 	virtual bool IsHRTFEnabled();
 	virtual void SetHRTFEnabled(bool NewHRTFEnabled);
 
@@ -120,6 +124,10 @@ protected:
 
 	UPROPERTY(config)
 	TEnumAsByte<EBotSpeechOption> BotSpeech;
+
+	/** If true, always show the FPS/ping (NetInfo) HUD widget in matches. */
+	UPROPERTY(config)
+	bool bShowPerformanceStats;
 
 	UPROPERTY(config)
 	bool bHRTFEnabled;

@@ -70,6 +70,7 @@ void UUTGameUserSettings::SetToDefaults()
 	bVoiceChatEnabled = true;
 	ScreenPercentage = 100;
 	InitialBenchmarkState = -1;
+	bShowPerformanceStats = false;
 }
 
 void UUTGameUserSettings::ApplySettings(bool bCheckForCommandLineOverrides)
@@ -208,6 +209,19 @@ void UUTGameUserSettings::SetAAMode(int32 NewAAMode)
 		AAModeCVar->Set(AAMode, ECVF_SetByGameSetting);
 	}
 
+	// PERF 2026-08-02: r.PostProcessAAQuality no longer exists in UE5.8 (above is a no-op kept
+	// for 4.15-era ini compat), which left the in-game AA selector dead and every player locked
+	// to the project default (TAA, from r.DefaultFeature.AntiAliasing=2). Drive the UE5 CVar so
+	// the selector works again and low-end GPUs can drop to FXAA or no AA:
+	// legacy AAMode semantics 0=off, 1/2=FXAA, 3/4=TAA -> r.AntiAliasingMethod 0=None 1=FXAA 2=TAA.
+	// (Never selects 4=TSR - too expensive for a 100+ FPS target on low-end hardware.)
+	if (IConsoleVariable* AAMethodCVar = IConsoleManager::Get().FindConsoleVariable(TEXT("r.AntiAliasingMethod")))
+	{
+		const int32 NewAAMethod = (NewAAMode <= 0) ? 0 : ((NewAAMode <= 2) ? 1 : 2);
+		AAMethodCVar->ClearFlags(EConsoleVariableFlags::ECVF_SetBySystemSettingsIni);
+		AAMethodCVar->Set(NewAAMethod, ECVF_SetByGameSetting);
+	}
+
 	IConsoleVariable* ContactShadowsCVar = IConsoleManager::Get().FindConsoleVariable(TEXT("r.ContactShadows"));
 	IConsoleVariable* SharpenCVar = IConsoleManager::Get().FindConsoleVariable(TEXT("r.Tonemapper.Sharpen"));
 	if (SharpenCVar)
@@ -242,6 +256,16 @@ void UUTGameUserSettings::SetScreenPercentage(int32 NewScreenPercentage)
 	{
 		ScreenPercentageCVar->Set(ScreenPercentage, ECVF_SetByGameSetting);
 	}
+}
+
+bool UUTGameUserSettings::GetShowPerformanceStats() const
+{
+	return bShowPerformanceStats;
+}
+
+void UUTGameUserSettings::SetShowPerformanceStats(bool bEnabled)
+{
+	bShowPerformanceStats = bEnabled;
 }
 
 EBotSpeechOption UUTGameUserSettings::GetBotSpeech() const

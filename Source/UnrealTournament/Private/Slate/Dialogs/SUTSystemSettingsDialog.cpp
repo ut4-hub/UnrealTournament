@@ -766,7 +766,34 @@ TSharedRef<SWidget> SUTSystemSettingsDialog::BuildGeneralTab()
 			.Style(SUWindowsStyle::Get(), "UT.Common.CheckBox")
 			.IsChecked(GEngine->bSmoothFrameRate ? ECheckBoxState::Checked : ECheckBoxState::Unchecked)
 		]
-	]	
+	]
+	+ SVerticalBox::Slot()
+	.AutoHeight()
+	.Padding(FMargin(10.0f, 5.0f, 10.0f, 5.0f))
+	[
+		SNew(SHorizontalBox)
+		+ SHorizontalBox::Slot()
+		.AutoWidth()
+		.VAlign(VAlign_Center)
+		[
+			SNew(SBox)
+			.WidthOverride(650)
+			[
+				SNew(STextBlock)
+				.TextStyle(SUWindowsStyle::Get(), "UT.Common.NormalText")
+				.Text(NSLOCTEXT("SUTSystemSettingsDialog", "ShowPerfStats", "Show Performance Stats"))
+				.ToolTip(SUTUtils::CreateTooltip(NSLOCTEXT("SUTSystemSettingsDialog", "ShowPerfStats_Tooltip", "Show a small FPS, ping and network stats readout on the HUD during matches. Also toggleable with the 'netstats' console command.")))
+			]
+		]
+		+ SHorizontalBox::Slot()
+		.AutoWidth()
+		.VAlign(VAlign_Center)
+		[
+			SAssignNew(ShowPerfStats, SCheckBox)
+			.Style(SUWindowsStyle::Get(), "UT.Common.CheckBox")
+			.IsChecked(UserSettings->GetShowPerformanceStats() ? ECheckBoxState::Checked : ECheckBoxState::Unchecked)
+		]
+	]
 	+ SVerticalBox::Slot()
 	.AutoHeight()
 	.Padding(FMargin(10.0f, 5.0f, 10.0f, 5.0f))
@@ -905,11 +932,11 @@ TSharedRef<SWidget> SUTSystemSettingsDialog::BuildGraphicsTab()
 	AAModeList.Add(MakeShareable(new FString(NSLOCTEXT("SUTSystemSettingsDialog", "AAModeNone", "None").ToString())));
 	AAModeList.Add(MakeShareable(new FString(NSLOCTEXT("SUTSystemSettingsDialog", "AAModeFXAA", "FXAA").ToString())));
 	AAModeList.Add(MakeShareable(new FString(NSLOCTEXT("SUTSystemSettingsDialog", "AAModeTemporal", "Temporal").ToString())));
-	// r.PostProcessAAQuality was removed in UE5.8 (replaced by r.AntiAliasingMethod), so this
-	// returns null -> dereffing it crashed the whole Settings dialog on open (and the FPS-cap
-	// box lives in this dialog). Guard it so Settings opens; the AA dropdown is vestigial now.
-	auto AAModeCVar = IConsoleManager::Get().FindTConsoleVariableDataInt(TEXT("r.PostProcessAAQuality"));
-	int32 AAModeSelection = AAModeCVar ? ConvertAAModeToComboSelection(AAModeCVar->GetValueOnGameThread()) : 0;
+	// r.PostProcessAAQuality was removed in UE5.8 (replaced by r.AntiAliasingMethod). The AA
+	// dropdown now drives r.AntiAliasingMethod via UUTGameUserSettings::SetAAMode, so read the
+	// stored setting rather than the dead CVar (which always reported 0/None and would have
+	// silently disabled AA for anyone who pressed OK).
+	int32 AAModeSelection = ConvertAAModeToComboSelection(UserSettings->GetAAMode());
 
 	float DecalSliderSetting = (GetDefault<AUTWorldSettings>()->MaxImpactEffectVisibleLifetime <= 0.0f) ? 1.0f : ((GetDefault<AUTWorldSettings>()->MaxImpactEffectVisibleLifetime - DecalLifetimeRange.X) / (DecalLifetimeRange.Y - DecalLifetimeRange.X));
 
@@ -1439,6 +1466,15 @@ FReply SUTSystemSettingsDialog::OKClick()
 	UserSettings->SetVSyncEnabled(VSync->IsChecked());
 	UserSettings->SetKeyboardLightingEnabled(KeyboardLightingCheckbox->IsChecked());
 	UserSettings->SetScreenResolution(FIntPoint(X, Y));
+
+	// PERF-STATS: persist the FPS/ping HUD readout preference and apply it live to the
+	// current player controller (new matches pick it up in AUTHUD::BeginPlay).
+	UserSettings->SetShowPerformanceStats(ShowPerfStats->IsChecked());
+	if (AUTPlayerController* UTPC = Cast<AUTPlayerController>(GetPlayerOwner()->PlayerController))
+	{
+		UTPC->SetNetInfoEnabled(ShowPerfStats->IsChecked());
+	}
+
 	UserSettings->SaveConfig();
 
 	UserSettings->ApplyResolutionSettings(false);

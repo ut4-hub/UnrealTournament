@@ -396,6 +396,10 @@ public:
 	UFUNCTION(exec)
 		virtual void NetStats();
 
+	/** Enable/disable the FPS-ping-netstats HUD readout. TargetHUD may be passed when the
+	 *  caller's HUD pointer is not wired up yet (e.g. from AUTHUD::BeginPlay). */
+	virtual void SetNetInfoEnabled(bool bEnabled, class AUTHUD* TargetHUD = nullptr);
+
 	/** Add HUD impulse (to offset HUD). */
 	virtual void AddHUDImpulse(FVector2D NewImpulse);
 

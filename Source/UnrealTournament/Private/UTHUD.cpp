@@ -288,6 +288,16 @@ void AUTHUD::BeginPlay()
 	{
 		DamageScreenMID = UMaterialInstanceDynamic::Create(DamageScreenMat, this);
 	}
+
+	// PERF-STATS 2026-08-02: player opted into the persistent FPS/ping readout
+	// (System Settings -> General -> Show Performance Stats). Enable it as soon as the
+	// HUD exists so it survives map travel without needing the 'netstats' console command.
+	// Pass ourselves explicitly - the PC's MyUTHUD pointer is not wired up yet at this point.
+	UUTGameUserSettings* UserSettings = Cast<UUTGameUserSettings>(GEngine->GetGameUserSettings());
+	if (UserSettings && UserSettings->GetShowPerformanceStats() && UTPlayerOwner)
+	{
+		UTPlayerOwner->SetNetInfoEnabled(true, this);
+	}
 }
 
 void AUTHUD::AddSpectatorWidgets()
