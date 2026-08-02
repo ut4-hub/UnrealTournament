@@ -193,6 +193,7 @@ protected:
 	TSharedPtr<STextBlock> SelectedDisplayMode;
 	TSharedPtr<SCheckBox> SmoothFrameRate;
 	TSharedPtr<SCheckBox> VSync;
+	TSharedPtr<SCheckBox> ShowPerfStats;
 	TSharedPtr<SEditableTextBox> FrameRateCap;
 	TArray< TSharedPtr<FString> > MatchmakingRegionList;
 	TSharedPtr< SComboBox< TSharedPtr<FString> > > MatchmakingRegion;

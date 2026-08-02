@@ -260,15 +260,24 @@ void AUTPlayerController::ClientReceivePersonalMessage_Implementation(TSubclassO
 
 void AUTPlayerController::NetStats()
 {
-	bShowNetInfo = !bShowNetInfo;
+	SetNetInfoEnabled(!bShowNetInfo);
+}
+
+void AUTPlayerController::SetNetInfoEnabled(bool bEnabled, AUTHUD* TargetHUD)
+{
+	bShowNetInfo = bEnabled;
 	UNetDriver* NetDriver = GetWorld()->GetNetDriver();
 	if (NetDriver)
 	{
 		NetDriver->bCollectNetStats = bShowNetInfo;
 	}
-	if (MyUTHUD && !MyUTHUD->HasHudWidget(UUTHUDWidget_NetInfo::StaticClass()))
+	if (TargetHUD == nullptr)
 	{
-		NetInfoWidget = Cast<UUTHUDWidget_NetInfo>(MyUTHUD->AddHudWidget(UUTHUDWidget_NetInfo::StaticClass()));
+		TargetHUD = MyUTHUD ? MyUTHUD : Cast<AUTHUD>(MyHUD);
+	}
+	if (bShowNetInfo && TargetHUD && !TargetHUD->HasHudWidget(UUTHUDWidget_NetInfo::StaticClass()))
+	{
+		NetInfoWidget = Cast<UUTHUDWidget_NetInfo>(TargetHUD->AddHudWidget(UUTHUDWidget_NetInfo::StaticClass()));
 	}
 }
 
