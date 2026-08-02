@@ -665,6 +665,15 @@ void AUTHUD::NotifyMatchStateChange()
 		{
 			bForceScores = false;
 
+			// PORTFIX (ut4-install #10): the post-match summary state must not leak into live play.
+			// OpenMatchSummary() is armed on WaitingPostMatch with a ~10s timer and bDisplayMatchSummary
+			// is never cleared anywhere. If the match state leaves WaitingPostMatch and play resumes on
+			// the same HUD instance (rematch/warmup without travel), the pending timer still fires and
+			// bDisplayMatchSummary sticks, so ScoreboardIsUp() stays true -- which permanently hides the
+			// top-of-screen widgets (game clock / team scores) and the kill feed while playing.
+			GetWorldTimerManager().ClearTimer(MatchSummaryHandle);
+			bDisplayMatchSummary = false;
+
 			if (bFirstPlay)
 			{
 				if (UTLP)
@@ -677,6 +686,11 @@ void AUTHUD::NotifyMatchStateChange()
 		}
 		else if (GS->GetMatchState() == MatchState::CountdownToBegin)
 		{
+			// PORTFIX (ut4-install #10): see InProgress branch -- also disarm a leaked post-match
+			// summary when a new match countdown starts on the same HUD instance.
+			GetWorldTimerManager().ClearTimer(MatchSummaryHandle);
+			bDisplayMatchSummary = false;
+
 			if (UTLP)
 			{
 				UTLP->HideMenu();

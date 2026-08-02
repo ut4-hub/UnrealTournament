@@ -2220,6 +2220,23 @@ void AUTGameMode::HandleMatchHasStarted()
 	bFirstBloodOccurred = false;
 	AnnounceMatchStart();
 
+	// PORTFIX (ut4-install #20/#21): make broken bot navigation identifiable from server/client logs.
+	// Old-format community maps carry a UE4-era recast navmesh that UE5 discards on load
+	// (NavMeshVersion < NAVMESHVER_MIN_COMPATIBLE marks the nav actor pending-kill), leaving no UT
+	// path node graph -- bots then ignore objectives (can't path to flags) and just wander/ride
+	// jump pads. Nothing reported this; log it clearly once per match so bad maps can be triaged.
+	{
+		AUTRecastNavMesh* StartNavData = GetUTNavData(GetWorld());
+		if (StartNavData == nullptr)
+		{
+			UE_LOG(UT, Warning, TEXT("HandleMatchHasStarted: no UTRecastNavMesh in %s - bot AI pathing/objective behavior will be broken. The map needs its navmesh rebuilt (and resaved) in the current editor."), *GetWorld()->GetMapName());
+		}
+		else if (StartNavData->GetAllNodes().Num() == 0)
+		{
+			UE_LOG(UT, Warning, TEXT("HandleMatchHasStarted: UTRecastNavMesh in %s has an empty path node graph - bot AI pathing/objective behavior will be broken. The map's navmesh was probably discarded as version-incompatible on load; rebuild and resave it in the current editor."), *GetWorld()->GetMapName());
+		}
+	}
+
 	//Make sure we aren't still in a line up.
 	if (UTGameState)
 	{
