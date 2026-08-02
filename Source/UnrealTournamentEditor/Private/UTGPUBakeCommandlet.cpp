@@ -6,10 +6,10 @@
 #include "Engine/Level.h"
 #include "Engine/LevelStreaming.h"
 #include "Engine/MapBuildDataRegistry.h"
-// UE5-PORT(bake): GPULightmass is not linked on Mac (see UnrealTournamentEditor.Build.cs),
-// so the bake body is compiled out there and the commandlet just reports that it is
-// unavailable. Baking is done on the Linux host.
-#if !PLATFORM_MAC
+// UE5-PORT(bake): GPULightmass is not linked on Mac or Windows (see
+// UnrealTournamentEditor.Build.cs), so the bake body is compiled out there and the
+// commandlet just reports that it is unavailable. Baking is done on the Linux host.
+#if !PLATFORM_MAC && !PLATFORM_WINDOWS
 #include "GPULightmassSettings.h"
 #endif
 #include "Misc/CommandLine.h"
@@ -27,11 +27,11 @@
 
 DEFINE_LOG_CATEGORY_STATIC(LogUTGPUBake, Log, All);
 
-#if PLATFORM_MAC
+#if PLATFORM_MAC || PLATFORM_WINDOWS
 
 void UUTGPUBakeCommandlet::PerformAdditionalOperations(UWorld* World, bool& bSavePackage)
 {
-	UE_LOGF(LogUTGPUBake, Error, "UTGPUBake is unavailable on Mac: the GPULightmass plugin is Win64-only and linking it here breaks the cook. Bake on the Linux host instead.");
+	UE_LOGF(LogUTGPUBake, Error, "UTGPUBake is unavailable on this platform: linking the GPULightmass module into the editor makes every cook die on 'Assertion failed: !AreShaderTypesInitialized()' (its static initialisers register shader types after shader-type init). Bake on the Linux host instead.");
 	bSavePackage = false;
 }
 
