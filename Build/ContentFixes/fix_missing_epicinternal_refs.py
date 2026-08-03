@@ -21,6 +21,27 @@
 #   UnrealTournamentEditor-Cmd <uproject> -run=pythonscript -script=<this file> \
 #       -stdout -unattended -nosplash -nosound
 # (Content must be mounted read-write.)
+#
+# v2 NOTES (2026-08-02 investigation into a "31 FAILURES / everything failed" headless run):
+# Every single operation failed on the Windows box - including RESAVE_MF/RESAVE_MAT loads of
+# materials that unquestionably exist in the content corpus. That is not a missing-asset
+# problem, it is Content not being mounted at all:
+#   - This repo commits `Content` as a *git symlink* (see .gitignore: "33GB uncooked content
+#     is bind-mounted ... never committed"). On a Windows clone with `core.symlinks=false`
+#     (the default unless Developer Mode / admin + explicit config), git checks the symlink
+#     out as a literal ~30-byte TEXT FILE containing the POSIX target string (e.g.
+#     "/Volumes/UE58Mac/ut4-content/Content") instead of a working reparse point. UE then has
+#     no real Content/ directory to mount -> EditorAssetLibrary can't resolve *any* /Game/
+#     path, valid or not.
+#   - Separately, even the intended real-content landing zone on that box
+#     (F:\ut4-content\Content) was found completely empty - the 33GB payload was never synced
+#     there. Fixing the symlink/junction alone is not sufficient; the content must actually be
+#     present under it.
+# The PREFLIGHT check below turns that failure mode into one clear, actionable error instead
+# of a wall of 31 confusing per-asset failures. It does NOT fix content provisioning - that is
+# an environment/ops step (recreate Content as a real Windows junction pointing at a populated
+# copy of the content, e.g. `mklink /J Content F:\ut4-content\Content` after F:\ut4-content
+# actually has the payload) that must happen before this script can do anything.
 
 import unreal
 
@@ -88,6 +109,51 @@ RESAVE_MAT = [
     "/Game/RestrictedAssets/Environments/Industrial/Containers/container_temp",
     "/Game/RestrictedAssets/Environments/Outside/Materials/Castle_Misc/M_Metal_plate",
 ]
+
+# A shipped, non-DUPS, non-EpicInternal asset that must always be loadable if Content is
+# genuinely mounted. Used purely as a preflight canary - never touched otherwise.
+_CANARY_ASSET = "/Game/RestrictedAssets/Materials/M_Basic_Wall"
+
+
+def _preflight():
+    """Fail fast with ONE actionable diagnostic instead of cascading into 31 confusing
+    per-asset failures when Content isn't actually mounted/populated (see v2 NOTES above)."""
+    content_dir = unreal.Paths.project_content_dir()
+    content_dir = unreal.Paths.convert_relative_path_to_full(content_dir)
+
+    # Belt-and-suspenders for -run=pythonscript racing the initial asset-registry scan:
+    # block until discovery is done so does_asset_exist/load_asset reflect reality rather
+    # than an empty not-yet-populated registry.
+    registry = unreal.AssetRegistryHelpers.get_asset_registry()
+    try:
+        registry.wait_for_completion()
+    except Exception as e:
+        unreal.log_warning("FIXPRE: asset registry wait_for_completion() raised: %s" % e)
+
+    if not EAL.does_asset_exist(_CANARY_ASSET):
+        unreal.log_error(
+            "FIXPRE ABORT: canary asset '%s' does not resolve - Content is not really "
+            "mounted/populated (project_content_dir=%s). This is almost always the git-"
+            "symlinked Content/ directory checking out as a literal text file on a Windows "
+            "clone with core.symlinks=false, and/or the real content payload not yet synced "
+            "onto this machine. Fix the Content mount (real Windows junction to a POPULATED "
+            "content copy) before re-running this script - duplicating/resaving cannot work "
+            "against an empty content mount." % (_CANARY_ASSET, content_dir)
+        )
+        return False
+
+    unreal.log("FIXPRE OK: content mounted (canary '%s' resolves, project_content_dir=%s)"
+                % (_CANARY_ASSET, content_dir))
+    return True
+
+
+if not _preflight():
+    # Abort before touching anything. Raising keeps the non-zero/attention-grabbing signal
+    # in the commandlet log without producing a misleading 31-item failure list.
+    raise SystemExit(
+        "fix_missing_epicinternal_refs.py: aborted at preflight - Content not mounted. "
+        "See FIXPRE ABORT log line above."
+    )
 
 fails = []
 
