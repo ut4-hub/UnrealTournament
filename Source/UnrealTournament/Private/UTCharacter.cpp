@@ -5028,16 +5028,16 @@ void AUTCharacter::Tick(float DeltaTime)
 float AUTCharacter::GetLastRenderTime() const
 {
 	// ignore special effects (e.g. overlay) using CustomDepth as they will render through walls and we don't want to count them if we can avoid it
-	float LastRenderTime = -1000.f;
+	float LatestRenderTime = -1000.f;
 	for (const UActorComponent* ActorComponent : GetComponents())
 	{
 		const UPrimitiveComponent* PrimComp = Cast<const UPrimitiveComponent>(ActorComponent);
 		if (PrimComp != NULL && PrimComp->IsRegistered() && (!PrimComp->bRenderCustomDepth || PrimComp == GetMesh()))
 		{
-			LastRenderTime = FMath::Max(LastRenderTime, PrimComp->GetLastRenderTime());
+			LatestRenderTime = FMath::Max(LatestRenderTime, PrimComp->GetLastRenderTime());
 		}
 	}
-	return LastRenderTime;
+	return LatestRenderTime;
 }
 
 bool AUTCharacter::IsInWater() const

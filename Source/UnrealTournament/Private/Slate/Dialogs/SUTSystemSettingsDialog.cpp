@@ -955,7 +955,18 @@ TSharedRef<SWidget> SUTSystemSettingsDialog::BuildGraphicsTab()
 			+ AddConsoleVarSliderWidget(MakeShareable(new SSlateConsoleVarDelegate(TEXT("r.Shadow.MaxResolution"), FVector2D(512.0f, 1024.0f))), NSLOCTEXT("SUTSystemSettingsDialog", "ShadowRes", "Shadow Texture Resolution"))
 			+ AddConsoleVarCheckboxWidget(MakeShareable(new SSlateConsoleVarDelegate(TEXT("r.DistanceFieldShadowing"))), NSLOCTEXT("SUTSystemSettingsDialog", "DistanceFieldShadow", "Distance Field Shadows"))
 			+ AddConsoleVarCheckboxWidget(MakeShareable(new SSlateConsoleVarDelegate(TEXT("r.DistanceFieldAO"))), NSLOCTEXT("SUTSystemSettingsDialog", "DistanceFieldAO", "Distance Field Ambient Occlusion"))
-			+ AddConsoleVarCheckboxWidget(MakeShareable(new SSlateConsoleVarDelegate(TEXT("r.SimpleForwardShading"))), NSLOCTEXT("SUTSystemSettingsDialog", "SimpleShading", "Simple Forward Shading"))
+			// ut4-install#33: removed. r.SimpleForwardShading was a UE4 CVar that no longer exists in
+			// UE5.8 (FindConsoleVariable returns null - see the SSlateConsoleVarDelegate comment in the
+			// header), so this checkbox was already permanently inert on every platform, not just Linux.
+			// The real UE5 equivalent, r.ForwardShading, is ECVF_ReadOnly (RenderUtils.cpp) - it's a
+			// cook-time/project-setting choice (Project Settings -> Rendering -> Forward Shading), not
+			// something a packaged game can flip from a live settings menu on any platform. Wiring this
+			// checkbox to r.ForwardShading would just trade "silently does nothing" for "logs a
+			// read-only warning and does nothing" - still not a working in-game toggle. If a real
+			// forward-shading Linux build is wanted, set r.ForwardShading=1 under
+			// [/Script/Engine.RendererSettings] in DefaultEngine.ini and recook (verify first: forward
+			// shading doesn't support DBuffer decals, and this project has r.DBuffer=True + several
+			// deferred-tuned settings that would need re-checking on Vulkan).
 		];
 	TSharedRef<SBox> EffectsAdvanced = SNew(SBox)
 		[
