@@ -54,13 +54,27 @@ public:
 	static bool FindPreviousSessionLogFile(FString& OutLogFilePath);
 
 	/**
+	 *	Finds the most recent engine crash-report folder (Saved/Crashes/{Crash,Ensure}Report-*) and
+	 *	extracts a human-readable diagnostic block from its CrashContext.runtime-xml: the error/assertion
+	 *	message and the symbolicated <CallStack>.  This is the callstack the engine writes to a SEPARATE
+	 *	file on a hard crash -- it never reaches UnrealTournament.log, so the uploaded log tail alone has
+	 *	no callstack.  Returns false (and leaves OutCrashText empty) when no crash folder / callstack is
+	 *	found.  Safe to call with no crash present.
+	 **/
+	static bool FindPreviousSessionCrashContext(FString& OutCrashText);
+
+	/**
 	 *	Starts an async upload of the given log file (plus optional player/note fields).  Flushes GLog
 	 *	first so a live log's tail is on disk.  A missing/unreadable log is tolerated -- the report is
 	 *	still sent with just the system-info header (robustness over completeness).
+	 *
+	 *	ExtraLeadingText, when non-empty, is written into the uploaded `log` part immediately after the
+	 *	system-info header and before the log tail -- used to prepend the crash callstack so a single
+	 *	`cat` of the stored report shows the fault up front.
 	 *
 	 *	Returns the in-flight request (so callers can CancelRequest() or bind a progress delegate), or
 	 *	an invalid pointer if the request could not even be started.  The HTTP manager keeps the request
 	 *	alive until it completes, so fire-and-forget callers may ignore the return value.
 	 **/
-	static FHttpRequestPtr StartUpload(const FString& LogFilePath, const FString& PlayerText, const FString& NoteText, const FUTLogUploadCompleteDelegate& OnComplete);
+	static FHttpRequestPtr StartUpload(const FString& LogFilePath, const FString& PlayerText, const FString& NoteText, const FUTLogUploadCompleteDelegate& OnComplete, const FString& ExtraLeadingText = FString());
 };

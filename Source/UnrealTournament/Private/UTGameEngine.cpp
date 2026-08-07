@@ -244,6 +244,15 @@ void UUTGameEngine::InitCrashReporting()
 		UE_LOG(UT, Warning, TEXT("CrashReport: could not create %s; crash detection disabled for this session"), *LockFilePath);
 	}
 
+	// A clean quit removes the sentinel in PreExit(); but a graceful OS termination (e.g. Cmd-Q /
+	// SIGTERM on Mac -> GracefulTerminationHandler) can tear the process down before PreExit() runs,
+	// leaving a stale lock that the NEXT launch mis-reports as a crash.  Clear the sentinel from the
+	// will-terminate delegate too, which fires inside that handler before the process is killed.
+	FCoreDelegates::GetApplicationWillTerminateDelegate().AddLambda([LockFilePath]()
+	{
+		IFileManager::Get().Delete(*LockFilePath, false, false, true);
+	});
+
 	if (bPreviousSessionCrashed)
 	{
 		UE_LOG(UT, Log, TEXT("CrashReport: previous session did not shut down cleanly"));
@@ -269,6 +278,14 @@ void UUTGameEngine::AutoReportPreviousSessionCrash()
 		return;
 	}
 
+	// The crash callstack lives in a SEPARATE file (Saved/Crashes/.../CrashContext.runtime-xml), not
+	// in the rotated log -- pull it in so the report actually carries the fault, not just the log tail.
+	FString CrashContextText;
+	if (FUTLogUploader::FindPreviousSessionCrashContext(CrashContextText))
+	{
+		UE_LOG(UT, Log, TEXT("CrashReport: attaching crash callstack from previous session's crash context"));
+	}
+
 	// Fire-and-forget: the upload is async (never blocks startup), the HTTP manager keeps the
 	// request alive, and failures are only logged.  Anonymous: no player field.
 	UE_LOG(UT, Log, TEXT("CrashReport: auto-uploading previous session log %s"), *PreviousLogPath);
@@ -283,7 +300,8 @@ void UUTGameEngine::AutoReportPreviousSessionCrash()
 			{
 				UE_LOG(UT, Warning, TEXT("CrashReport: crash log upload failed (response code %d)"), ResponseCode);
 			}
-		}));
+		}),
+		CrashContextText);
 
 	if (!Request.IsValid())
 	{
