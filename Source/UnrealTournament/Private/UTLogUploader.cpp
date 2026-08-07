@@ -3,6 +3,7 @@
 #include "UTLogUploader.h"
 #include "UnrealTournament.h"
 #include "Misc/NetworkVersion.h"
+#include "Misc/FileHelper.h"
 #include "Runtime/JsonUtilities/Public/JsonUtilities.h"
 #include "RHI.h"
 
@@ -131,6 +132,115 @@ bool FUTLogUploader::FindPreviousSessionLogFile(FString& OutLogFilePath)
 	return !OutLogFilePath.IsEmpty();
 }
 
+/** Minimal XML-entity decode for the escaped text the engine writes into CrashContext.runtime-xml. */
+static FString DecodeCrashXmlEntities(const FString& In)
+{
+	FString Out = In;
+	Out.ReplaceInline(TEXT("&#x0D;"), TEXT(""), ESearchCase::IgnoreCase);
+	Out.ReplaceInline(TEXT("&#xD;"), TEXT(""), ESearchCase::IgnoreCase);
+	Out.ReplaceInline(TEXT("&#x0A;"), TEXT("\n"), ESearchCase::IgnoreCase);
+	Out.ReplaceInline(TEXT("&#xA;"), TEXT("\n"), ESearchCase::IgnoreCase);
+	Out.ReplaceInline(TEXT("&#10;"), TEXT("\n"), ESearchCase::IgnoreCase);
+	Out.ReplaceInline(TEXT("&#13;"), TEXT(""), ESearchCase::IgnoreCase);
+	Out.ReplaceInline(TEXT("&quot;"), TEXT("\""), ESearchCase::CaseSensitive);
+	Out.ReplaceInline(TEXT("&apos;"), TEXT("'"), ESearchCase::CaseSensitive);
+	Out.ReplaceInline(TEXT("&lt;"), TEXT("<"), ESearchCase::CaseSensitive);
+	Out.ReplaceInline(TEXT("&gt;"), TEXT(">"), ESearchCase::CaseSensitive);
+	// Ampersand last so the replacements above aren't corrupted.
+	Out.ReplaceInline(TEXT("&amp;"), TEXT("&"), ESearchCase::CaseSensitive);
+	return Out;
+}
+
+/** Returns the (decoded) inner text of the first <Tag>...</Tag> element in Xml, or empty. */
+static FString ExtractCrashXmlElement(const FString& Xml, const TCHAR* Tag)
+{
+	const FString Open = FString::Printf(TEXT("<%s>"), Tag);
+	const FString Close = FString::Printf(TEXT("</%s>"), Tag);
+	int32 Start = Xml.Find(Open, ESearchCase::CaseSensitive);
+	if (Start == INDEX_NONE)
+	{
+		return FString();
+	}
+	Start += Open.Len();
+	const int32 End = Xml.Find(Close, ESearchCase::CaseSensitive, ESearchDir::FromStart, Start);
+	if (End == INDEX_NONE || End < Start)
+	{
+		return FString();
+	}
+	return DecodeCrashXmlEntities(Xml.Mid(Start, End - Start).TrimStartAndEnd());
+}
+
+bool FUTLogUploader::FindPreviousSessionCrashContext(FString& OutCrashText)
+{
+	OutCrashText.Empty();
+
+	// The engine writes crash artifacts to Saved/Crashes/<CrashGUID>/ (folder name starts with
+	// CrashReport-* for fatals or EnsureReport-* for handled ensures), each containing a
+	// CrashContext.runtime-xml.  Find the newest such folder's xml.
+	const FString CrashesDir = FPaths::ProjectSavedDir() / TEXT("Crashes");
+	const TCHAR* const CrashContextFileName = TEXT("CrashContext.runtime-xml");
+
+	TArray<FString> CrashFolders;
+	IFileManager::Get().FindFiles(CrashFolders, *(CrashesDir / TEXT("*")), false, true);
+
+	FString NewestXmlPath;
+	FDateTime NewestTime = FDateTime::MinValue();
+	for (const FString& Folder : CrashFolders)
+	{
+		const FString XmlPath = CrashesDir / Folder / CrashContextFileName;
+		if (IFileManager::Get().FileExists(*XmlPath))
+		{
+			const FDateTime XmlTime = IFileManager::Get().GetTimeStamp(*XmlPath);
+			if (NewestXmlPath.IsEmpty() || XmlTime > NewestTime)
+			{
+				NewestXmlPath = XmlPath;
+				NewestTime = XmlTime;
+			}
+		}
+	}
+
+	if (NewestXmlPath.IsEmpty())
+	{
+		return false;
+	}
+
+	FString Xml;
+	if (!FFileHelper::LoadFileToString(Xml, *NewestXmlPath))
+	{
+		UE_LOG(UT, Warning, TEXT("CrashReport: found crash context %s but could not read it"), *NewestXmlPath);
+		return false;
+	}
+
+	const FString ErrorMessage = ExtractCrashXmlElement(Xml, TEXT("ErrorMessage"));
+	const FString CallStack = ExtractCrashXmlElement(Xml, TEXT("CallStack"));
+	const FString CrashType = ExtractCrashXmlElement(Xml, TEXT("CrashType"));
+
+	if (CallStack.IsEmpty() && ErrorMessage.IsEmpty())
+	{
+		// Nothing useful in the xml (unsymbolicated / empty) -- don't bother.
+		return false;
+	}
+
+	FString Text;
+	Text += TEXT("===== Crash Context (from ") + FPaths::GetCleanFilename(FPaths::GetPath(NewestXmlPath)) + TEXT(") =====\n");
+	if (!CrashType.IsEmpty())
+	{
+		Text += TEXT("CrashType: ") + CrashType + TEXT("\n");
+	}
+	if (!ErrorMessage.IsEmpty())
+	{
+		Text += TEXT("ErrorMessage: ") + ErrorMessage + TEXT("\n");
+	}
+	if (!CallStack.IsEmpty())
+	{
+		Text += TEXT("Callstack:\n") + CallStack + TEXT("\n");
+	}
+	Text += TEXT("========================================\n");
+
+	OutCrashText = Text;
+	return true;
+}
+
 /** Reads (at most the last MaxUploadLogBytes of) the given log file.  Returns false on failure. */
 static bool ReadLogTail(const FString& LogFilePath, TArray<uint8>& OutBytes)
 {
@@ -253,7 +363,7 @@ static void LogUploadRequestComplete(FHttpRequestPtr HttpRequest, FHttpResponseP
 	OnComplete.ExecuteIfBound(false, FString(), ResponseCode);
 }
 
-FHttpRequestPtr FUTLogUploader::StartUpload(const FString& LogFilePath, const FString& PlayerText, const FString& NoteText, const FUTLogUploadCompleteDelegate& OnComplete)
+FHttpRequestPtr FUTLogUploader::StartUpload(const FString& LogFilePath, const FString& PlayerText, const FString& NoteText, const FUTLogUploadCompleteDelegate& OnComplete, const FString& ExtraLeadingText)
 {
 	// Make sure the tail of a live log is actually on disk before we read it (harmless
 	// when uploading a previous session's backup log).
@@ -289,6 +399,13 @@ FHttpRequestPtr FUTLogUploader::StartUpload(const FString& LogFilePath, const FS
 	AppendUtf8(NoteText);
 	AppendUtf8(FString::Printf(TEXT("\r\n--%s\r\nContent-Disposition: form-data; name=\"log\"; filename=\"UnrealTournament.log\"\r\nContent-Type: text/plain\r\n\r\n"), *Boundary));
 	AppendUtf8(BuildSystemInfoHeader(PlayerText, NoteText, LogFilePath, LogFileSize, LogBytesToUpload));
+	// Prepend the crash callstack (if any) so triage sees the fault without digging -- the log tail
+	// below is the running log, which on a hard crash contains no callstack.
+	if (!ExtraLeadingText.IsEmpty())
+	{
+		AppendUtf8(ExtraLeadingText);
+		AppendUtf8(TEXT("\n"));
+	}
 	Body.Append(LogBytes);
 	AppendUtf8(FString::Printf(TEXT("\r\n--%s--\r\n"), *Boundary));
 
