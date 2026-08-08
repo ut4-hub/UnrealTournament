@@ -1,0 +1,21 @@
+LogTrace: Display: Control listening on port 1985
+WARNING: running from a case-sensitive file system, which Epic does not support on Mac. Continuing anyway (UE5-PORT); watch for assets that fail to load only on Mac.
+LogStreaming: Display: AsyncLoading2 - Created: Async Loading Thread: false, Async Post Load: false, Multithreaded: false
+LogPakFile: Display: ProjectDir: ../../../Engine/Programs/UnrealPak/
+LogPakFile: Display: Using command line for crypto configuration
+LogPakFile: Display: CompressionFormats in priority order: Zlib
+LogPakFile: Display: Loading response file /Volumes/UE58/UnrealEngine/UnrealTournament/mapport-mac/work-FR-Morbias/paklist.txt
+LogPakFile: Display: Added 92 entries to add to pak file.
+LogPakFile: Display: Collecting files to add to pak file...
+LogPakFile: Display: Collected 92 files in 0.00s.
+LogPakFile: Display: Creating pak ../../../UnrealTournament/Saved/StagedBuilds/Mac/UnrealTournament.app/Contents/UE/UnrealTournament/Content/Paks/FR-Morbias-Recovered-MacNoEditor.pak.
+LogPakFile: Display: Created pak file: ../../../UnrealTournament/Saved/StagedBuilds/Mac/UnrealTournament.app/Contents/UE/UnrealTournament/Content/Paks/FR-Morbias-Recovered-MacNoEditor.pak
+LogPakFile: Display: CompressionFormat 1 [None] : 92 files, 23598818 -> 23598818 bytes
+LogPakFile: Display: Added 92 files, 23609853 bytes total
+LogPakFile: Display: PrimaryIndex size: 1243 bytes
+LogPakFile: Display: PathHashIndex size: 1112 bytes
+LogPakFile: Display: FullDirectoryIndex size: 3583 bytes
+LogPakFile: Display: Encryption - DISABLED
+LogPakFile: Display: 
+LogPakFile: Display: Writer and Compression Threads exited.
+LogPakFile: Display: UnrealPak executed in 0.454092 seconds

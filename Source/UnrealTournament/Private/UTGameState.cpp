@@ -486,6 +486,7 @@ void AUTGameState::Tick(float DeltaTime)
 {
 	ManageMusicVolume(DeltaTime);
 
+
 	if (bNeedToClearIntermission && !IsMatchIntermission())
 	{
 		bNeedToClearIntermission = false;

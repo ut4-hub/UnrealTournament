@@ -1,0 +1,7 @@
+relocated /Game/Maps/DM-Rust/Assets/Materials/M_PalmTree -> /Game/RecoveredMaps/MatFix/M_PalmTree
+relocated /Game/Maps/DM-Rust/Assets/Texture/T_PalmTree_D -> /Game/RecoveredMaps/MatFix/T_PalmTree_D
+param BaseColor -> /Game/RecoveredMaps/MatFix/T_PalmTree_D
+relocated /Game/Maps/DM-Rust/Assets/Texture/T_BigNormal_N -> /Game/RecoveredMaps/MatFix/T_BigNormal_N
+param Normal -> /Game/RecoveredMaps/MatFix/T_BigNormal_N
+palm mesh slots -> /Game/RecoveredMaps/MatFix/M_PalmTree (1)
+done

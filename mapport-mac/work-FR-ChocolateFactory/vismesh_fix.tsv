@@ -1,0 +1,39 @@
+WARN-MAT-TRANSLUCENT	/Game/StarterContent/Props/SM_Door	slot1: /Game/StarterContent/Materials/M_Glass blend=<BlendMode.BLEND_TRANSLUCENT: 2>
+FIXED-MAT-NONE	/Game/RestrictedAssets/Environments/Industrial/Ducts/SM_Industrial_Ducts_01a	slot0: None -> tan fallback
+FIXED-MESH-SLOTS	/Game/RestrictedAssets/Environments/Industrial/Ducts/SM_Industrial_Ducts_01a	rebound 1 slot(s)
+WARN-MAT-TRANSLUCENT	/Game/RestrictedAssets/Environments/Tuba/Meshes/SM_WaterPlane	slot0: /Game/RestrictedAssets/Environments/Tuba/Materials/MI_TubaWater blend=<BlendMode.BLEND_TRANSLUCENT: 2>
+WARN-MAT-TRANSLUCENT	/Game/RestrictedAssets/Environments/Industrial/Windows/SM_Window_03_C	slot1: /Game/RestrictedAssets/Environments/ShellResources/Materials/WallRun/MI_WR_Glass_05 blend=<BlendMode.BLEND_TRANSLUCENT: 2>
+FIXED-MAT-NONE	/Engine/EditorMeshes/EditorCylinder	slot0: None -> tan fallback
+FIXED-MESH-SLOTS	/Engine/EditorMeshes/EditorCylinder	rebound 1 slot(s)
+WARN-MAT-TRANSLUCENT	COLLISION_BSP_13(StaticMeshActor_62)	override0: /Game/RestrictedAssets/Environments/ShellResources/Materials/Misc/M_Shell_Glass_E blend=<BlendMode.BLEND_TRANSLUCENT: 2>
+WARN-MAT-TRANSLUCENT	COLLISION_BSP_18(StaticMeshActor_67)	override0: /Game/RestrictedAssets/Environments/ShellResources/Materials/Misc/M_Shell_Glass blend=<BlendMode.BLEND_TRANSLUCENT: 2>
+WARN-MESH-NO-RENDER-GEO	/Game/RecoveredMaps/SM_FR_ChocolateFactory_Landscape	degenerate bounds but no readable render sections (collision/landscape?) -- left untouched
+WARN-MAT-TRANSLUCENT	/Game/RestrictedAssets/Blueprints/JumpPad/SM_ConeIndicator	slot0: /Game/RestrictedAssets/Blueprints/JumpPad/M_JumpPad_Cone blend=<BlendMode.BLEND_TRANSLUCENT: 2>
+WARN-MAT-TRANSLUCENT	RESTORED_BaseJumpPad2_1220(BaseJumpPad_C_0)	override0: /Game/RecoveredMaps/FR-ChocolateFactory blend=<BlendMode.BLEND_TRANSLUCENT: 2>
+WARN-MAT-TRANSLUCENT	RESTORED_BaseJumpPad_902(BaseJumpPad_C_1)	override0: /Game/RecoveredMaps/FR-ChocolateFactory blend=<BlendMode.BLEND_TRANSLUCENT: 2>
+WARN-MAT-TRANSLUCENT	RESTORED_BP_SupplyChest2(BP_SupplyChest_C_0)	override0: /Game/RecoveredMaps/FR-ChocolateFactory blend=<BlendMode.BLEND_TRANSLUCENT: 2>
+WARN-MAT-TRANSLUCENT	RESTORED_BP_SupplyChest3_8705(BP_SupplyChest_C_1)	override0: /Game/RecoveredMaps/FR-ChocolateFactory blend=<BlendMode.BLEND_TRANSLUCENT: 2>
+WARN-MAT-TRANSLUCENT	RESTORED_BP_SupplyChest4(BP_SupplyChest_C_2)	override0: /Game/RecoveredMaps/FR-ChocolateFactory blend=<BlendMode.BLEND_TRANSLUCENT: 2>
+WARN-MAT-TRANSLUCENT	RESTORED_BP_SupplyChest_2627(BP_SupplyChest_C_3)	override0: /Game/RecoveredMaps/FR-ChocolateFactory blend=<BlendMode.BLEND_TRANSLUCENT: 2>
+WARN-MAT-TRANSLUCENT	/Game/RestrictedAssets/Environments/TeamDecos/Meshes/SM_TeamDeco_SpawnShield	slot0: /Game/RestrictedAssets/Environments/TeamDecos/Materials/M_TeamDeco_SpawnShield blend=<BlendMode.BLEND_TRANSLUCENT: 2>
+WARN-MAT-TRANSLUCENT	RESTORED_BP_TeamDeco_SpawnShield2_2333(BP_TeamDeco_SpawnShield_C_0)	override0: /Game/RecoveredMaps/FR-ChocolateFactory blend=<BlendMode.BLEND_TRANSLUCENT: 2>
+WARN-MAT-TRANSLUCENT	RESTORED_BP_TeamDeco_SpawnShield3_5164(BP_TeamDeco_SpawnShield_C_1)	override0: /Game/RecoveredMaps/FR-ChocolateFactory blend=<BlendMode.BLEND_TRANSLUCENT: 2>
+WARN-MAT-TRANSLUCENT	RESTORED_BP_TeamDeco_SpawnShield4_6647(BP_TeamDeco_SpawnShield_C_2)	override0: /Game/RecoveredMaps/FR-ChocolateFactory blend=<BlendMode.BLEND_TRANSLUCENT: 2>
+WARN-MAT-TRANSLUCENT	RESTORED_BP_TeamDeco_SpawnShield5_8294(BP_TeamDeco_SpawnShield_C_3)	override0: /Game/RecoveredMaps/FR-ChocolateFactory blend=<BlendMode.BLEND_TRANSLUCENT: 2>
+WARN-MAT-TRANSLUCENT	RESTORED_BP_TeamDeco_SpawnShield_770(BP_TeamDeco_SpawnShield_C_4)	override0: /Game/RecoveredMaps/FR-ChocolateFactory blend=<BlendMode.BLEND_TRANSLUCENT: 2>
+WARN-MAT-TRANSLUCENT	/Game/RestrictedAssets/Proto/Overlord/SM_SecurityDoor	slot2: /Game/RestrictedAssets/Environments/ShellResources/Materials/Misc/M_Shell_Glass blend=<BlendMode.BLEND_TRANSLUCENT: 2>
+WARN-MAT-TRANSLUCENT	RESTORED_BP_TeamDoor2_12926(BP_TeamDoor_C_0)	override0: /Game/RecoveredMaps/FR-ChocolateFactory blend=<BlendMode.BLEND_TRANSLUCENT: 2>
+WARN-MAT-TRANSLUCENT	RESTORED_BP_TeamDoor2_12926(BP_TeamDoor_C_0)	override0: /Game/RecoveredMaps/FR-ChocolateFactory blend=<BlendMode.BLEND_TRANSLUCENT: 2>
+WARN-MAT-TRANSLUCENT	/Game/RestrictedAssets/Blueprints/Doors/SM_Progress_Circle	slot0: /Game/RestrictedAssets/Blueprints/Doors/M_Progress_Circle blend=<BlendMode.BLEND_TRANSLUCENT: 2>
+WARN-MAT-TRANSLUCENT	RESTORED_BP_TeamDoor3_2643(BP_TeamDoor_C_1)	override0: /Game/RecoveredMaps/FR-ChocolateFactory blend=<BlendMode.BLEND_TRANSLUCENT: 2>
+WARN-MAT-TRANSLUCENT	RESTORED_BP_TeamDoor3_2643(BP_TeamDoor_C_1)	override0: /Game/RecoveredMaps/FR-ChocolateFactory blend=<BlendMode.BLEND_TRANSLUCENT: 2>
+WARN-MAT-TRANSLUCENT	RESTORED_BP_TeamDoor4_8228(BP_TeamDoor_C_2)	override0: /Game/RecoveredMaps/FR-ChocolateFactory blend=<BlendMode.BLEND_TRANSLUCENT: 2>
+WARN-MAT-TRANSLUCENT	RESTORED_BP_TeamDoor4_8228(BP_TeamDoor_C_2)	override0: /Game/RecoveredMaps/FR-ChocolateFactory blend=<BlendMode.BLEND_TRANSLUCENT: 2>
+WARN-MAT-TRANSLUCENT	RESTORED_BP_TeamDoor5_7518(BP_TeamDoor_C_3)	override0: /Game/RecoveredMaps/FR-ChocolateFactory blend=<BlendMode.BLEND_TRANSLUCENT: 2>
+WARN-MAT-TRANSLUCENT	RESTORED_BP_TeamDoor5_7518(BP_TeamDoor_C_3)	override0: /Game/RecoveredMaps/FR-ChocolateFactory blend=<BlendMode.BLEND_TRANSLUCENT: 2>
+WARN-MAT-TRANSLUCENT	RESTORED_BP_TeamDoor_843(BP_TeamDoor_C_4)	override0: /Game/RecoveredMaps/FR-ChocolateFactory blend=<BlendMode.BLEND_TRANSLUCENT: 2>
+WARN-MAT-TRANSLUCENT	RESTORED_BP_TeamDoor_843(BP_TeamDoor_C_4)	override0: /Game/RecoveredMaps/FR-ChocolateFactory blend=<BlendMode.BLEND_TRANSLUCENT: 2>
+WARN-MAT-TRANSLUCENT	RESTORED_Generic_Lift_1244(Generic_Lift_C_0)	override0: /Game/RecoveredMaps/FR-ChocolateFactory blend=<BlendMode.BLEND_TRANSLUCENT: 2>
+WARN-MAT-TRANSLUCENT	RESTORED_Generic_Lift_1244(Generic_Lift_C_0)	override1: /Game/RecoveredMaps/FR-ChocolateFactory blend=<BlendMode.BLEND_TRANSLUCENT: 2>
+WARN-MAT-TRANSLUCENT	RESTORED_Generic_Lift_1244(Generic_Lift_C_0)	override2: /Game/RecoveredMaps/FR-ChocolateFactory blend=<BlendMode.BLEND_TRANSLUCENT: 2>
+WARN-MAT-TRANSLUCENT	/Game/RestrictedAssets/Pickups/Pickup_Proto/Meshes/Weapon_base_glow	slot0: /Game/RestrictedAssets/Pickups/Pickup_Proto/Materials/WeaponBase_GlowRing blend=<BlendMode.BLEND_TRANSLUCENT: 2>

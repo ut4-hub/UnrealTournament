@@ -1,0 +1,9 @@
+/Game/RecoveredMaps/CollFix/SM_Castle_Gate_Whole01
+/Game/RecoveredMaps/CollFix/SM_Castle_Stone_Trim03_Arch01
+/Game/RecoveredMaps/CollFix/SM_Chill_SnowMound_01
+/Game/RecoveredMaps/CollFix/SM_Chill_SnowMound_03
+/Game/RecoveredMaps/CollFix/SM_FirePot
+/Game/RecoveredMaps/CollFix/SM_Temple_Altar_03
+/Game/RecoveredMaps/CollFix/SM_Temple_Stairs_02
+/Game/RecoveredMaps/CollFix/SM_Temple_Stairs_03
+/Game/RecoveredMaps/CollFix/Shape_Cylinder

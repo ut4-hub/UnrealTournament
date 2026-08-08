@@ -27,6 +27,15 @@ public class UnrealTournamentTarget : TargetRules
 		bUseLoggingInShipping = true;
 		bUseChecksInShipping = true;
 
+		// UE5-PORT(memory): compile the Low Level Memory tracker OUT of the client.
+		// In Development builds LLM tracks from process start until Engine::Init parses the
+		// command line, which (a) reserves tens of GB of VIRTUAL address space that reads as
+		// a "70GB leak" in Activity Monitor, and (b) has a startup race in
+		// FLLMTracker::PopTag (ProcessCommandLineInner) that intermittently crashes the
+		// client on launch. There is no ini switch and -noLLM still runs the racy path, so
+		// disable it at compile time. Takes effect on the NEXT client binary build.
+		GlobalDefinitions.Add("LLM_ENABLED_IN_CONFIG=0");
+
 		if (Target.Platform == UnrealTargetPlatform.Win64)
 		{
 			// UT4 is old (UE4.15-era) code with many MSVC warnings (C4458 shadow,

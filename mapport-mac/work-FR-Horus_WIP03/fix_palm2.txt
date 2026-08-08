@@ -1,0 +1,5 @@
+dup+save /Game/RecoveredMaps/MatFix/T_PalmTree_D ok=True
+dup+save /Game/RecoveredMaps/MatFix/T_BigNormal_N ok=True
+param BaseColor -> /Game/RecoveredMaps/MatFix/T_PalmTree_D.T_PalmTree_D
+param Normal -> /Game/RecoveredMaps/MatFix/T_BigNormal_N.T_BigNormal_N
+done

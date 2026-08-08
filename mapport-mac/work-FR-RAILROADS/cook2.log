@@ -1,0 +1,834 @@
+Opening shared memory
+Existing instance is the same age or newer
+LogCore: Display: Requested channels: 'cpu,gpu,frame,log,bookmark,screenshot,region'
+LogCsvProfiler: Display: Metadata set : platform="Mac"
+LogCsvProfiler: Display: Metadata set : config="Development"
+LogCsvProfiler: Display: Metadata set : buildversion="++UE5+Release-5.8-CL-55116800"
+LogTrace: Display: Control listening on port 1985
+LogCsvProfiler: Display: Metadata set : engineversion="5.8.0-55116800+++UE5+Release-5.8"
+LogCsvProfiler: Display: Metadata set : enginereleaseversion="5.8.0"
+LogCsvProfiler: Display: Metadata set : os="macOS 26.3 25D125"
+LogCsvProfiler: Display: Metadata set : cpu="Apple|Apple M1 Max"
+LogCsvProfiler: Display: Metadata set : pgoenabled="0"
+LogCsvProfiler: Display: Metadata set : pgoprofilingenabled="0"
+LogCsvProfiler: Display: Metadata set : ltoenabled="0"
+LogCsvProfiler: Display: Metadata set : asan="0"
+LogCsvProfiler: Display: Metadata set : mergedmodules="0"
+LogCsvProfiler: Display: Metadata set : compacttset="0"
+LogCsvProfiler: Display: Metadata set : commandline="" /Volumes/UE58/UnrealEngine/UnrealTournament/UnrealTournament.uproject -run=Cook -TargetPlatform=Mac -Map=/Game/RecoveredMaps/FR-RAILROADS+/Game/Maps/DM-Bairro/Materials/WoodPlanksOldBeat+/Game/Maps/DM-Rust/Assets/Meshes/SM_PalmTree_01 -iterate -unattended -nullrhi -stdout""
+LogCsvProfiler: Display: Metadata set : loginid="33d0a3de9b4101266a9b31b41451bc77"
+LogCsvProfiler: Display: Metadata set : llm="0"
+LogCsvProfiler: Display: Metadata set : zenstreaming="0"
+Setting up bundled DotNet SDK
+/Volumes/UE58/UnrealEngine/Engine/Binaries/ThirdParty/DotNet/10.0/mac-arm64
+Running dotnet Engine/Binaries/DotNET/UnrealBuildTool/UnrealBuildTool.dll -Mode=ValidatePlatforms -OutputSDKs -AllPlatforms -project=/Volumes/UE58/UnrealEngine/UnrealTournament/UnrealTournament.uproject -log=/Users/lucaspick/Library/Logs/Unreal Engine/UnrealTournamentEditor/AutoSDKInfo.txt -verbose -timestamps
+LogCsvProfiler: Display: Metadata set : systemresolution.resx="1280"
+LogCsvProfiler: Display: Metadata set : systemresolution.resy="720"
+WARNING: running from a case-sensitive file system, which Epic does not support on Mac. Continuing anyway (UE5-PORT); watch for assets that fail to load only on Mac.
+EditorErrors: Warning: Click to open file Found a deprecated ini section name in ../../Config/DefaultDeviceProfiles.ini. Search for [/Script/Engine.TextureLODSettings] and replace with [GlobalDefaults DeviceProfile]
+LogConfig: Warning: Found a deprecated ini section name in ../../Config/DefaultDeviceProfiles.ini. Search for [/Script/Engine.TextureLODSettings] and replace with [GlobalDefaults DeviceProfile]
+LogAudio: Display: Audio Device Manager not initializing due to all audio being disabled. If this is not intentional, please check command line arguments for "-nosound".
+LogAssetRegistry: Display: FindShardedCacheFiles: 1 via .ref, 0 via migration fallback, 1 total
+LogAssetRegistry: Display: CleanupOrphanedCacheFiles (PreLoad): 1 .ref files found, 1 referenced binaries
+LogAssetRegistry: Display: CleanupOrphanedCacheFiles: 1 total binaries, 1 referenced (kept), 0 old-style pre-migration (kept), 0 orphans deleted, 0 orphans locked (kept)
+LogAssetRegistry: Display: LoadCacheFiles: loading 1 cache files, memory-mapping=enabled
+Log file: /Users/lucaspick/Library/Logs/Unreal Engine/UnrealTournamentEditor/AutoSDKInfo.txt
+LogConfig: Display: Loading VulkanPC ini files took 0.06 seconds
+LogConfig: Display: Loading IOS ini files took 0.06 seconds
+LogConfig: Display: Loading Mac ini files took 0.06 seconds
+LogConfig: Display: Loading Unix ini files took 0.06 seconds
+LogConfig: Display: Loading TVOS ini files took 0.06 seconds
+LogConfig: Display: Loading LinuxArm64 ini files took 0.06 seconds
+LogConfig: Display: Loading Android ini files took 0.07 seconds
+LogConfig: Display: Loading VisionOS ini files took 0.02 seconds
+LogConfig: Display: Loading Windows ini files took 0.03 seconds
+LogConfig: Display: Loading Linux ini files took 0.03 seconds
+LogOnline: Warning: OSS: TryLoadSubsystemAndSetDefault: OnlineFactories does not contain [UT]
+LogOnline: Warning: OSS: OnlineSubsystemUT: StartupModule registered platform service [UT]
+##PlatformValidate: Win64 INVALID <UNKNOWN>
+##PlatformValidate: Mac VALID 26.1.1
+##PlatformValidate: IOS VALID 26.1.1
+##PlatformValidate: Android INVALID r27c
+##PlatformValidate: Linux INVALID <UNKNOWN>
+##PlatformValidate: LinuxArm64 INVALID <UNKNOWN>
+##PlatformValidate: TVOS VALID 26.1.1
+##PlatformValidate: VisionOS VALID 26.1.1
+Unable to find required SDK version 'MainVersion' for platform Win64. Check your SDK.json files
+Unable to find required SDK version 'MainVersion' for platform Linux. Check your SDK.json files
+Unable to find required SDK version 'MainVersion' for platform LinuxArm64. Check your SDK.json files
+Trace written to file /Volumes/UE58/UnrealEngine/Engine/Programs/UnrealBuildTool/Trace.uba with size 323b
+LogAssetRegistry: Display: Asset registry cache read as 218.5 MiB from ../../Intermediate/CachedAssetRegistry/CachedAssetRegistry_0_FB29F0F49F46BC7A6CB4FFA5FF8BB0BE.bin (memory-mapped=no, platform unsupported)
+LogAsyncCompilation: Display: MemorySharingInfo: UsedMemory=428971MiB, MaxMemoryAvailable=36864MiB
+2026-08-07 00:07:25.023 UnrealTournamentEditor[56803:11149284] [UE4] Shutdown handler: initialize.
+LogStreaming: Display: AsyncLoading2 - Created: Async Loading Thread: false, Async Post Load: false, Multithreaded: false
+[2026.08.07-05.07.25:111][  0]LogHAL: Display: Platform has ~ 32 GB [34359738368 / 34359738368 / 32], which maps to Largest [LargestMinGB=32, LargerMinGB=12, DefaultMinGB=8, SmallerMinGB=6, SmallestMinGB=0)
+[2026.08.07-05.07.25:112][  0]LogVirtualTexturing: Display: Recreating virtual texture pools.
+[2026.08.07-05.07.25:113][  0]LogCsvProfiler: Display: Metadata set : extradevelopmentmemorymb="0"
+[2026.08.07-05.07.25:113][  0]LogObj: Display: Attempting to load config data for Default__DownlinkBandwidthManagerConfig before the Class has been constructed/registered/linked (likely during module loading or early startup). This will result in the load silently failing and should be fixed.
+[2026.08.07-05.07.25:160][  0]LogTextureFormatASTC: Display: ASTCEnc version 5.0.1 library loaded
+[2026.08.07-05.07.25:160][  0]LogTextureFormatManager: Display: Loaded Base TextureFormat: TextureFormatASTC
+[2026.08.07-05.07.25:160][  0]LogTextureFormatManager: Display: Loaded Base TextureFormat: TextureFormatETC2
+[2026.08.07-05.07.25:160][  0]LogTextureFormatOodle: Display: Oodle Texture TFO init; latest sdk version = 2.9.16
+[2026.08.07-05.07.25:160][  0]LogTextureFormatOodle: Display: Oodle Texture loading DLL: liboo2texmac64.2.9.16.dylib
+[2026.08.07-05.07.25:168][  0]LogTextureFormatManager: Display: Loaded Base TextureFormat: TextureFormatOodle
+[2026.08.07-05.07.25:168][  0]LogTextureFormatManager: Display: Loaded Base TextureFormat: TextureFormatUncompressed
+[2026.08.07-05.07.25:229][  0]LogTargetPlatformManager: Display: Loaded TargetPlatform 'TVOS'
+[2026.08.07-05.07.25:229][  0]LogTargetPlatformManager: Display: Loaded TargetPlatform 'TVOSClient'
+[2026.08.07-05.07.25:237][  0]LogTargetPlatformManager: Display: Loaded TargetPlatform 'IOS'
+[2026.08.07-05.07.25:237][  0]LogTargetPlatformManager: Display: Loaded TargetPlatform 'IOSClient'
+[2026.08.07-05.07.25:259][  0]LogTargetPlatformManager: Display: Failed to SetupSDK for platform 'Android'
+[2026.08.07-05.07.25:274][  0]LogTargetPlatformManager: Display: Loaded TargetPlatform 'Mac'
+[2026.08.07-05.07.25:274][  0]LogTargetPlatformManager: Display: Loaded TargetPlatform 'MacEditor'
+[2026.08.07-05.07.25:274][  0]LogTargetPlatformManager: Display: Loaded TargetPlatform 'MacServer'
+[2026.08.07-05.07.25:274][  0]LogTargetPlatformManager: Display: Loaded TargetPlatform 'MacClient'
+[2026.08.07-05.07.25:304][  0]LogTargetPlatformManager: Display: Loaded TargetPlatform 'VisionOS'
+[2026.08.07-05.07.25:304][  0]LogTargetPlatformManager: Display: Loaded TargetPlatform 'VisionOSClient'
+[2026.08.07-05.07.25:304][  0]LogTargetPlatformManager: Display: Building Assets For Mac
+[2026.08.07-05.07.25:672][  0]LogObj: Display: Attempting to load config data for Default__SlateThemeManager before the Class has been constructed/registered/linked (likely during module loading or early startup). This will result in the load silently failing and should be fixed.
+[2026.08.07-05.07.25:797][  0]LogCsvProfiler: Display: Metadata set : verbatimrhiname="Null"
+[2026.08.07-05.07.25:797][  0]LogCsvProfiler: Display: Metadata set : rhiname="Null"
+[2026.08.07-05.07.25:797][  0]LogCsvProfiler: Display: Metadata set : rhifeaturelevel="SM6"
+[2026.08.07-05.07.25:797][  0]LogCsvProfiler: Display: Metadata set : shaderplatform="METAL_SM6"
+[2026.08.07-05.07.25:797][  0]LogCsvProfiler: Display: Metadata set : gpu=""
+[2026.08.07-05.07.25:797][  0]LogCsvProfiler: Display: Metadata set : gpudriver=""
+[2026.08.07-05.07.25:803][  0]LogDerivedDataCache: Warning: Configuring cache graph 'DerivedDataBackendGraph' in config section [DerivedDataBackendGraph] of the 'Engine' config is deprecated. Migrate the configuration to the [DerivedDataCacheGraphs] section of the 'Engine' config.
+[2026.08.07-05.07.25:803][  0]LogDerivedDataCache: Warning: The cache graph 'DerivedDataBackendGraph' contains cache store 'Root' of deprecated type 'KeyLength'.
+[2026.08.07-05.07.25:803][  0]LogDerivedDataCache: Warning: The cache graph 'DerivedDataBackendGraph' contains cache store 'AsyncPut' of deprecated type 'AsyncPut'.
+[2026.08.07-05.07.25:803][  0]LogDerivedDataCache: Warning: Configuring cache store 'Boot' in config section [DerivedDataBackendGraph] of the 'Engine' config is deprecated. Migrate the configuration to the [DerivedDataCacheStores] section of the 'Engine' config.
+[2026.08.07-05.07.25:803][  0]LogDerivedDataCache: Warning: Configuring cache store 'Pak' in config section [DerivedDataBackendGraph] of the 'Engine' config is deprecated. Migrate the configuration to the [DerivedDataCacheStores] section of the 'Engine' config.
+[2026.08.07-05.07.25:803][  0]LogDerivedDataCache: Warning: Configuring cache store 'EnginePak' in config section [DerivedDataBackendGraph] of the 'Engine' config is deprecated. Migrate the configuration to the [DerivedDataCacheStores] section of the 'Engine' config.
+[2026.08.07-05.07.25:803][  0]LogDerivedDataCache: Warning: Configuring cache store 'Local' in config section [DerivedDataBackendGraph] of the 'Engine' config is deprecated. Migrate the configuration to the [DerivedDataCacheStores] section of the 'Engine' config.
+[2026.08.07-05.07.25:826][  0]LogDerivedDataCache: Display: ../../../Engine/DerivedDataCache: Performance: Latency=0.00ms. RandomReadSpeed=109.91MBs, RandomWriteSpeed=64.86MBs. Assigned SpeedClass 'Local'
+[2026.08.07-05.07.25:826][  0]LogDerivedDataCache: Warning: Configuring cache store 'Shared' in config section [DerivedDataBackendGraph] of the 'Engine' config is deprecated. Migrate the configuration to the [DerivedDataCacheStores] section of the 'Engine' config.
+[2026.08.07-05.07.25:827][  0]LogUbaHorde: Display: UBA/Horde Configuration [Uba.Provider.Horde]: Not Enabled
+[2026.08.07-05.07.25:827][  0]LogShaderCompilers: Display: No distributed shader compiler controller found
+[2026.08.07-05.07.25:827][  0]LogShaderCompilers: Display: Using 7 local workers for shader compilation
+[2026.08.07-05.07.25:827][  0]LogShaderCompilers: Display: Compiling shader autogen file: ../../Intermediate/ShaderAutogen/METAL_SM6/AutogenShaderHeaders.ush
+[2026.08.07-05.07.25:827][  0]LogShaderCompilers: Display: Autogen file is unchanged, skipping write.
+[2026.08.07-05.07.26:469][  0]LogEditorDomain: Display: EditorDomain is Disabled
+[2026.08.07-05.07.26:471][  0]LogAssetRegistry: Display: AssetDataGatherer spent 0.001s loading caches from ../../Intermediate/CachedAssetRegistry.
+[2026.08.07-05.07.26:506][  0]LogCoreRedirects: Error: RedirectNameAndValues(/Script/Engine.EMaxConcurrentResolutionRule) found multiple conflicting value redirects, /Script/Engine.EMaxConcurrentResolutionRule and EMaxConcurrentResolutionRule!
+[2026.08.07-05.07.26:506][  0]LogCoreRedirects: Error: RedirectNameAndValues(/Script/Engine.EMaxConcurrentResolutionRule) found multiple conflicting value redirects, /Script/Engine.EMaxConcurrentResolutionRule and EMaxConcurrentResolutionRule!
+[2026.08.07-05.07.26:664][  0]LogDeviceProfileManager: Display: Deviceprofile LinuxArm64Editor not found.
+[2026.08.07-05.07.26:664][  0]LogDeviceProfileManager: Display: Deviceprofile LinuxArm64 not found.
+[2026.08.07-05.07.26:706][  0]LogCsvProfiler: Display: Metadata set : deviceprofile="MacEditor"
+[2026.08.07-05.07.26:708][  0]LogStreaming: Display: FlushAsyncLoading(1): 1 QueuedPackages, 0 AsyncPackages
+[2026.08.07-05.07.26:721][  0]LogTextureEncodingSettings: Display: Texture Encode Speed: Final (cook).
+[2026.08.07-05.07.26:721][  0]LogTextureEncodingSettings: Display: Oodle Texture Encode Speed settings: Fast: RDO Off Lambda=0, Effort=Normal Final: RDO Off Lambda=0, Effort=Normal
+[2026.08.07-05.07.26:721][  0]LogTextureEncodingSettings: Display: Shared linear texture encoding: Disabled
+[2026.08.07-05.07.26:725][  0]LogMeshReduction: Display: HLOD mesh reduction module (r.ProxyLODMeshReductionModule) set to "ProxyLODMeshReduction" which doesn't exist.
+[2026.08.07-05.07.26:734][  0]LogMeshReduction: Display: Using QuadricMeshReduction for automatic static mesh reduction
+[2026.08.07-05.07.26:734][  0]LogMeshReduction: Display: Using SkeletalMeshReduction for automatic skeletal mesh reduction
+[2026.08.07-05.07.26:734][  0]LogMeshReduction: Display: No automatic mesh merging module available
+[2026.08.07-05.07.26:734][  0]LogMeshReduction: Display: No distributed automatic mesh merging module available
+[2026.08.07-05.07.26:834][  0]LogShaderCompilers: Display: Compiling shader autogen file: ../../Intermediate/ShaderAutogen/METAL_SM5/AutogenShaderHeaders.ush
+[2026.08.07-05.07.26:834][  0]LogShaderCompilers: Display: Autogen file is unchanged, skipping write.
+[2026.08.07-05.07.26:834][  0]LogVirtualization: Display: VirtualizationSystem name found in ini file: None
+[2026.08.07-05.07.26:834][  0]LogVirtualization: Display: FNullVirtualizationSystem mounted, virtualization will be disabled
+[2026.08.07-05.07.26:976][  0]LogWorldPartition: Display: FWorldPartitionClassDescRegistry::Initialize started...
+[2026.08.07-05.07.26:978][  0]LogWorldPartition: Display: FWorldPartitionClassDescRegistry::Initialize took 1.326 ms
+[2026.08.07-05.07.27:695][  0]LogMetaSound: Display: MetaSound Page Target Initialized to 'Default'
+[2026.08.07-05.07.27:698][  0]LogAudio: Display: Registering Engine Module Parameter Interfaces...
+[2026.08.07-05.07.28:479][  0]LoadErrors: Warning: Linear color curves now accurately handle RGB values > 1. If you were relying on HSV clamping, please update RedHitFlash
+[2026.08.07-05.07.28:479][  0]LoadErrors: Warning: Linear color curves now accurately handle RGB values > 1. If you were relying on HSV clamping, please update GoldHitFlash
+[2026.08.07-05.07.28:480][  0]LoadErrors: Warning: Linear color curves now accurately handle RGB values > 1. If you were relying on HSV clamping, please update BlueHitFlash
+[2026.08.07-05.07.29:018][  0]LogBlueprint: Warning: [AssetLog] /Volumes/UE58/UnrealEngine/UnrealTournament/Content/RestrictedAssets/Blueprints/ArenaMutatorMenu.uasset: [Compiler] Input pin  SpawnEvenIfColliding  specifying non-default value no longer exists on node  SpawnActor UTMutator Weapon Arena . Please refresh node or reset pin to default value to remove pin.
+[2026.08.07-05.07.29:160][  0]LogConfig: Warning: FConfigCacheIni::LoadFile failed loading file as it was 0 size.  Filename was:  ../../Saved/Config/Mod.ini
+[2026.08.07-05.07.30:834][  0]LogAudioCaptureCore: Display: No Audio Capture implementations found. Audio input will be silent.
+[2026.08.07-05.07.30:835][  0]LogAudioCaptureCore: Display: No Audio Capture implementations found. Audio input will be silent.
+[2026.08.07-05.07.32:264][  0]LogToolsetRegistry: Display: Registering Toolset ToolsetRegistry.AgentSkillToolset
+[2026.08.07-05.07.32:315][  0]LogCsvProfiler: Display: Metadata set : largeworldcoordinates="1"
+[2026.08.07-05.07.32:316][  0]LogOnline: Warning: OSS: OnlineSubsystemUT initialized (master server: http://127.0.0.1:5000)
+[2026.08.07-05.07.32:316][  0]LogOnline: Warning: OSS: OnlineSubsystemUT: reloaded default subsystem (post engine init)
+[2026.08.07-05.07.32:336][  0]LogCsvProfiler: Display: Metadata set : raytracing="0"
+[2026.08.07-05.07.33:061][  0]LogCook: Display: CookProcessCount=1. CookMultiprocess is disabled and the cooker is running as a single process.
+[2026.08.07-05.07.33:061][  0]LogCook: Display: CookSettings for Memory:
+	MemoryMaxUsedVirtual 0MiB
+	MemoryMaxUsedPhysical 0MiB
+	MemoryMinFreeVirtual 2048MiB
+	MemoryMinFreePhysical 2048MiB
+	MemoryTriggerGCAtPressureLevel None
+	SoftGCMemoryUseTrigger disabled
+	SoftGCTimeBudgetTrigger enabled (0.05 budget, 30s min period)
+[2026.08.07-05.07.33:061][  0]LogCook: Display: SkipOnlyEditorOnly is enabled, unsolicited packages will not be cooked unless they are referenced from the cooked version of the instigator package.
+[2026.08.07-05.07.33:061][  0]LogCook: Display: ---- Pre Content Initialisation: End ----
+[2026.08.07-05.07.33:061][  0]LogCook: Display: ---- Post Content Initialisation: Start ----
+[2026.08.07-05.07.33:263][  0]LogEditorDomain: Display: Cycle detected in parents of class /Script/RigVMDeveloper.RigVMUnitNode. Allow flags for editordomain and incremental cooking will be invalid.
+[2026.08.07-05.07.33:270][  0]LogZenServiceInstance: Display: Launching zen utility '/Volumes/UE58/UnrealEngine/Engine/Binaries/Mac/zen service status'.
+[2026.08.07-05.07.33:377][  0]LogEditorDomain: Display: Failed to connect to ZenServer; EditorDomain oplog is unavailable.
+[2026.08.07-05.07.33:381][  0]LogCook: Display: Waiting for Asset Registry
+[2026.08.07-05.07.33:467][  0]LogAssetRegistry: Display: Starting OnFilesLoaded.Broadcast
+[2026.08.07-05.07.33:476][  0]LogAssetRegistry: Display: Completed OnFilesLoaded.Broadcast: 0.009s
+[2026.08.07-05.07.35:039][  0]LogAssetRegistry: Display: Asset registry cache written as 218.5 MiB to ../../Intermediate/CachedAssetRegistry/CachedAssetRegistry_*.ref
+[2026.08.07-05.07.35:039][  0]LogAssetRegistry: Display: CleanupOrphanedCacheFiles (PostWrite): 1 .ref files found, 1 referenced binaries
+[2026.08.07-05.07.35:043][  0]LogAssetRegistry: Display:   CachedAssetRegistry_0_FB29F0F49F46BC7A6CB4FFA5FF8BB0BE.bin: deleted (orphaned, unreferenced by any .ref)
+[2026.08.07-05.07.35:043][  0]LogAssetRegistry: Display: CleanupOrphanedCacheFiles: 2 total binaries, 1 referenced (kept), 0 old-style pre-migration (kept), 1 orphans deleted, 0 orphans locked (kept)
+[2026.08.07-05.07.35:046][  0]LogAssetRegistry: Display: CleanupOrphanedCacheFiles (PostWrite): 1 .ref files found, 1 referenced binaries
+[2026.08.07-05.07.35:046][  0]LogAssetRegistry: Display: CleanupOrphanedCacheFiles: 1 total binaries, 1 referenced (kept), 0 old-style pre-migration (kept), 0 orphans deleted, 0 orphans locked (kept)
+[2026.08.07-05.07.35:046][  0]LogCook: Display: INCREMENTAL COOK DEPENDENCIES: Disabled. Incremental Cook Dependencies are disabled because the cooker is not using ZenStore, and we do not yet support storage of Incremental Cook dependency data with loose cooked packages. Falling back to legacy iterative cook mode.
+[2026.08.07-05.07.35:052][  0]LogCook: Display: CalculateGlobalDependenciesHash(Mac):
+[2026.08.07-05.07.35:052][  0]LogCook: Display: 	FGuid CookIncrementalVersion = ffa12fdc-c822-1fe2-7757-627a12f1d3a7
+[2026.08.07-05.07.35:052][  0]LogCook: Display: 	[Editor]:CookSettings.ProjectCookIncrementalVersion = 00000000-0000-0000-0000-000000000000
+[2026.08.07-05.07.35:052][  0]LogCook: Display: 	[Engine]:Core.System.CanStripEditorOnlyExportsAndImports = True
+[2026.08.07-05.07.35:052][  0]LogCook: Display: 	[Engine]:Core.System.CanSkipEditorReferencedPackagesWhenCooking = False
+[2026.08.07-05.07.35:052][  0]LogCook: Display: 	CanUseUnversionedPropertySerialization = True
+[2026.08.07-05.07.35:052][  0]LogCook: Display: 	[Editor]:CookSettings.AutomaticOptionalInclusionAssetType = /Script/Niagara.NiagaraScript, /Script/Niagara.NiagaraEmitter, /Script/Niagara.NiagaraSystem, /Script/NiagaraEditor.NiagaraParameterDefinitions, /Script/Niagara.NiagaraEffectType, /Script/Niagara.NiagaraValidationRuleSet, /Script/OptimusCore.OptimusDeformer
+[2026.08.07-05.07.35:052][  0]LogCook: Display: 	IsCookFlagSet(ECookInitializationFlags::Unversioned) = False
+[2026.08.07-05.07.35:054][  0]LogCook: Display: 	FCoreRedirects::AppendHashOfGlobalRedirects = 887f466498cd988ed1799e289cb1f9024bee51fed36277c432d4093f810565e3
+[2026.08.07-05.07.35:054][  0]LogCook: Display: 	GlobalDependenciesHash(Mac) = 35794fd7f42727bf95b9e25b0626338a3702d8b53bc87fa361b6b450702cbba3
+[2026.08.07-05.07.35:099][  0]LogCook: Display: INCREMENTAL COOK: -legacyiterative was specified and global settings are still valid. Keeping previously cooked packages for platform Mac and cooking only packages that have been modified.
+[2026.08.07-05.07.35:165][  0]LogCook: Display: Populating cooked package(s) from LooseCookedPackageWriter package store on platform 'Mac'
+[2026.08.07-05.07.35:271][  0]LogCook: Display: Found 0 cooked package(s) in package store.
+[2026.08.07-05.07.35:271][  0]LogCook: Display: Keeping 8295. Recooking 0. Removing 0. 0 generated packages to be evaluated for legacyiterative skipping later.
+[2026.08.07-05.07.35:272][  0]LogCook: Display: Sandbox cleanup took 0.172 seconds for platforms Mac
+[2026.08.07-05.07.35:272][  0]LogCook: Display: Compiling global changed shaders for platform 'Mac'
+[2026.08.07-05.07.43:555][  0]LogCook: Warning: Unable to find package for cooking /Game/Maps/DM-Rust/Assets/Meshes/SM_PalmTree_01. Instigator: { CommandLinePackage }.
+[2026.08.07-05.07.43:555][  0]LogCook: Warning: Unable to find package for cooking /Game/Maps/DM-Bairro/Materials/WoodPlanksOldBeat. Instigator: { CommandLinePackage }.
+[2026.08.07-05.07.43:555][  0]LogCook: Display: Discovering localized assets for cultures: en
+[2026.08.07-05.07.43:557][  0]LogCook: Display: Found 0 localized assets
+[2026.08.07-05.07.43:557][  0]LogCook: Display: ---- Post Content Initialisation: End ----
+[2026.08.07-05.07.43:557][  0]LogCook: Display: Cooked packages 8571 Packages Remain 4683 Total 13254
+[2026.08.07-05.07.43:557][  0]LogCook: Display: Cook Diagnostics: OpenFileHandles=184, VirtualMemory=431991MiB, VirtualMemoryAvailable=16829MiB
+[2026.08.07-05.07.43:562][  0]LogCook: Display: Package /Game/RestrictedAssets/Pickups/Powerups/Vengeance/VengeanceCharEffect has a dependency on package /Game/EpicInternal/Cosmetic_Items/Halloween2015/Pumpkin_Head/P_HalloweenFire which does not exist.
+[2026.08.07-05.07.43:562][  0]LogCook: Display: Package /Game/RestrictedAssets/Pickups/Powerups/Vengeance/SM_Vengeance has a dependency on package /Game/EpicInternal/Cosmetic_Items/Halloween2015/Horns/M_Horns03 which does not exist.
+[2026.08.07-05.07.43:562][  0]LogCook: Display: Package /Game/RestrictedAssets/Pickups/Powerups/Vengeance/P_VengeanceFire has a dependency on package /Game/EpicInternal/Cosmetic_Items/Halloween2015/Pumpkin_Head/M_Fire_Trail which does not exist.
+[2026.08.07-05.07.43:562][  0]LogCook: Display: Package /Game/RestrictedAssets/Pickups/Powerups/Vengeance/P_VengeanceFire has a dependency on package /Game/EpicInternal/Cosmetic_Items/Halloween2015/Pumpkin_Head/M_Fireball_SubUV which does not exist.
+[2026.08.07-05.07.43:562][  0]LogCook: Display: Package /Game/RestrictedAssets/Pickups/Powerups/Assets/M_Invis_Skin_Monster has a dependency on package /Game/EpicInternal/Cosmetic_Items/Halloween2015/Horns/GenericNoise which does not exist.
+[2026.08.07-05.07.43:562][  0]LogCook: Display: Package /Game/RestrictedAssets/Pickups/Powerups/BP_Berserk_Short has a dependency on package /Game/RestrictedAssets/Pickups/Powerups/PickupPreSpawnEffect which does not exist.
+[2026.08.07-05.07.43:562][  0]LogCook: Display: Package /Game/RestrictedAssets/Pickups/Powerups/BP_Berserk_RCTF has a dependency on package /Game/RestrictedAssets/Pickups/Powerups/PickupPreSpawnEffect which does not exist.
+[2026.08.07-05.07.43:562][  0]LogCook: Display: Package /Game/RestrictedAssets/Monsters/Sniper has a dependency on package /Game/EpicInternal/Teams/IronSkull/Char_Garog/SkaarjMale01 which does not exist.
+[2026.08.07-05.07.43:562][  0]LogCook: Display: Package /Game/RestrictedAssets/Monsters/SilverSkaarj has a dependency on package /Game/EpicInternal/Teams/IronSkull/Char_Garog/SkaarjMale01 which does not exist.
+[2026.08.07-05.07.43:562][  0]LogCook: Display: Package /Game/RestrictedAssets/Monsters/Bobodemon has a dependency on package /Game/EpicInternal/PK/BobDemon/bobdemon which does not exist.
+[2026.08.07-05.07.43:562][  0]LogCook: Display: Package /Game/RestrictedAssets/Monsters/Bobodemon has a dependency on package /Game/EpicInternal/PK/BobDemon/bobdemon_AnimBP which does not exist.
+[2026.08.07-05.07.43:562][  0]LogCook: Display: Package /Game/RestrictedAssets/Monsters/SilverSkaarjBoots has a dependency on package /Game/EpicInternal/Teams/IronSkull/Char_Garog/SkaarjMale01 which does not exist.
+[2026.08.07-05.07.43:562][  0]LogCook: Display: Package /Game/RestrictedAssets/Weapons/LightningRifle/Material/Material_Custom_Decal/M_LightingGun_Custom_Decal_Inst_Inst has a dependency on package /Game/RestrictedAssets/Weapons/LightningRifle/Material/Material_ThirdPerson/Material_ThirdPerson_Custom/M_LightingGun_Custom_Decal_3P_Inst which does not exist.
+[2026.08.07-05.07.43:562][  0]LogCook: Display: Package /Game/RestrictedAssets/Weapons/LightningRifle/Meshes/SK_LightingGun has a dependency on package /Game/EpicInternal/Developers/JamesKincaid/LightingGun/ChainTest/Trinket which does not exist.
+[2026.08.07-05.07.43:563][  0]LogCook: Display: Package /Game/RestrictedAssets/ProfileItems/ThundercrashMale05 has a dependency on package /Game/EpicInternal/Teams/ThunderCrash/TC_Male05 which does not exist.
+[2026.08.07-05.07.43:563][  0]LogCook: Display: Package /Game/RestrictedAssets/ProfileItems/NanoblackHelmGreen has a dependency on package /Game/EpicInternal/Teams/BlackLegion/CosmeticItems/BL_EnergyHelm/BP_BL_NanoblakHelm01 which does not exist.
+[2026.08.07-05.07.43:563][  0]LogCook: Display: Package /Game/RestrictedAssets/ProfileItems/BeanieWhite has a dependency on package /Game/EpicInternal/Teams/BlackLegion/CosmeticItems/BL_Beanie/BP_BeanieWhite which does not exist.
+[2026.08.07-05.07.43:563][  0]LogCook: Display: Package /Game/RestrictedAssets/ProfileItems/ThundercrashSunglasses has a dependency on package /Game/EpicInternal/Teams/ThunderCrash/CosmeticItems/TC_Sunglasses/BP_Sunglasses02 which does not exist.
+[2026.08.07-05.07.43:563][  0]LogCook: Display: Package /Game/RestrictedAssets/ProfileItems/NecrisHelm01 has a dependency on package /Game/EpicInternal/Teams/BlackLegion/CosmeticItems/BL_Helmet/BP_NecrisHelm01 which does not exist.
+[2026.08.07-05.07.43:563][  0]LogCook: Display: Package /Game/RestrictedAssets/ProfileItems/NecrisMale01 has a dependency on package /Game/EpicInternal/Teams/BlackLegion/NecrisMale which does not exist.
+[2026.08.07-05.07.43:563][  0]LogCook: Display: Package /Game/RestrictedAssets/ProfileItems/NecrisFemale02 has a dependency on package /Game/EpicInternal/Teams/BlackLegion/NecrisFemale02 which does not exist.
+[2026.08.07-05.07.43:563][  0]LogCook: Display: Package /Game/RestrictedAssets/ProfileItems/EliteAssassinHelm has a dependency on package /Game/EpicInternal/Teams/ThunderCrash/CosmeticItems/TC_EliteAssassin/BP_TC_EliteAssassin which does not exist.
+[2026.08.07-05.07.43:563][  0]LogCook: Display: Package /Game/RestrictedAssets/ProfileItems/HockeyMask has a dependency on package /Game/EpicInternal/Teams/ThunderCrash/CosmeticItems/TC_HockeyMask/BP_TC_HockeyMask which does not exist.
+[2026.08.07-05.07.43:563][  0]LogCook: Display: Package /Game/RestrictedAssets/ProfileItems/ThundercrashMale03 has a dependency on package /Game/EpicInternal/Teams/ThunderCrash/TC_Male03 which does not exist.
+[2026.08.07-05.07.43:563][  0]LogCook: Display: Package /Game/RestrictedAssets/ProfileItems/HockeyMask02 has a dependency on package /Game/EpicInternal/Teams/ThunderCrash/CosmeticItems/TC_HockeyMask/BP_TC_HockeyMask2 which does not exist.
+[2026.08.07-05.07.43:563][  0]LogCook: Display: Package /Game/RestrictedAssets/ProfileItems/SkaarjMale01 has a dependency on package /Game/EpicInternal/Teams/IronSkull/Char_Garog/SkaarjMale01 which does not exist.
+[2026.08.07-05.07.43:563][  0]LogCook: Display: Package /Game/RestrictedAssets/ProfileItems/ThundercrashMale01 has a dependency on package /Game/EpicInternal/Teams/ThunderCrash/TC_Male01 which does not exist.
+[2026.08.07-05.07.43:563][  0]LogCook: Display: Package /Game/RestrictedAssets/ProfileItems/ThundercrashBeret has a dependency on package /Game/EpicInternal/Teams/ThunderCrash/CosmeticItems/TC_Beret/BP_TC_Beret which does not exist.
+[2026.08.07-05.07.43:563][  0]LogCook: Display: Package /Game/RestrictedAssets/ProfileItems/NanoblackHelmBlack has a dependency on package /Game/EpicInternal/Teams/BlackLegion/CosmeticItems/BL_EnergyHelm/BP_BL_NanoblakHelm02 which does not exist.
+[2026.08.07-05.07.43:563][  0]LogCook: Display: Package /Game/RestrictedAssets/ProfileItems/BeanieBlack has a dependency on package /Game/EpicInternal/Teams/BlackLegion/CosmeticItems/BL_Beanie/BP_BeanieBlack which does not exist.
+[2026.08.07-05.07.43:563][  0]LogCook: Display: Package /Game/RestrictedAssets/ProfileItems/PhayderStealthHelm has a dependency on package /Game/EpicInternal/Teams/BlackLegion/CosmeticItems/BL_StealthHelm/blueprints/PhayderStealth250R which does not exist.
+[2026.08.07-05.07.43:563][  0]LogCook: Display: Package /Game/RestrictedAssets/ProfileItems/Sunglasses has a dependency on package /Game/EpicInternal/Teams/ThunderCrash/CosmeticItems/TC_Sunglasses/BP_Sunglasses01 which does not exist.
+[2026.08.07-05.07.43:563][  0]LogCook: Display: Package /Game/RestrictedAssets/ProfileItems/NecrisHelm02 has a dependency on package /Game/EpicInternal/Teams/BlackLegion/CosmeticItems/BL_Helmet/BP_NecrisHelm02 which does not exist.
+[2026.08.07-05.07.43:563][  0]LogCook: Display: Package /Game/RestrictedAssets/ProfileItems/ThundercrashBeanieGreen has a dependency on package /Game/EpicInternal/Teams/ThunderCrash/CosmeticItems/TC_Beanie/BP_TCBeanieGreen which does not exist.
+[2026.08.07-05.07.43:563][  0]LogCook: Display: Package /Game/RestrictedAssets/ProfileItems/ThundercrashMale02 has a dependency on package /Game/EpicInternal/Teams/ThunderCrash/TC_Male02 which does not exist.
+[2026.08.07-05.07.43:563][  0]LogCook: Display: Package /Game/RestrictedAssets/ProfileItems/SkaarjMale02 has a dependency on package /Game/EpicInternal/Teams/IronSkull/Char_Garog/SkaarjMale02 which does not exist.
+[2026.08.07-05.07.43:563][  0]LogCook: Display: Package /Game/RestrictedAssets/ProfileItems/EnergyHelm has a dependency on package /Game/EpicInternal/Teams/BlackLegion/CosmeticItems/BL_EnergyHelm/NecrisEnergyHat which does not exist.
+[2026.08.07-05.07.43:563][  0]LogCook: Display: Package /Game/RestrictedAssets/ProfileItems/Infiltrator has a dependency on package /Game/EpicInternal/Teams/BlackLegion/CosmeticItems/Infiltrator/BP_Infiltrator which does not exist.
+[2026.08.07-05.07.43:563][  0]LogCook: Display: Package /Game/RestrictedAssets/ProfileItems/BeanieGrey has a dependency on package /Game/EpicInternal/Teams/BlackLegion/CosmeticItems/BL_Beanie/BP_BeanieGrey which does not exist.
+[2026.08.07-05.07.43:563][  0]LogCook: Display: Package /Game/RestrictedAssets/ProfileItems/ThundercrashBeanieWhite has a dependency on package /Game/EpicInternal/Teams/ThunderCrash/CosmeticItems/TC_Beanie/BP_TCBeanieWhite which does not exist.
+[2026.08.07-05.07.43:563][  0]LogCook: Display: Package /Game/RestrictedAssets/ProfileItems/NecrisMale04 has a dependency on package /Game/EpicInternal/Teams/BlackLegion/NecrisMale04 which does not exist.
+[2026.08.07-05.07.43:563][  0]LogCook: Display: Package /Game/RestrictedAssets/ProfileItems/ThundercrashBeanieRed has a dependency on package /Game/EpicInternal/Teams/ThunderCrash/CosmeticItems/TC_Beanie/BP_TCBeanieRed which does not exist.
+[2026.08.07-05.07.43:563][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/Base/Animation/3p/Taunts/Hands_Empty/PK_Special/SuhDude_Montage has a dependency on package /Game/EpicInternal/PK/SuhDude/AnimNotify_SpawnDecal which does not exist.
+[2026.08.07-05.07.43:563][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/Base/Animation/3p/Taunts/Hands_Empty/PK_Special/SuhDude_Montage has a dependency on package /Game/EpicInternal/PK/M_BobbingIntensifiesBlue which does not exist.
+[2026.08.07-05.07.43:563][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/Base/Animation/3p/Taunts/Hands_Empty/PK_Special/SuhDude_Montage has a dependency on package /Game/EpicInternal/PK/M_BobbingIntensifiesRed which does not exist.
+[2026.08.07-05.07.43:563][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/Base/Animation/3p/Taunts/Hands_Empty/PK_Special/SuhDude_Montage has a dependency on package /Game/EpicInternal/PK/SuhDude/A_SuhDude_Cue which does not exist.
+[2026.08.07-05.07.43:563][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/Base/Animation/3p/Taunts/Hands_Empty/PK_Special/MakeItRain has a dependency on package /Game/EpicInternal/PK/MakeItRain/PS_MakeItRain which does not exist.
+[2026.08.07-05.07.43:563][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/Base/Animation/3p/Taunts/Hands_Empty/PK_Special/GetGood_Montage has a dependency on package /Game/EpicInternal/PK/GetGood/BobLifePS which does not exist.
+[2026.08.07-05.07.43:563][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/Base/Animation/3p/Taunts/Hands_Empty/PK_Special/GetGood_Montage has a dependency on package /Game/EpicInternal/PK/GetGood/clap which does not exist.
+[2026.08.07-05.07.43:563][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/Base/Animation/3p/Taunts/Hands_Empty/PK_Special/GetGood_Montage has a dependency on package /Game/EpicInternal/PK/GetGood/EZGamePS which does not exist.
+[2026.08.07-05.07.43:563][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/Base/Animation/3p/Taunts/Hands_Empty/PK_Special/GetGood_Montage has a dependency on package /Game/EpicInternal/PK/GetGood/EZLifePS which does not exist.
+[2026.08.07-05.07.43:563][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/Base/Animation/3p/Taunts/Hands_Empty/PK_Special/GetGood_Montage has a dependency on package /Game/EpicInternal/PK/GetGood/GetGoodPS which does not exist.
+[2026.08.07-05.07.43:563][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/Base/Animation/3p/Taunts/Hands_Empty/PK_Special/GetGood_Montage has a dependency on package /Game/EpicInternal/PK/GetGood/PlayRandomParticle which does not exist.
+[2026.08.07-05.07.43:563][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/Base/Animation/3p/Taunts/Hands_Empty/PK_Special/Clap has a dependency on package /Game/EpicInternal/PK/SlowClap/singleclap_Cue which does not exist.
+[2026.08.07-05.07.43:563][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/Base/Animation/3p/Taunts/Hands_Empty/PK_Special/Cough has a dependency on package /Game/EpicInternal/PK/VapeNation/Cough03_Cue which does not exist.
+[2026.08.07-05.07.43:563][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/Base/Animation/3p/Taunts/Hands_Empty/PK_Special/Cough has a dependency on package /Game/EpicInternal/PK/VapeNation/P_SteamFissureWarning which does not exist.
+[2026.08.07-05.07.43:563][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/Base/Animation/3p/Taunts/Hands_Empty/PK_Special/CantHearYou_Montage has a dependency on package /Game/EpicInternal/PK/SuhDude/AnimNotify_SpawnDecal which does not exist.
+[2026.08.07-05.07.43:563][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/Base/Animation/3p/Taunts/Hands_Empty/PK_Special/CantHearYou_Montage has a dependency on package /Game/EpicInternal/PK/CantHearYou/slowniceshot_Cue which does not exist.
+[2026.08.07-05.07.43:563][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/Base/Animation/3p/Taunts/Hands_Empty/PK_Special/CantHearYou_Montage has a dependency on package /Game/EpicInternal/PK/M_NiceShot_Blue which does not exist.
+[2026.08.07-05.07.43:563][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/Base/Animation/3p/Taunts/Hands_Empty/PK_Special/CantHearYou_Montage has a dependency on package /Game/EpicInternal/PK/MI_NiceShot_Red which does not exist.
+[2026.08.07-05.07.43:563][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/Base/Animation/3p/Taunts/Hands_Empty/PK_Special/DroneLife_Montage has a dependency on package /Game/EpicInternal/PK/DroneLife/DroneSound_Cue which does not exist.
+[2026.08.07-05.07.43:563][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/Base/Animation/3p/Taunts/Hands_Empty/PK_Special/DroneLife_Montage has a dependency on package /Game/EpicInternal/PK/DroneLife/P_Face_DroneFire which does not exist.
+[2026.08.07-05.07.43:563][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/Base/Animation/3p/Taunts/Hands_Empty/PK_Special/Basketball has a dependency on package /Game/EpicInternal/PK/Basketball/AnimNotify_ThrowWeapon which does not exist.
+[2026.08.07-05.07.43:563][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/Base/Animation/3p/Taunts/Hands_Empty/PK_Special/Worship_Montage has a dependency on package /Game/EpicInternal/PK/BobWorship/PS_BobSummoning which does not exist.
+[2026.08.07-05.07.43:563][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/Base/Animation/3p/Taunts/Hands_Empty/PK_Special/Worship_Montage has a dependency on package /Game/EpicInternal/PK/BobWorship/PS_WorshipSmoke which does not exist.
+[2026.08.07-05.07.43:563][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/Base/Animation/3p/Taunts/Hands_Empty/PK_Special/DroneLife_Montage_GroupTaunt has a dependency on package /Game/EpicInternal/PK/DroneLife/DroneSound_Cue which does not exist.
+[2026.08.07-05.07.43:563][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/Base/Animation/3p/Taunts/Hands_Empty/PK_Special/Basketball_Montage_GroupTaunt has a dependency on package /Game/EpicInternal/PK/Basketball/AirHorn01 which does not exist.
+[2026.08.07-05.07.43:563][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/Base/Animation/3p/Taunts/Hands_Empty/PK_Special/Basketball_Montage_GroupTaunt has a dependency on package /Game/EpicInternal/PK/RealBob/BobStream which does not exist.
+[2026.08.07-05.07.43:563][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/Base/Animation/3p/Taunts/Hands_Empty/PK_Special/Basketball_Montage has a dependency on package /Game/EpicInternal/PK/Basketball/AirHorn01 which does not exist.
+[2026.08.07-05.07.43:563][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/Base/Animation/3p/Taunts/Hands_Empty/PK_Special/Basketball_Montage has a dependency on package /Game/EpicInternal/PK/M_BlueTeamDecal which does not exist.
+[2026.08.07-05.07.43:563][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/Base/Animation/3p/Taunts/Hands_Empty/PK_Special/Basketball_Montage has a dependency on package /Game/EpicInternal/PK/M_RedTeamDecal which does not exist.
+[2026.08.07-05.07.43:563][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/Base/Animation/3p/Taunts/Hands_Empty/PK_Special/Basketball_Montage has a dependency on package /Game/EpicInternal/PK/SuhDude/AnimNotify_SpawnDecal which does not exist.
+[2026.08.07-05.07.43:564][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/BlackLegion/CosmeticItems/BL_StealthHelm/blueprints/PhayderStealth250R_Leader has a dependency on package /Game/EpicInternal/Teams/BlackLegion/CosmeticItems/BL_StealthHelm/blueprints/PhayderStealth250R_Leader which does not exist.
+[2026.08.07-05.07.43:564][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/BlackLegion/CosmeticItems/BL_StealthHelm/blueprints/PhayderStealth250R has a dependency on package /Game/EpicInternal/Teams/BlackLegion/CosmeticItems/BL_StealthHelm/blueprints/PhayderStealth250R which does not exist.
+[2026.08.07-05.07.43:564][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/BlackLegion/CosmeticItems/BL_StealthHelm/materials/PhayderStealth_250R_d_Mat has a dependency on package /Game/EpicInternal/Teams/BlackLegion/CosmeticItems/BL_StealthHelm/materials/PhayderStealth_250R_d_Mat which does not exist.
+[2026.08.07-05.07.43:564][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/BlackLegion/CosmeticItems/BL_StealthHelm/materials/PhayderStealth_250R_d_Mat_Inst has a dependency on package /Game/EpicInternal/Teams/BlackLegion/CosmeticItems/BL_StealthHelm/materials/PhayderStealth_250R_d_Mat_Inst which does not exist.
+[2026.08.07-05.07.43:564][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/BlackLegion/CosmeticItems/BL_StealthHelm/materials/PhayderStealth_250R_d_Mat_Inst_Leader has a dependency on package /Game/EpicInternal/Teams/BlackLegion/CosmeticItems/BL_StealthHelm/materials/PhayderStealth_250R_d_Mat_Inst_Leader which does not exist.
+[2026.08.07-05.07.43:564][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/BlackLegion/CosmeticItems/BL_StealthHelm/textures/PhayderStealth_250R_n has a dependency on package /Game/EpicInternal/Teams/BlackLegion/CosmeticItems/BL_StealthHelm/textures/PhayderStealth_250R_n which does not exist.
+[2026.08.07-05.07.43:564][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/BlackLegion/CosmeticItems/BL_StealthHelm/textures/PhayderStealth_250R_m2 has a dependency on package /Game/EpicInternal/Teams/BlackLegion/CosmeticItems/BL_StealthHelm/textures/PhayderStealth_250R_m2 which does not exist.
+[2026.08.07-05.07.43:564][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/BlackLegion/CosmeticItems/BL_StealthHelm/textures/PhayderStealth_250R_m1 has a dependency on package /Game/EpicInternal/Teams/BlackLegion/CosmeticItems/BL_StealthHelm/textures/PhayderStealth_250R_m1 which does not exist.
+[2026.08.07-05.07.43:564][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/BlackLegion/CosmeticItems/BL_StealthHelm/mesh/PStealth250R has a dependency on package /Game/EpicInternal/Teams/BlackLegion/CosmeticItems/BL_StealthHelm/mesh/PStealth250R which does not exist.
+[2026.08.07-05.07.43:564][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/ThunderCrash/CosmeticItems/TC_AssaultHelmet/T_TC_AssaultHelm_D03 has a dependency on package /Game/EpicInternal/Teams/ThunderCrash/CosmeticItems/TC_AssaultHelmet/T_TC_AssaultHelm_D03 which does not exist.
+[2026.08.07-05.07.43:564][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/ThunderCrash/CosmeticItems/TC_AssaultHelmet/T_TC_AssaultHelm_Mask has a dependency on package /Game/EpicInternal/Teams/ThunderCrash/CosmeticItems/TC_AssaultHelmet/T_TC_AssaultHelm_Mask which does not exist.
+[2026.08.07-05.07.43:564][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/ThunderCrash/CosmeticItems/TC_AssaultHelmet/T_TC_AssaultHelm_D01 has a dependency on package /Game/EpicInternal/Teams/ThunderCrash/CosmeticItems/TC_AssaultHelmet/T_TC_AssaultHelm_D01 which does not exist.
+[2026.08.07-05.07.43:564][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/ThunderCrash/CosmeticItems/TC_AssaultHelmet/T_TC_AssaultHelm_D04 has a dependency on package /Game/EpicInternal/Teams/ThunderCrash/CosmeticItems/TC_AssaultHelmet/T_TC_AssaultHelm_D04 which does not exist.
+[2026.08.07-05.07.43:564][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/ThunderCrash/CosmeticItems/TC_EliteAssassin/SM_TC_EliteAssassin has a dependency on package /Game/EpicInternal/Teams/ThunderCrash/CosmeticItems/TC_EliteAssassin/SM_TC_EliteAssassin which does not exist.
+[2026.08.07-05.07.43:564][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/ThunderCrash/CosmeticItems/TC_EliteAssassin/M_TC_EliteAssassin01 has a dependency on package /Game/EpicInternal/Teams/ThunderCrash/CosmeticItems/TC_EliteAssassin/M_TC_EliteAssassin01 which does not exist.
+[2026.08.07-05.07.43:564][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/ThunderCrash/CosmeticItems/TC_EliteAssassin/T_TC_EliteAssassin_N has a dependency on package /Game/EpicInternal/Teams/ThunderCrash/CosmeticItems/TC_EliteAssassin/T_TC_EliteAssassin_N which does not exist.
+[2026.08.07-05.07.43:564][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/ThunderCrash/CosmeticItems/TC_Sunglasses/BP_Sunglasses01 has a dependency on package /Game/EpicInternal/Teams/ThunderCrash/CosmeticItems/TC_Sunglasses/BP_Sunglasses01 which does not exist.
+[2026.08.07-05.07.43:564][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/ThunderCrash/CosmeticItems/TC_EliteAssassin/T_TC_EliteAssassin_Mask has a dependency on package /Game/EpicInternal/Teams/ThunderCrash/CosmeticItems/TC_EliteAssassin/T_TC_EliteAssassin_Mask which does not exist.
+[2026.08.07-05.07.43:564][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/ThunderCrash/CosmeticItems/TC_EliteAssassin/BP_TC_EliteAssassin has a dependency on package /Game/EpicInternal/Teams/ThunderCrash/CosmeticItems/TC_EliteAssassin/BP_TC_EliteAssassin which does not exist.
+[2026.08.07-05.07.43:564][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/ThunderCrash/CosmeticItems/TC_Sunglasses/M_Sunglasses02 has a dependency on package /Game/EpicInternal/Teams/ThunderCrash/CosmeticItems/TC_Sunglasses/M_Sunglasses02 which does not exist.
+[2026.08.07-05.07.43:564][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/ThunderCrash/CosmeticItems/TC_EliteAssassin/T_TC_EliteAssassin_D has a dependency on package /Game/EpicInternal/Teams/ThunderCrash/CosmeticItems/TC_EliteAssassin/T_TC_EliteAssassin_D which does not exist.
+[2026.08.07-05.07.43:564][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/ThunderCrash/CosmeticItems/TC_Sunglasses/BP_Sunglasses02 has a dependency on package /Game/EpicInternal/Teams/ThunderCrash/CosmeticItems/TC_Sunglasses/BP_Sunglasses02 which does not exist.
+[2026.08.07-05.07.43:564][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/ThunderCrash/CosmeticItems/TC_Sunglasses/T_TC_GlassesWhite has a dependency on package /Game/EpicInternal/Teams/ThunderCrash/CosmeticItems/TC_Sunglasses/T_TC_GlassesWhite which does not exist.
+[2026.08.07-05.07.43:564][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/ThunderCrash/CosmeticItems/TC_AssaultHelmet/SM_TC_AssaultHelm01 has a dependency on package /Game/EpicInternal/Teams/ThunderCrash/CosmeticItems/TC_AssaultHelmet/SM_TC_AssaultHelm01 which does not exist.
+[2026.08.07-05.07.43:564][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/ThunderCrash/CosmeticItems/TC_EliteAssassin/M_TC_EliteAssassin02 has a dependency on package /Game/EpicInternal/Teams/ThunderCrash/CosmeticItems/TC_EliteAssassin/M_TC_EliteAssassin02 which does not exist.
+[2026.08.07-05.07.43:564][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/ThunderCrash/CosmeticItems/TC_Sunglasses/SM_SunglassesPete has a dependency on package /Game/EpicInternal/Teams/ThunderCrash/CosmeticItems/TC_Sunglasses/SM_SunglassesPete which does not exist.
+[2026.08.07-05.07.43:564][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/ThunderCrash/CosmeticItems/TC_AssaultHelmet/M_TC_AssaultHelm01 has a dependency on package /Game/EpicInternal/Teams/ThunderCrash/CosmeticItems/TC_AssaultHelmet/M_TC_AssaultHelm01 which does not exist.
+[2026.08.07-05.07.43:564][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/ThunderCrash/CosmeticItems/TC_AssaultHelmet/T_TC_AssaultHelm_N has a dependency on package /Game/EpicInternal/Teams/ThunderCrash/CosmeticItems/TC_AssaultHelmet/T_TC_AssaultHelm_N which does not exist.
+[2026.08.07-05.07.43:564][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/ThunderCrash/CosmeticItems/TC_AssaultHelmet/T_TC_AssaultHelm_D02 has a dependency on package /Game/EpicInternal/Teams/ThunderCrash/CosmeticItems/TC_AssaultHelmet/T_TC_AssaultHelm_D02 which does not exist.
+[2026.08.07-05.07.43:564][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/ThunderCrash/CosmeticItems/TC_AssaultHelmet/BP_TC_AssaultHelm has a dependency on package /Game/EpicInternal/Teams/ThunderCrash/CosmeticItems/TC_AssaultHelmet/BP_TC_AssaultHelm which does not exist.
+[2026.08.07-05.07.43:564][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/ThunderCrash/CosmeticItems/TC_Beanie/M_TC_BeanieGreen has a dependency on package /Game/EpicInternal/Teams/ThunderCrash/CosmeticItems/TC_Beanie/M_TC_BeanieGreen which does not exist.
+[2026.08.07-05.07.43:564][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/ThunderCrash/CosmeticItems/TC_Beanie/M_TC_BeanieWhite has a dependency on package /Game/EpicInternal/Teams/ThunderCrash/CosmeticItems/TC_Beanie/M_TC_BeanieWhite which does not exist.
+[2026.08.07-05.07.43:564][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/ThunderCrash/CosmeticItems/TC_Beanie/BP_TCBeanieRed has a dependency on package /Game/EpicInternal/Teams/ThunderCrash/CosmeticItems/TC_Beanie/BP_TCBeanieRed which does not exist.
+[2026.08.07-05.07.43:564][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/ThunderCrash/CosmeticItems/TC_Beanie/M_TC_BeanieRed has a dependency on package /Game/EpicInternal/Teams/ThunderCrash/CosmeticItems/TC_Beanie/M_TC_BeanieRed which does not exist.
+[2026.08.07-05.07.43:564][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/ThunderCrash/CosmeticItems/TC_Beanie/BP_TCBeanieGreen has a dependency on package /Game/EpicInternal/Teams/ThunderCrash/CosmeticItems/TC_Beanie/BP_TCBeanieGreen which does not exist.
+[2026.08.07-05.07.43:564][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/ThunderCrash/CosmeticItems/TC_Beanie/BP_TCBeanieWhite has a dependency on package /Game/EpicInternal/Teams/ThunderCrash/CosmeticItems/TC_Beanie/BP_TCBeanieWhite which does not exist.
+[2026.08.07-05.07.43:564][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/ThunderCrash/CosmeticItems/TC_Beret/BP_TC_BeretRed has a dependency on package /Game/EpicInternal/Teams/ThunderCrash/CosmeticItems/TC_Beret/BP_TC_BeretRed which does not exist.
+[2026.08.07-05.07.43:565][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/BlackLegion/CosmeticItems/BL_Beanie/T_BlackLegionBeenie_N has a dependency on package /Game/EpicInternal/Teams/BlackLegion/CosmeticItems/BL_Beanie/T_BlackLegionBeenie_N which does not exist.
+[2026.08.07-05.07.43:565][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/ThunderCrash/CosmeticItems/TC_Beret/BP_TC_Beret has a dependency on package /Game/EpicInternal/Teams/ThunderCrash/CosmeticItems/TC_Beret/BP_TC_Beret which does not exist.
+[2026.08.07-05.07.43:565][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/BlackLegion/CosmeticItems/BL_Beanie/BP_BeanieBlack has a dependency on package /Game/EpicInternal/Teams/BlackLegion/CosmeticItems/BL_Beanie/BP_BeanieBlack which does not exist.
+[2026.08.07-05.07.43:565][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/BlackLegion/CosmeticItems/BL_Beanie/M_Beenie_Black has a dependency on package /Game/EpicInternal/Teams/BlackLegion/CosmeticItems/BL_Beanie/M_Beenie_Black which does not exist.
+[2026.08.07-05.07.43:565][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/BlackLegion/CosmeticItems/BL_Beanie/M_Beenie_Grey has a dependency on package /Game/EpicInternal/Teams/BlackLegion/CosmeticItems/BL_Beanie/M_Beenie_Grey which does not exist.
+[2026.08.07-05.07.43:565][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/BlackLegion/CosmeticItems/BL_Beanie/BP_BeanieGrey has a dependency on package /Game/EpicInternal/Teams/BlackLegion/CosmeticItems/BL_Beanie/BP_BeanieGrey which does not exist.
+[2026.08.07-05.07.43:565][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/BlackLegion/CosmeticItems/BL_Beanie/T_BlackLegionBeenie_AO has a dependency on package /Game/EpicInternal/Teams/BlackLegion/CosmeticItems/BL_Beanie/T_BlackLegionBeenie_AO which does not exist.
+[2026.08.07-05.07.43:565][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/BlackLegion/CosmeticItems/BL_EnergyHelm/Hat_MilitaryNecris_Material has a dependency on package /Game/EpicInternal/Teams/BlackLegion/CosmeticItems/BL_EnergyHelm/Hat_MilitaryNecris_Material which does not exist.
+[2026.08.07-05.07.43:565][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/BlackLegion/CosmeticItems/BL_Beanie/M_Beenie_White has a dependency on package /Game/EpicInternal/Teams/BlackLegion/CosmeticItems/BL_Beanie/M_Beenie_White which does not exist.
+[2026.08.07-05.07.43:565][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/BlackLegion/CosmeticItems/BL_EnergyHelm/Hat_SciFiSilver_Material has a dependency on package /Game/EpicInternal/Teams/BlackLegion/CosmeticItems/BL_EnergyHelm/Hat_SciFiSilver_Material which does not exist.
+[2026.08.07-05.07.43:565][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/BlackLegion/CosmeticItems/BL_Beanie/BP_BeanieWhite has a dependency on package /Game/EpicInternal/Teams/BlackLegion/CosmeticItems/BL_Beanie/BP_BeanieWhite which does not exist.
+[2026.08.07-05.07.43:565][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/BlackLegion/CosmeticItems/BL_EnergyHelm/Necris_EnergyShield_Hat has a dependency on package /Game/EpicInternal/Teams/BlackLegion/CosmeticItems/BL_EnergyHelm/Necris_EnergyShield_Hat which does not exist.
+[2026.08.07-05.07.43:565][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/BlackLegion/CosmeticItems/BL_EnergyHelm/M_HelmGlass01 has a dependency on package /Game/EpicInternal/Teams/BlackLegion/CosmeticItems/BL_EnergyHelm/M_HelmGlass01 which does not exist.
+[2026.08.07-05.07.43:565][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/BlackLegion/CosmeticItems/BL_EnergyHelm/M_HelmGlass02a has a dependency on package /Game/EpicInternal/Teams/BlackLegion/CosmeticItems/BL_EnergyHelm/M_HelmGlass02a which does not exist.
+[2026.08.07-05.07.43:565][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/BlackLegion/CosmeticItems/BL_EnergyHelm/Normal_map has a dependency on package /Game/EpicInternal/Teams/BlackLegion/CosmeticItems/BL_EnergyHelm/Normal_map which does not exist.
+[2026.08.07-05.07.43:565][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/BlackLegion/CosmeticItems/BL_EnergyHelm/Hat_Silver_RoughnessMetallic has a dependency on package /Game/EpicInternal/Teams/BlackLegion/CosmeticItems/BL_EnergyHelm/Hat_Silver_RoughnessMetallic which does not exist.
+[2026.08.07-05.07.43:565][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/BlackLegion/CosmeticItems/BL_EnergyHelm/NecrisEnergyHelmet has a dependency on package /Game/EpicInternal/Teams/BlackLegion/CosmeticItems/BL_EnergyHelm/NecrisEnergyHelmet which does not exist.
+[2026.08.07-05.07.43:565][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/BlackLegion/CosmeticItems/BL_EnergyHelm/BP_BL_NanoblakHelm01 has a dependency on package /Game/EpicInternal/Teams/BlackLegion/CosmeticItems/BL_EnergyHelm/BP_BL_NanoblakHelm01 which does not exist.
+[2026.08.07-05.07.43:565][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/BlackLegion/CosmeticItems/BL_EnergyHelm/Hat_DefaultMaterial_RoughnessMetallic has a dependency on package /Game/EpicInternal/Teams/BlackLegion/CosmeticItems/BL_EnergyHelm/Hat_DefaultMaterial_RoughnessMetallic which does not exist.
+[2026.08.07-05.07.43:565][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/BlackLegion/CosmeticItems/BL_EnergyHelm/NecrisEnergyHelmet_Lead has a dependency on package /Game/EpicInternal/Teams/BlackLegion/CosmeticItems/BL_EnergyHelm/NecrisEnergyHelmet_Lead which does not exist.
+[2026.08.07-05.07.43:565][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/BlackLegion/CosmeticItems/BL_EnergyHelm/NecrisEnergyShield_Material has a dependency on package /Game/EpicInternal/Teams/BlackLegion/CosmeticItems/BL_EnergyHelm/NecrisEnergyShield_Material which does not exist.
+[2026.08.07-05.07.43:565][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/BlackLegion/CosmeticItems/BL_EnergyHelm/NecrisEnergyHat_Lead has a dependency on package /Game/EpicInternal/Teams/BlackLegion/CosmeticItems/BL_EnergyHelm/NecrisEnergyHat_Lead which does not exist.
+[2026.08.07-05.07.43:565][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/BlackLegion/CosmeticItems/BL_EnergyHelm/Hat_Silver_Normal has a dependency on package /Game/EpicInternal/Teams/BlackLegion/CosmeticItems/BL_EnergyHelm/Hat_Silver_Normal which does not exist.
+[2026.08.07-05.07.43:565][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/BlackLegion/CosmeticItems/BL_EnergyHelm/M_HelmGlass02 has a dependency on package /Game/EpicInternal/Teams/BlackLegion/CosmeticItems/BL_EnergyHelm/M_HelmGlass02 which does not exist.
+[2026.08.07-05.07.43:565][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/BlackLegion/CosmeticItems/BL_EnergyHelm/Hat_LowPolyGrd_Normal has a dependency on package /Game/EpicInternal/Teams/BlackLegion/CosmeticItems/BL_EnergyHelm/Hat_LowPolyGrd_Normal which does not exist.
+[2026.08.07-05.07.43:565][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/BlackLegion/CosmeticItems/BL_EnergyHelm/NecrisEnergyHat has a dependency on package /Game/EpicInternal/Teams/BlackLegion/CosmeticItems/BL_EnergyHelm/NecrisEnergyHat which does not exist.
+[2026.08.07-05.07.43:565][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/BlackLegion/CosmeticItems/BL_EnergyHelm/Hat_BaseNecris_Material has a dependency on package /Game/EpicInternal/Teams/BlackLegion/CosmeticItems/BL_EnergyHelm/Hat_BaseNecris_Material which does not exist.
+[2026.08.07-05.07.43:565][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/BlackLegion/CosmeticItems/BL_EnergyHelm/Hat_LowPolyGrd_RoughnessMetallic has a dependency on package /Game/EpicInternal/Teams/BlackLegion/CosmeticItems/BL_EnergyHelm/Hat_LowPolyGrd_RoughnessMetallic which does not exist.
+[2026.08.07-05.07.43:565][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/BlackLegion/CosmeticItems/BL_EnergyHelm/EnergyShieldHat has a dependency on package /Game/EpicInternal/Teams/BlackLegion/CosmeticItems/BL_EnergyHelm/EnergyShieldHat which does not exist.
+[2026.08.07-05.07.43:565][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/BlackLegion/CosmeticItems/BL_EnergyHelm/Hat_Silver_BaseColor has a dependency on package /Game/EpicInternal/Teams/BlackLegion/CosmeticItems/BL_EnergyHelm/Hat_Silver_BaseColor which does not exist.
+[2026.08.07-05.07.43:565][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/BlackLegion/CosmeticItems/BL_EnergyHelm/Hat_DefaultMaterial_BaseColor has a dependency on package /Game/EpicInternal/Teams/BlackLegion/CosmeticItems/BL_EnergyHelm/Hat_DefaultMaterial_BaseColor which does not exist.
+[2026.08.07-05.07.43:565][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/BlackLegion/CosmeticItems/BL_EnergyHelm/Hat_LowPolyGrd_BaseColor has a dependency on package /Game/EpicInternal/Teams/BlackLegion/CosmeticItems/BL_EnergyHelm/Hat_LowPolyGrd_BaseColor which does not exist.
+[2026.08.07-05.07.43:565][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/BlackLegion/CosmeticItems/BL_EnergyHelm/BP_BL_NanoblakHelm02 has a dependency on package /Game/EpicInternal/Teams/BlackLegion/CosmeticItems/BL_EnergyHelm/BP_BL_NanoblakHelm02 which does not exist.
+[2026.08.07-05.07.43:565][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/BlackLegion/CosmeticItems/BL_Beret/T_BeretFabricBlack_D has a dependency on package /Game/EpicInternal/Teams/BlackLegion/CosmeticItems/BL_Beret/T_BeretFabricBlack_D which does not exist.
+[2026.08.07-05.07.43:565][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/BlackLegion/CosmeticItems/BL_Beret/BP_BL_BeretBlack has a dependency on package /Game/EpicInternal/Teams/BlackLegion/CosmeticItems/BL_Beret/BP_BL_BeretBlack which does not exist.
+[2026.08.07-05.07.43:565][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/BlackLegion/CosmeticItems/BL_Beret/BP_BL_BeretHornet has a dependency on package /Game/EpicInternal/Teams/BlackLegion/CosmeticItems/BL_Beret/BP_BL_BeretHornet which does not exist.
+[2026.08.07-05.07.43:565][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/BlackLegion/CosmeticItems/BL_Beret/M_BeretFabricBlack has a dependency on package /Game/EpicInternal/Teams/BlackLegion/CosmeticItems/BL_Beret/M_BeretFabricBlack which does not exist.
+[2026.08.07-05.07.43:565][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/Necris_Male/Materials/M_NecrisMale_Nano_facepaint4 has a dependency on package /Game/EpicInternal/Teams/BlackLegion/Char_Samael/M_NecrisMale_Nano_facepaint4 which does not exist.
+[2026.08.07-05.07.43:565][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/Necris_Male/Materials/M_NecrisMale_Nano_facepaint_ALT has a dependency on package /Game/EpicInternal/Teams/BlackLegion/Char_Samael/M_NecrisMale_Nano_facepaint_ALT which does not exist.
+[2026.08.07-05.07.43:565][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/Necris_Male/Materials/M_NecrisMale_Head_Inst3 has a dependency on package /Game/EpicInternal/Teams/BlackLegion/Char_Samael/M_NecrisMale_Head_Inst3 which does not exist.
+[2026.08.07-05.07.43:565][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/Necris_Male/Materials/MI_NecrisMale_Body4_Team has a dependency on package /Game/EpicInternal/Teams/BlackLegion/Char_Samael/M_NecrisMale04_Body_MASTER which does not exist.
+[2026.08.07-05.07.43:565][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/Necris_Male/Materials/M_NecrisMale1_Head_Faction has a dependency on package /Game/EpicInternal/Teams/BlackLegion/Materials/Factions/M_NecrisMale1_Head_Faction which does not exist.
+[2026.08.07-05.07.43:565][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/Necris_Male/Materials/M_NecrisMale_head4 has a dependency on package /Game/EpicInternal/Teams/BlackLegion/Char_Samael/M_NecrisMale_head4 which does not exist.
+[2026.08.07-05.07.43:565][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/Necris_Male/Materials/M_NecrisMale_Nano_facepaint4T has a dependency on package /Game/EpicInternal/Teams/BlackLegion/Char_Samael/M_NecrisMale_Nano_facepaint4T which does not exist.
+[2026.08.07-05.07.43:565][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/Necris_Male/Materials/M_NecrisMale_Nano_facepaint_ALT2 has a dependency on package /Game/EpicInternal/Teams/BlackLegion/Char_Samael/M_NecrisMale_Nano_facepaint_ALT2 which does not exist.
+[2026.08.07-05.07.43:565][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/Necris_Male/Materials/M_NecrisMale_Nano_facepaint2 has a dependency on package /Game/EpicInternal/Teams/BlackLegion/Char_Samael/M_NecrisMale_Nano_facepaint2 which does not exist.
+[2026.08.07-05.07.43:565][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/Necris_Male/Materials/MI_NecrisMale1_Body_Faction has a dependency on package /Game/EpicInternal/Teams/BlackLegion/Materials/Factions/MI_NecrisMale1_Body_Faction which does not exist.
+[2026.08.07-05.07.43:565][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/Necris_Male/Materials/M_NecrisMale_Nano_facepaint2T has a dependency on package /Game/EpicInternal/Teams/BlackLegion/Char_Samael/M_NecrisMale_Nano_facepaint2T which does not exist.
+[2026.08.07-05.07.43:565][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/Necris_Male/Materials/M_NecrisMale_Nano_facepaint_ALT3 has a dependency on package /Game/EpicInternal/Teams/BlackLegion/Char_Samael/M_NecrisMale_Nano_facepaint_ALT3 which does not exist.
+[2026.08.07-05.07.43:565][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/Necris_Male/Materials/M_NecrisMale_Nano_facepaint3T has a dependency on package /Game/EpicInternal/Teams/BlackLegion/Char_Samael/M_NecrisMale_Nano_facepaint3T which does not exist.
+[2026.08.07-05.07.43:565][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/ThunderCrash/CosmeticItems/BP_TC_Beret has a dependency on package /Game/EpicInternal/Teams/ThunderCrash/CosmeticItems/TC_Beret/BP_TC_Beret which does not exist.
+[2026.08.07-05.07.43:565][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/Necris_Male/Materials/M_NecrisMale_Body_MASTER_ALT_RK has a dependency on package /Game/EpicInternal/Teams/ThunderCrash/Materials/RACT-01_OP23_Camo which does not exist.
+[2026.08.07-05.07.43:565][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/Necris_Male/Materials/M_NecrisMale_head5 has a dependency on package /Game/EpicInternal/Teams/BlackLegion/Char_Samael/M_NecrisMale_head5 which does not exist.
+[2026.08.07-05.07.43:565][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/Necris_Male/Materials/M_NecrisMale_Nano_facepaint3 has a dependency on package /Game/EpicInternal/Teams/BlackLegion/Char_Samael/M_NecrisMale_Nano_facepaint3 which does not exist.
+[2026.08.07-05.07.43:565][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/Necris_Male/Materials/M_NecrisMale_Nano_facepaint1T has a dependency on package /Game/EpicInternal/Teams/BlackLegion/Char_Samael/M_NecrisMale_Nano_facepaint1T which does not exist.
+[2026.08.07-05.07.43:565][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/Necris_Male/Materials/MI_NecrisMale_Body3_Team has a dependency on package /Game/EpicInternal/Teams/BlackLegion/Char_Samael/M_NecrisMale03_Body_MASTER which does not exist.
+[2026.08.07-05.07.43:565][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/Necris_Male/Materials/M_NecrisMale_head has a dependency on package /Game/EpicInternal/Anton/BP/UT_MPC_LevelSetup which does not exist.
+[2026.08.07-05.07.43:565][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/Necris_Male/Materials/M_NecrisMale_Nano_facepaint1 has a dependency on package /Game/EpicInternal/Teams/BlackLegion/Char_Samael/M_NecrisMale_Nano_facepaint1 which does not exist.
+[2026.08.07-05.07.43:565][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/Necris_Male/Materials/M_NecrisMale_head3 has a dependency on package /Game/EpicInternal/Teams/BlackLegion/Char_Samael/M_NecrisMale_head3 which does not exist.
+[2026.08.07-05.07.43:565][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/Human/Male/necris_male_variant_Damien_SKELMESH has a dependency on package /Game/EpicInternal/Teams/BlackLegion/Char_DamianPA/BL_DamienPA_SKELMESH which does not exist.
+[2026.08.07-05.07.43:565][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/Human/Male/Robot_ut4_1stp_SKELMESH has a dependency on package /Game/RestrictedAssets/Character/86D_Robot/Materials/M_86D_Robot_Torso which does not exist.
+[2026.08.07-05.07.43:565][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/Human/Male/Robot_ut4_1stp_SKELMESH has a dependency on package /Game/RestrictedAssets/Character/Human/Male/Robot_ut4_1stp_SKELMESH_PhysicsAsset which does not exist.
+[2026.08.07-05.07.43:565][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/ThunderCrash/Materials/M_TC_Male03_Body has a dependency on package /Game/EpicInternal/Teams/ThunderCrash/Materials/M_TC_Male03_Body which does not exist.
+[2026.08.07-05.07.43:565][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/ThunderCrash/Materials/M_TC_MaleCamo02_Body has a dependency on package /Game/EpicInternal/Teams/ThunderCrash/Materials/M_TC_MaleCamo02_Body which does not exist.
+[2026.08.07-05.07.43:565][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/ThunderCrash/Materials/ML_CamoAlt has a dependency on package /Game/EpicInternal/Teams/ThunderCrash/Materials/ML_CamoAlt which does not exist.
+[2026.08.07-05.07.43:565][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/ThunderCrash/Materials/M_TC_Male02_Body has a dependency on package /Game/EpicInternal/Teams/ThunderCrash/Materials/M_TC_Male02_Body which does not exist.
+[2026.08.07-05.07.43:565][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/ThunderCrash/Materials/M_TC_Male04_Body has a dependency on package /Game/EpicInternal/Teams/ThunderCrash/Materials/M_TC_Male04_Body which does not exist.
+[2026.08.07-05.07.43:565][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/Human/Male/necris_male_variant_Necroth_SKELMESH has a dependency on package /Game/EpicInternal/Teams/BlackLegion/Char_NecrothPA/BL_NecrothPA_SKELMESH which does not exist.
+[2026.08.07-05.07.43:565][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/Necris_Male/MeterialLayers/ML_Necris_Cloth_MASTER_RK has a dependency on package /Game/EpicInternal/Teams/ThunderCrash/Materials/RACT-01_OP23_Camo which does not exist.
+[2026.08.07-05.07.43:565][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/Necris_Male/MeterialLayers/ML_Necris_Cloth_MASTER_RK has a dependency on package /Game/EpicInternal/Teams/ThunderCrash/Materials/RACT-01_OP23_Camo2 which does not exist.
+[2026.08.07-05.07.43:565][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/Necris_Male/Mesh/necris_male_necroth_3p has a dependency on package /Game/EpicInternal/Teams/BlackLegion/Char_NecrothPA/Eye_Necroth which does not exist.
+[2026.08.07-05.07.43:565][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/Necris_Male/Mesh/necris_male_necroth_3p has a dependency on package /Game/EpicInternal/Teams/BlackLegion/Char_NecrothPA/M_Necroth_Head01 which does not exist.
+[2026.08.07-05.07.43:565][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/Necris_Male/Mesh/necris_male_necroth_3p has a dependency on package /Game/EpicInternal/Teams/BlackLegion/Char_NecrothPA/OLD/M_NecrothPA_Body_01_Inst which does not exist.
+[2026.08.07-05.07.43:565][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/Robot/Materials/M_86D_Robot_Head has a dependency on package /Game/EpicInternal/Character/86D_Robot/Textures/86D_Robot_Head_AO which does not exist.
+[2026.08.07-05.07.43:565][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/Robot/Materials/M_86D_Robot_Head has a dependency on package /Game/EpicInternal/Character/86D_Robot/Textures/86D_Robot_Head_M which does not exist.
+[2026.08.07-05.07.43:565][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/Robot/Materials/M_86D_Robot_Head has a dependency on package /Game/EpicInternal/Character/86D_Robot/Textures/86D_Robot_Head_N which does not exist.
+[2026.08.07-05.07.43:565][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/Robot/Materials/M_86D_Robot_Legs has a dependency on package /Game/EpicInternal/Character/86D_Robot/Textures/86D_Robot_Legs_AO which does not exist.
+[2026.08.07-05.07.43:565][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/Robot/Materials/M_86D_Robot_Legs has a dependency on package /Game/EpicInternal/Character/86D_Robot/Textures/86D_Robot_Legs_M which does not exist.
+[2026.08.07-05.07.43:565][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/Robot/Materials/M_86D_Robot_Legs has a dependency on package /Game/EpicInternal/Character/86D_Robot/Textures/86D_Robot_Legs_N which does not exist.
+[2026.08.07-05.07.43:565][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/Robot/Materials/M_86D_Robot_Visor has a dependency on package /Game/EpicInternal/Character/86D_Robot/Textures/86D_Robot_Visor_D which does not exist.
+[2026.08.07-05.07.43:565][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/Robot/Corrupt/M_RobotMetal_TEMP_Inst has a dependency on package /Game/EpicInternal/Cosmetic_Items/Infinity_Blade/God_King/Hex02_Dirty which does not exist.
+[2026.08.07-05.07.43:565][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/Robot/Corrupt/M_Robot01_Head_T has a dependency on package /Game/EpicInternal/Character/86D_Robot/Textures/86D_Robot_Head_AO which does not exist.
+[2026.08.07-05.07.43:565][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/Robot/Corrupt/M_Robot01_Head_T has a dependency on package /Game/EpicInternal/Character/86D_Robot/Textures/86D_Robot_Head_M which does not exist.
+[2026.08.07-05.07.43:565][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/Robot/Corrupt/M_Robot01_Head_T has a dependency on package /Game/EpicInternal/Character/86D_Robot/Textures/86D_Robot_Head_N which does not exist.
+[2026.08.07-05.07.43:565][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/Robot/Corrupt/M_RobotMetal_TEMP has a dependency on package /Game/EpicInternal/Cosmetic_Items/Infinity_Blade/God_King/Hex02_Dirty which does not exist.
+[2026.08.07-05.07.43:565][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/Robot/Corrupt/M_Robot01_Legs_T has a dependency on package /Game/EpicInternal/Character/86D_Robot/Textures/86D_Robot_Legs_AO which does not exist.
+[2026.08.07-05.07.43:565][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/Robot/Corrupt/M_Robot01_Legs_T has a dependency on package /Game/EpicInternal/Character/86D_Robot/Textures/86D_Robot_Legs_M which does not exist.
+[2026.08.07-05.07.43:565][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/Robot/Corrupt/M_Robot01_Legs_T has a dependency on package /Game/EpicInternal/Character/86D_Robot/Textures/86D_Robot_Legs_N which does not exist.
+[2026.08.07-05.07.43:565][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/Robot/Corrupt/M_Robot01_Torso_T has a dependency on package /Game/EpicInternal/Character/86D_Robot/Textures/86D_Robot_Torso_AO which does not exist.
+[2026.08.07-05.07.43:565][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/Robot/Corrupt/M_Robot01_Torso_T has a dependency on package /Game/EpicInternal/Character/86D_Robot/Textures/86D_Robot_Torso_M which does not exist.
+[2026.08.07-05.07.43:565][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/Robot/Corrupt/M_Robot01_Torso_T has a dependency on package /Game/EpicInternal/Character/86D_Robot/Textures/86D_Robot_Torso_N which does not exist.
+[2026.08.07-05.07.43:565][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/Robot/Corrupt/M_RobotMetal_TEMP_Team has a dependency on package /Game/EpicInternal/Cosmetic_Items/Infinity_Blade/God_King/Hex02_Dirty which does not exist.
+[2026.08.07-05.07.43:565][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/Necris_Female/Textures/T_Necris_Female_body_RK_D has a dependency on package /Game/EpicInternal/Teams/BlackLegion/Char_Visse/T_Necris_Female_body_RK_D which does not exist.
+[2026.08.07-05.07.43:565][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/Necris_Female/Materials/M_Necris_Female2_body has a dependency on package /Game/EpicInternal/Anton/BP/UT_MPC_LevelSetup which does not exist.
+[2026.08.07-05.07.43:565][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/Necris_Female/Materials/M_Necris_Female_Body_ALT_Wasp has a dependency on package /Game/EpicInternal/Teams/BlackLegion/Char_Visse/M_Necris_Female_Body_ALT_Wasp which does not exist.
+[2026.08.07-05.07.43:565][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/Necris_Female/Textures/T_Necris_Female_body_RK_ALT_D has a dependency on package /Game/EpicInternal/Teams/BlackLegion/Char_Visse/T_Necris_Female_body_RK_ALT_D which does not exist.
+[2026.08.07-05.07.43:565][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/Necris_Female/Materials/M_Necris_Female_eyes has a dependency on package /Game/EpicInternal/Anton/BP/UT_MPC_LevelSetup which does not exist.
+[2026.08.07-05.07.43:565][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/Human/Female/FemaleNecrisCharacter has a dependency on package /Game/EpicInternal/Teams/BlackLegion/NecrisFemale01 which does not exist.
+[2026.08.07-05.07.43:565][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/Necris_Female/Materials/M_Necris_Female_Body_Alice has a dependency on package /Game/EpicInternal/Teams/BlackLegion/Char_Visse/M_Necris_Female_Body_Alice which does not exist.
+[2026.08.07-05.07.43:565][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/Skaarji/Materials/M_Skaarji_Eyes has a dependency on package /Game/EpicInternal/Anton/BP/UT_MPC_LevelSetup which does not exist.
+[2026.08.07-05.07.43:565][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/Skaarji/Materials/M_Skaarji_Peacekeeper has a dependency on package /Game/EpicInternal/Teams/IronSkull/Materials/M_Skaarji_Peacekeeper which does not exist.
+[2026.08.07-05.07.43:566][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/Skaarji/Materials/M_Skaarji_Chief has a dependency on package /Game/EpicInternal/Teams/IronSkull/Materials/M_Skaarji_Chief which does not exist.
+[2026.08.07-05.07.43:566][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/Skaarji/Materials/M_Skaarji_Hair has a dependency on package /Game/EpicInternal/Anton/BP/UT_MPC_LevelSetup which does not exist.
+[2026.08.07-05.07.43:566][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/Skaarji/Materials/M_Skaarji_Head_Faction2 has a dependency on package /Game/EpicInternal/Teams/IronSkull/Materials/T_Skaarji_Head_Faction_D2 which does not exist.
+[2026.08.07-05.07.43:566][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/Skaarji/Materials/M_Skaarji_Head_Faction1 has a dependency on package /Game/EpicInternal/Teams/IronSkull/Materials/T_Skaarji_Head_Faction_D1 which does not exist.
+[2026.08.07-05.07.43:566][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/Skaarji/Materials/M_Skaarji_Head has a dependency on package /Game/EpicInternal/Anton/BP/UT_MPC_LevelSetup which does not exist.
+[2026.08.07-05.07.43:566][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/BlackLegion/Materials/M_NecrisMale04_Body_MASTER has a dependency on package /Game/EpicInternal/Teams/BlackLegion/Char_Samael/M_NecrisMale04_Body_MASTER which does not exist.
+[2026.08.07-05.07.43:566][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/BlackLegion/Materials/M_NecrisMale02_Body_MASTER has a dependency on package /Game/EpicInternal/Teams/BlackLegion/Char_Samael/M_NecrisMale02_Body_MASTER which does not exist.
+[2026.08.07-05.07.43:566][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/BlackLegion/Materials/T_Necris_StripeCloth_D has a dependency on package /Game/EpicInternal/Teams/BlackLegion/Char_Samael/T_Necris_StripeCloth_D which does not exist.
+[2026.08.07-05.07.43:566][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/BlackLegion/Materials/ML_Necris_White_MASTER has a dependency on package /Game/EpicInternal/Teams/BlackLegion/Char_Samael/ML_Necris_White_MASTER which does not exist.
+[2026.08.07-05.07.43:566][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/BlackLegion/Materials/T_Necris_GreyCloth_D has a dependency on package /Game/EpicInternal/Teams/BlackLegion/Char_Samael/T_Necris_GreyCloth_D which does not exist.
+[2026.08.07-05.07.43:566][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/BlackLegion/Materials/M_NecrisMale03_Body_MASTER has a dependency on package /Game/EpicInternal/Teams/BlackLegion/Char_Samael/M_NecrisMale03_Body_MASTER which does not exist.
+[2026.08.07-05.07.43:566][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/BlackLegion/Materials/ML_Necris_Camo_MASTER has a dependency on package /Game/EpicInternal/Teams/BlackLegion/Char_Samael/ML_Necris_Camo_MASTER which does not exist.
+[2026.08.07-05.07.43:566][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/BlackLegion/Materials/ML_Necris_Red_MASTER has a dependency on package /Game/EpicInternal/Teams/BlackLegion/Char_Samael/ML_Necris_Red_MASTER which does not exist.
+[2026.08.07-05.07.43:566][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/BlackLegion/Materials/T_Necris_RedCloth_D has a dependency on package /Game/EpicInternal/Teams/BlackLegion/Char_Samael/T_Necris_RedCloth_D which does not exist.
+[2026.08.07-05.07.43:566][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/BlackLegion/Materials/ML_Necris_Grey_MASTER has a dependency on package /Game/EpicInternal/Teams/BlackLegion/Char_Samael/ML_Necris_Grey_MASTER which does not exist.
+[2026.08.07-05.07.43:566][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/Ghengis/Mesh/ghengis_3p has a dependency on package /Game/EpicInternal/Character/Ghengis/materials/M_ghengis_armor which does not exist.
+[2026.08.07-05.07.43:566][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/Ghengis/Mesh/ghengis_3p has a dependency on package /Game/EpicInternal/Character/Ghengis/materials/M_ghengis_clothes_01 which does not exist.
+[2026.08.07-05.07.43:566][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/Ghengis/Mesh/ghengis_3p has a dependency on package /Game/EpicInternal/Character/Ghengis/materials/M_ghengis_clothes_02 which does not exist.
+[2026.08.07-05.07.43:566][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/Ghengis/Mesh/ghengis_3p has a dependency on package /Game/EpicInternal/Character/Ghengis/materials/M_Ghengis_Head which does not exist.
+[2026.08.07-05.07.43:566][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/Ghengis/Mesh/ghengis_3p has a dependency on package /Game/EpicInternal/Character/Ghengis/materials/M_ghengis_skin which does not exist.
+[2026.08.07-05.07.43:566][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/Ghengis/Mesh/ghengis_3p has a dependency on package /Game/EpicInternal/Character/Ghengis/materials/M_ghengis_tile which does not exist.
+[2026.08.07-05.07.43:566][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/Ghengis/Mesh/ghengis_3p has a dependency on package /Game/EpicInternal/Character/Ghengis/materials/MI_Ghengis_Beard which does not exist.
+[2026.08.07-05.07.43:566][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/Ghengis/Mesh/ghengis_3p has a dependency on package /Game/EpicInternal/Character/Ghengis/materials/MI_Ghengis_EyeRefractive which does not exist.
+[2026.08.07-05.07.43:566][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/Ghengis/Mesh/ghengis_3p has a dependency on package /Game/EpicInternal/Character/Ghengis/materials/MI_Ghengis_Hair_Opaque which does not exist.
+[2026.08.07-05.07.43:566][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/Ghengis/Mesh/ghengis_3p has a dependency on package /Game/EpicInternal/Character/Ghengis/materials/MI_Ghengis_TearDuct which does not exist.
+[2026.08.07-05.07.43:566][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/Ghengis/Mesh/ghengis_3p has a dependency on package /Game/EpicInternal/Character/Ghengis/materials/MI_Ghengis_UniversalEye_Occlusion which does not exist.
+[2026.08.07-05.07.43:566][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/Ghengis/Mesh/ghengis_1p has a dependency on package /Game/EpicInternal/Character/Ghengis/materials/M_ghengis_armor_Inst_1p which does not exist.
+[2026.08.07-05.07.43:566][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/Ghengis/Mesh/ghengis_1p has a dependency on package /Game/EpicInternal/Character/Ghengis/materials/M_ghengis_clothes_01_Inst_1p which does not exist.
+[2026.08.07-05.07.43:566][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/Ghengis/Mesh/ghengis_1p has a dependency on package /Game/EpicInternal/Character/Ghengis/materials/M_ghengis_clothes_02_Inst_1p which does not exist.
+[2026.08.07-05.07.43:566][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/Ghengis/Mesh/ghengis_1p has a dependency on package /Game/EpicInternal/Character/Ghengis/materials/M_ghengis_skin_Inst_1p which does not exist.
+[2026.08.07-05.07.43:566][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/Skaarji/SkaarjiCharacterContent has a dependency on package /Game/EpicInternal/Teams/IronSkull/SkaarjMale01 which does not exist.
+[2026.08.07-05.07.43:566][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/ThunderCrash/TC_Male04 has a dependency on package /Game/EpicInternal/Teams/ThunderCrash/TC_Male04 which does not exist.
+[2026.08.07-05.07.43:566][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/ThunderCrash/TC_Male02 has a dependency on package /Game/EpicInternal/Teams/ThunderCrash/TC_Male02 which does not exist.
+[2026.08.07-05.07.43:566][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/ThunderCrash/TC_Male05 has a dependency on package /Game/EpicInternal/Teams/ThunderCrash/TC_Male05 which does not exist.
+[2026.08.07-05.07.43:566][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/ThunderCrash/TC_Male01 has a dependency on package /Game/EpicInternal/Teams/ThunderCrash/TC_Male01 which does not exist.
+[2026.08.07-05.07.43:566][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/ThunderCrash/TC_Male03 has a dependency on package /Game/EpicInternal/Teams/ThunderCrash/TC_Male03 which does not exist.
+[2026.08.07-05.07.43:566][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/BlackLegion/NecrisMale01 has a dependency on package /Game/EpicInternal/Teams/BlackLegion/NecrisMale01 which does not exist.
+[2026.08.07-05.07.43:566][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/BlackLegion/NecrisMale03 has a dependency on package /Game/EpicInternal/Teams/BlackLegion/NecrisMale03 which does not exist.
+[2026.08.07-05.07.43:566][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/BlackLegion/NecrisMale05 has a dependency on package /Game/EpicInternal/Teams/BlackLegion/NecrisMale05 which does not exist.
+[2026.08.07-05.07.43:566][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/BlackLegion/NecrisMale02 has a dependency on package /Game/EpicInternal/Teams/BlackLegion/NecrisMale02 which does not exist.
+[2026.08.07-05.07.43:566][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/BlackLegion/NecrisMale04 has a dependency on package /Game/EpicInternal/Teams/BlackLegion/NecrisMale04 which does not exist.
+[2026.08.07-05.07.43:566][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/Necris_Male/NecrisMale has a dependency on package /Game/EpicInternal/Teams/BlackLegion/NecrisMale which does not exist.
+[2026.08.07-05.07.43:566][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/Bots/Proto/PeteNub has a dependency on package /Game/EpicInternal/Teams/BlackLegion/NecrisMale_Necroth01 which does not exist.
+[2026.08.07-05.07.43:566][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/Bots/Proto/FIXMESTV has a dependency on package /Game/EpicInternal/Teams/ThunderCrash/CosmeticItems/TC_Beanie/BP_TCBeanieGreen which does not exist.
+[2026.08.07-05.07.43:566][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/Bots/Proto/FIXMESTV has a dependency on package /Game/EpicInternal/Teams/ThunderCrash/CosmeticItems/TC_Sunglasses/BP_Sunglasses01 which does not exist.
+[2026.08.07-05.07.43:566][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/Bots/Proto/FIXMESTV has a dependency on package /Game/EpicInternal/Teams/ThunderCrash/TC_Male05 which does not exist.
+[2026.08.07-05.07.43:566][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/Bots/Proto/Spaz has a dependency on package /Game/EpicInternal/Teams/ThunderCrash/CosmeticItems/TC_Beanie/BP_TCBeanieRed which does not exist.
+[2026.08.07-05.07.43:566][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/Bots/Proto/Spaz has a dependency on package /Game/EpicInternal/Teams/ThunderCrash/CosmeticItems/TC_Sunglasses/BP_Sunglasses02 which does not exist.
+[2026.08.07-05.07.43:566][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/Bots/Proto/Spaz has a dependency on package /Game/EpicInternal/Teams/ThunderCrash/TC_Male05 which does not exist.
+[2026.08.07-05.07.43:566][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/Bots/Proto/Stu has a dependency on package /Game/EpicInternal/Teams/ThunderCrash/TC_Male03 which does not exist.
+[2026.08.07-05.07.43:566][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/Bots/Proto/Stu has a dependency on package /Game/EpicInternal/Teams/ThunderCrash/CosmeticItems/TC_HockeyMask/BP_TC_HockeyMask which does not exist.
+[2026.08.07-05.07.43:566][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/Bots/Proto/ClawFist has a dependency on package /Game/EpicInternal/Teams/ThunderCrash/CosmeticItems/TC_HockeyMask/BP_TC_HockeyMask which does not exist.
+[2026.08.07-05.07.43:566][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/Bots/ThunderCrash/Taye has a dependency on package /Game/EpicInternal/Teams/ThunderCrash/TC_Male01 which does not exist.
+[2026.08.07-05.07.43:566][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/Bots/ThunderCrash/Taye has a dependency on package /Game/EpicInternal/Cosmetic_Items/BP_Round_HelmetGoggles which does not exist.
+[2026.08.07-05.07.43:566][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/Bots/BlackLegion/Acolyte has a dependency on package /Game/EpicInternal/Teams/BlackLegion/NecrisMale04 which does not exist.
+[2026.08.07-05.07.43:566][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/Bots/BlackLegion/Acolyte has a dependency on package /Game/EpicInternal/Cosmetic_Items/BP_SkullMask which does not exist.
+[2026.08.07-05.07.43:566][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/Bots/ThunderCrash/Genghis has a dependency on package /Game/EpicInternal/Teams/BlackLegion/CosmeticItems/BL_Beanie/BP_BeanieGrey which does not exist.
+[2026.08.07-05.07.43:566][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/Bots/ThunderCrash/Genghis has a dependency on package /Game/EpicInternal/Teams/ThunderCrash/TC_Male03 which does not exist.
+[2026.08.07-05.07.43:566][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/Bots/Proto/DrSin has a dependency on package /Game/EpicInternal/Teams/BlackLegion/NecrisFemale03 which does not exist.
+[2026.08.07-05.07.43:566][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/Bots/Proto/DrSin has a dependency on package /Game/EpicInternal/Cosmetic_Items/BP_SkullMask which does not exist.
+[2026.08.07-05.07.43:566][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/Bots/ThunderCrash/Harbinger has a dependency on package /Game/EpicInternal/Teams/BlackLegion/NecrisMale_Necroth02 which does not exist.
+[2026.08.07-05.07.43:566][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/Bots/BlackLegion/Leeb has a dependency on package /Game/EpicInternal/Teams/ThunderCrash/TC_Male02 which does not exist.
+[2026.08.07-05.07.43:566][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/Bots/Proto/Gooba has a dependency on package /Game/EpicInternal/Teams/BlackLegion/NecrisMale04 which does not exist.
+[2026.08.07-05.07.43:566][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/Bots/BlackLegion/Grail has a dependency on package /Game/EpicInternal/Teams/BlackLegion/NecrisMale03 which does not exist.
+[2026.08.07-05.07.43:566][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/Bots/Proto/Flak has a dependency on package /Game/EpicInternal/Teams/BlackLegion/CosmeticItems/BL_Helmet/BP_NecrisHelm02 which does not exist.
+[2026.08.07-05.07.43:566][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/Bots/ThunderCrash/Skirge has a dependency on package /Game/EpicInternal/Teams/ThunderCrash/TC_Male01 which does not exist.
+[2026.08.07-05.07.43:566][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/Bots/ThunderCrash/Skirge has a dependency on package /Game/EpicInternal/Cosmetic_Items/BP_Beanie which does not exist.
+[2026.08.07-05.07.43:566][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/Bots/BlackLegion/Malakai has a dependency on package /Game/EpicInternal/Teams/BlackLegion/CosmeticItems/BL_Beanie/BP_BeanieBlack which does not exist.
+[2026.08.07-05.07.43:566][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/Bots/BlackLegion/Malakai has a dependency on package /Game/EpicInternal/Teams/BlackLegion/NecrisMale01 which does not exist.
+[2026.08.07-05.07.43:566][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/Bots/ThunderCrash/Othello has a dependency on package /Game/EpicInternal/Teams/ThunderCrash/CosmeticItems/TC_Beanie/BP_TCBeanieRed which does not exist.
+[2026.08.07-05.07.43:566][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/Bots/ThunderCrash/Othello has a dependency on package /Game/EpicInternal/Teams/ThunderCrash/CosmeticItems/TC_Sunglasses/BP_Sunglasses02 which does not exist.
+[2026.08.07-05.07.43:566][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/Bots/ThunderCrash/Othello has a dependency on package /Game/EpicInternal/Teams/ThunderCrash/TC_Male05 which does not exist.
+[2026.08.07-05.07.43:566][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/Bots/Proto/RZE has a dependency on package /Game/EpicInternal/Teams/IronSkull/SkaarjMale03 which does not exist.
+[2026.08.07-05.07.43:566][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/Bots/BlackLegion/Harbinger has a dependency on package /Game/EpicInternal/Teams/BlackLegion/NecrisMale_Necroth02 which does not exist.
+[2026.08.07-05.07.43:566][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/Bots/ThunderCrash/Deslok has a dependency on package /Game/EpicInternal/Teams/ThunderCrash/TC_Male03 which does not exist.
+[2026.08.07-05.07.43:566][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/Bots/ThunderCrash/Deslok has a dependency on package /Game/EpicInternal/Teams/ThunderCrash/CosmeticItems/TC_Beret/BP_TC_BeretRed which does not exist.
+[2026.08.07-05.07.43:566][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/Bots/BlackLegion/Loque has a dependency on package /Game/EpicInternal/Teams/BlackLegion/NecrisMale01 which does not exist.
+[2026.08.07-05.07.43:566][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/Bots/BlackLegion/Loque has a dependency on package /Game/EpicInternal/Teams/BlackLegion/CosmeticItems/BL_Beret/BP_BL_BeretBlack which does not exist.
+[2026.08.07-05.07.43:566][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/Bots/ThunderCrash/Jakob has a dependency on package /Game/EpicInternal/Teams/ThunderCrash/CosmeticItems/TC_Beanie/BP_TCBeanieGreen which does not exist.
+[2026.08.07-05.07.43:566][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/Bots/ThunderCrash/Jakob has a dependency on package /Game/EpicInternal/Teams/ThunderCrash/CosmeticItems/TC_Sunglasses/BP_Sunglasses01 which does not exist.
+[2026.08.07-05.07.43:566][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/Bots/ThunderCrash/Jakob has a dependency on package /Game/EpicInternal/Teams/ThunderCrash/TC_Male05 which does not exist.
+[2026.08.07-05.07.43:566][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/Bots/BlackLegion/Thannis has a dependency on package /Game/EpicInternal/Teams/ThunderCrash/TC_Male02 which does not exist.
+[2026.08.07-05.07.43:566][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/Bots/ThunderCrash/Riker has a dependency on package /Game/EpicInternal/Teams/ThunderCrash/TC_Male03 which does not exist.
+[2026.08.07-05.07.43:566][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/Bots/ThunderCrash/Riker has a dependency on package /Game/EpicInternal/Teams/ThunderCrash/CosmeticItems/TC_HockeyMask/BP_TC_HockeyMask which does not exist.
+[2026.08.07-05.07.43:566][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/Bots/BlackLegion/Cadaver has a dependency on package /Game/EpicInternal/Teams/BlackLegion/NecrisMale04 which does not exist.
+[2026.08.07-05.07.43:566][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/Bots/ThunderCrash/Malcolm has a dependency on package /Game/EpicInternal/Teams/ThunderCrash/CosmeticItems/TC_Beret/BP_TC_Beret which does not exist.
+[2026.08.07-05.07.43:566][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/Bots/BlackLegion/Kragoth has a dependency on package /Game/EpicInternal/Teams/BlackLegion/CosmeticItems/BL_Beanie/BP_BeanieGrey which does not exist.
+[2026.08.07-05.07.43:566][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/Bots/BlackLegion/Kragoth has a dependency on package /Game/EpicInternal/Teams/BlackLegion/NecrisMale02 which does not exist.
+[2026.08.07-05.07.43:566][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/Bots/ThunderCrash/Picard has a dependency on package /Game/EpicInternal/Teams/ThunderCrash/CosmeticItems/TC_Beanie/BP_TCBeanieWhite which does not exist.
+[2026.08.07-05.07.43:566][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/Bots/ThunderCrash/Picard has a dependency on package /Game/EpicInternal/Teams/ThunderCrash/TC_Male02 which does not exist.
+[2026.08.07-05.07.43:566][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/Bots/BlackLegion/Necroth has a dependency on package /Game/EpicInternal/Teams/BlackLegion/NecrisMale_Necroth01 which does not exist.
+[2026.08.07-05.07.43:566][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/Bots/BlackLegion/Judas has a dependency on package /Game/EpicInternal/Teams/BlackLegion/NecrisMale_Necroth03 which does not exist.
+[2026.08.07-05.07.43:566][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/Bots/BlackLegion/Samael has a dependency on package /Game/EpicInternal/Teams/BlackLegion/NecrisMale01 which does not exist.
+[2026.08.07-05.07.43:566][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/Bots/BlackLegion/Kali has a dependency on package /Game/EpicInternal/Teams/BlackLegion/NecrisFemale03 which does not exist.
+[2026.08.07-05.07.43:566][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/Bots/BlackLegion/Kali has a dependency on package /Game/EpicInternal/Cosmetic_Items/BP_SkullMask which does not exist.
+[2026.08.07-05.07.43:566][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/Bots/BlackLegion/Malise has a dependency on package /Game/EpicInternal/Teams/BlackLegion/CosmeticItems/BL_Beanie/BP_BeanieGrey which does not exist.
+[2026.08.07-05.07.43:566][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/Bots/BlackLegion/Kryss has a dependency on package /Game/EpicInternal/Teams/BlackLegion/NecrisFemale03 which does not exist.
+[2026.08.07-05.07.43:566][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/Bots/BlackLegion/Alanna has a dependency on package /Game/EpicInternal/Teams/BlackLegion/NecrisFemale02 which does not exist.
+[2026.08.07-05.07.43:566][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/Bots/BlackLegion/Damian has a dependency on package /Game/EpicInternal/Teams/BlackLegion/NecrisMale_Damian01 which does not exist.
+[2026.08.07-05.07.43:566][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/Bots/BlackLegion/Damian has a dependency on package /Game/EpicInternal/Cosmetic_Items/BP_SkullMask which does not exist.
+[2026.08.07-05.07.43:566][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/Bots/BlackLegion/Visse has a dependency on package /Game/EpicInternal/Teams/BlackLegion/Char_Visse/BP_VisseHair01 which does not exist.
+[2026.08.07-05.07.43:566][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/Bots/BlackLegion/Cryss has a dependency on package /Game/EpicInternal/Teams/BlackLegion/CosmeticItems/BL_Beanie/BP_BeanieBlack which does not exist.
+[2026.08.07-05.07.43:566][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/Bots/BlackLegion/Freylis has a dependency on package /Game/EpicInternal/Teams/ThunderCrash/CosmeticItems/TC_HockeyMask/BP_TC_HockeyMask which does not exist.
+[2026.08.07-05.07.43:566][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/Bots/BlackLegion/Freylis has a dependency on package /Game/EpicInternal/Teams/BlackLegion/NecrisFemale02 which does not exist.
+[2026.08.07-05.07.43:566][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/Bots/BlackLegion/Raven has a dependency on package /Game/EpicInternal/Teams/BlackLegion/CosmeticItems/BL_Helmet/BP_NecrisHelm02 which does not exist.
+[2026.08.07-05.07.43:566][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/Bots/BlackLegion/Pagan has a dependency on package /Game/EpicInternal/Teams/BlackLegion/NecrisMale04 which does not exist.
+[2026.08.07-05.07.43:566][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/Bots/BlackLegion/Pagan has a dependency on package /Game/EpicInternal/Teams/BlackLegion/CosmeticItems/BL_Beanie/BP_BeanieWhite which does not exist.
+[2026.08.07-05.07.43:566][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/Bots/BlackLegion/Arachne has a dependency on package /Game/EpicInternal/Teams/BlackLegion/CosmeticItems/BL_Helmet/BP_NecrisHelm01 which does not exist.
+[2026.08.07-05.07.43:566][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/Bots/IronSkull/Gaargod has a dependency on package /Game/EpicInternal/Teams/IronSkull/SkaarjMale02 which does not exist.
+[2026.08.07-05.07.43:566][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/Bots/IronSkull/Guardian has a dependency on package /Game/EpicInternal/Teams/IronSkull/SkaarjMale03 which does not exist.
+[2026.08.07-05.07.43:566][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/Bots/IronSkull/Skakruk has a dependency on package /Game/EpicInternal/Teams/IronSkull/SkaarjMale03 which does not exist.
+[2026.08.07-05.07.43:566][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/Bots/IronSkull/Clanlord has a dependency on package /Game/EpicInternal/Teams/ThunderCrash/CosmeticItems/TC_HockeyMask/BP_TC_HockeyMask which does not exist.
+[2026.08.07-05.07.43:566][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/Bots/IronSkull/Torgr has a dependency on package /Game/EpicInternal/Teams/IronSkull/SkaarjMale02 which does not exist.
+[2026.08.07-05.07.43:566][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/Bots/IronSkull/Drekorig has a dependency on package /Game/EpicInternal/Teams/ThunderCrash/CosmeticItems/TC_HockeyMask/BP_TC_HockeyMask which does not exist.
+[2026.08.07-05.07.43:566][  0]LogCook: Display: Package /Game/RestrictedAssets/Character/Bots/IronSkull/Gkoblok has a dependency on package /Game/EpicInternal/Cosmetic_Items/BP_SkullMask which does not exist.
+[2026.08.07-05.07.43:567][  0]LogCook: Display: Package /Game/RestrictedAssets/UI/Text/TextStyle-Marquee-Loading has a dependency on package /Game/UI/Text/TextStyle-Base which does not exist.
+[2026.08.07-05.07.43:567][  0]LogCook: Display: Package /Game/RestrictedAssets/UI/Text/TextStyle-Base-Utility has a dependency on package /Game/UI/Text/TextStyle-Base which does not exist.
+[2026.08.07-05.07.43:567][  0]LogCook: Display: Package /Game/RestrictedAssets/UI/Text/TextStyle-Base-Small2 has a dependency on package /Game/UI/Text/TextStyle-Base which does not exist.
+[2026.08.07-05.07.43:567][  0]LogCook: Display: Package /Game/RestrictedAssets/UI/Text/TextStyle-LoginScreen has a dependency on package /Game/UI/Text/TextStyle-Body which does not exist.
+[2026.08.07-05.07.43:567][  0]LogCook: Display: Package /Game/RestrictedAssets/UI/Text/TextStyle-Body-Cancel has a dependency on package /Game/UI/Text/TextStyle-Base-Cancel which does not exist.
+[2026.08.07-05.07.43:567][  0]LogCook: Display: Package /Game/RestrictedAssets/UI/Text/TextStyle-Base_Keybind has a dependency on package /Game/UI/Text/TextStyle-Base which does not exist.
+[2026.08.07-05.07.43:567][  0]LogCook: Display: Package /Game/RestrictedAssets/UI/Text/TextStyle-Base-CombatMessages has a dependency on package /Game/UI/Text/TextStyle-Base which does not exist.
+[2026.08.07-05.07.43:567][  0]LogCook: Display: Package /Game/RestrictedAssets/UI/Text/TextStyle-Marquee_CardInspectTitle has a dependency on package /Game/UI/Text/TextStyle-Marquee_Victory which does not exist.
+[2026.08.07-05.07.43:567][  0]LogCook: Display: Package /Game/RestrictedAssets/UI/Text/TextStyle-Base_Negative has a dependency on package /Game/UI/Text/TextStyle-Base which does not exist.
+[2026.08.07-05.07.43:567][  0]LogCook: Display: Package /Game/RestrictedAssets/UI/Text/TextStyle-Body-Utility has a dependency on package /Game/UI/Text/TextStyle-Body which does not exist.
+[2026.08.07-05.07.43:567][  0]LogCook: Display: Package /Game/RestrictedAssets/UI/Text/TextStyle-Tile-Featured has a dependency on package /Game/UI/Text/TextStyle-Marquee which does not exist.
+[2026.08.07-05.07.43:567][  0]LogCook: Display: Package /Game/RestrictedAssets/UI/Text/TextStyle-Base-Bold has a dependency on package /Game/UI/Text/TextStyle-Base which does not exist.
+[2026.08.07-05.07.43:567][  0]LogCook: Display: Package /Game/RestrictedAssets/UI/Text/TextStyle-Base-SmallBold has a dependency on package /Game/UI/Text/TextStyle-Base which does not exist.
+[2026.08.07-05.07.43:567][  0]LogCook: Display: Package /Game/RestrictedAssets/UI/Text/TextStyle-Disabled has a dependency on package /Game/UI/Text/TextStyle-Base which does not exist.
+[2026.08.07-05.07.43:567][  0]LogCook: Display: Package /Game/RestrictedAssets/UI/Text/TextStyle-Base-Dark has a dependency on package /Game/UI/Text/TextStyle-Base which does not exist.
+[2026.08.07-05.07.43:567][  0]LogCook: Display: Package /Game/RestrictedAssets/UI/Text/TextStyle-Body_Dark-Pronounced has a dependency on package /Game/UI/Text/TextStyle-Base which does not exist.
+[2026.08.07-05.07.43:567][  0]LogCook: Display: Package /Game/RestrictedAssets/UI/Text/TextStyle-Body_Dark-Pronounced has a dependency on package /Game/UI/Fonts/OpenSans which does not exist.
+[2026.08.07-05.07.43:567][  0]LogCook: Display: Package /Game/RestrictedAssets/UI/Text/TextStyle-TabDisabled has a dependency on package /Game/UI/Text/TextStyle-Base which does not exist.
+[2026.08.07-05.07.43:567][  0]LogCook: Display: Package /Game/RestrictedAssets/UI/Text/TextStyle-Marquee_WeeklyQuest has a dependency on package /Game/UI/Text/TextStyle-Base which does not exist.
+[2026.08.07-05.07.43:567][  0]LogCook: Display: Package /Game/RestrictedAssets/UI/Text/TextStyle-Marquee_WeeklyQuest has a dependency on package /Game/UI/Post-Game/Materials/M_VictoryGradient which does not exist.
+[2026.08.07-05.07.43:567][  0]LogCook: Display: Package /Game/RestrictedAssets/UI/Text/TextStyle-Base-Cancel has a dependency on package /Game/UI/Text/TextStyle-Base which does not exist.
+[2026.08.07-05.07.43:567][  0]LogCook: Display: Package /Game/RestrictedAssets/UI/Text/TextStyle-Marquee_Victory has a dependency on package /Game/UI/Text/TextStyle-Marquee which does not exist.
+[2026.08.07-05.07.43:567][  0]LogCook: Display: Package /Game/RestrictedAssets/UI/Text/TextStyle-Marquee_Victory has a dependency on package /Game/UI/Post-Game/Materials/M_DefeatGradient which does not exist.
+[2026.08.07-05.07.43:567][  0]LogCook: Display: Package /Game/RestrictedAssets/UI/Text/TextStyle-Marquee_Victory has a dependency on package /Game/UI/Post-Game/Materials/M_VictoryGradient which does not exist.
+[2026.08.07-05.07.43:567][  0]LogCook: Display: Package /Game/RestrictedAssets/UI/Text/TextStyle-Body-Accept has a dependency on package /Game/UI/Text/TextStyle-Body which does not exist.
+[2026.08.07-05.07.43:567][  0]LogCook: Display: Package /Game/RestrictedAssets/UI/Text/TextStyle-Tile-Eyebrow has a dependency on package /Game/UI/Text/TextStyle-Base which does not exist.
+[2026.08.07-05.07.43:567][  0]LogCook: Display: Package /Game/RestrictedAssets/UI/Text/TextStyle-Base-LegacyText has a dependency on package /Game/UI/Text/TextStyle-Base which does not exist.
+[2026.08.07-05.07.43:567][  0]LogCook: Display: Package /Game/RestrictedAssets/UI/Text/TextStyle-Base-LegacyText has a dependency on package /Game/UI/WelcomeScreen/Sovereign/Art/Materials/ui_LegacyFont which does not exist.
+[2026.08.07-05.07.43:567][  0]LogCook: Display: Package /Game/RestrictedAssets/UI/Text/TextStyle-Base-LegacyText has a dependency on package /Game/UI/WelcomeScreen/Sovereign/Art/Materials/ui_LegacyFont_Shadow which does not exist.
+[2026.08.07-05.07.43:567][  0]LogCook: Display: Package /Game/RestrictedAssets/UI/Text/TextStyle-MessageOfTheDay has a dependency on package /Game/UI/Text/TextStyle-Base which does not exist.
+[2026.08.07-05.07.43:567][  0]LogCook: Display: Package /Game/RestrictedAssets/UI/Text/TextStyle-Body-Pronounced has a dependency on package /Game/UI/Text/TextStyle-Body which does not exist.
+[2026.08.07-05.07.43:567][  0]LogCook: Display: Package /Game/RestrictedAssets/UI/Text/TextStyle-Marquee-Header_Bold has a dependency on package /Game/UI/Text/TextStyle-Base which does not exist.
+[2026.08.07-05.07.43:567][  0]LogCook: Display: Package /Game/RestrictedAssets/UI/Text/TextStyle-Base_DropDown has a dependency on package /Game/UI/Text/TextStyle-Base which does not exist.
+[2026.08.07-05.07.43:567][  0]LogCook: Display: Package /Game/RestrictedAssets/UI/Text/TextStyle-Marquee_Bold has a dependency on package /Game/UI/Text/TextStyle-Marquee which does not exist.
+[2026.08.07-05.07.43:567][  0]LogCook: Display: Package /Game/RestrictedAssets/UI/Text/TextStyle-Base-Pronounced has a dependency on package /Game/UI/Text/TextStyle-Base which does not exist.
+[2026.08.07-05.07.43:567][  0]LogCook: Display: Package /Game/RestrictedAssets/UI/Text/TextStyle-Body-Shadow has a dependency on package /Game/UI/Text/TextStyle-Base which does not exist.
+[2026.08.07-05.07.43:567][  0]LogCook: Display: Package /Game/RestrictedAssets/UI/Text/TextStyle-Base-Pronounced-Shadow has a dependency on package /Game/UI/Text/TextStyle-Base-Pronounced which does not exist.
+[2026.08.07-05.07.43:567][  0]LogCook: Display: Package /Game/RestrictedAssets/UI/HUDWidgets/bpHW_CapturePointStatus has a dependency on package /Game/EpicInternal/HDR/20_Subway_Lights_3k which does not exist.
+[2026.08.07-05.07.43:567][  0]LogCook: Display: Package /Game/RestrictedAssets/UI/UTSocialStyle has a dependency on package /Game/EpicInternal/Social/Arrow which does not exist.
+[2026.08.07-05.07.43:567][  0]LogCook: Display: Package /Game/RestrictedAssets/UI/UTSocialStyle has a dependency on package /Game/EpicInternal/Social/circle which does not exist.
+[2026.08.07-05.07.43:567][  0]LogCook: Display: Package /Game/RestrictedAssets/UI/UTSocialStyle has a dependency on package /Game/EpicInternal/Social/ConsoleIconSmall which does not exist.
+[2026.08.07-05.07.43:567][  0]LogCook: Display: Package /Game/RestrictedAssets/UI/UTSocialStyle has a dependency on package /Game/EpicInternal/Social/Epic_64x64 which does not exist.
+[2026.08.07-05.07.43:567][  0]LogCook: Display: Package /Game/RestrictedAssets/UI/UTSocialStyle has a dependency on package /Game/EpicInternal/Social/FontSize which does not exist.
+[2026.08.07-05.07.43:567][  0]LogCook: Display: Package /Game/RestrictedAssets/UI/UTSocialStyle has a dependency on package /Game/EpicInternal/Social/Lg_DefaultProfile_white which does not exist.
+[2026.08.07-05.07.43:567][  0]LogCook: Display: Package /Game/RestrictedAssets/UI/UTSocialStyle has a dependency on package /Game/EpicInternal/Social/pc_icon which does not exist.
+[2026.08.07-05.07.43:567][  0]LogCook: Display: Package /Game/RestrictedAssets/UI/UTSocialStyle has a dependency on package /Game/EpicInternal/Social/Search which does not exist.
+[2026.08.07-05.07.43:567][  0]LogCook: Display: Package /Game/RestrictedAssets/UI/UTSocialStyle has a dependency on package /Game/EpicInternal/Social/sm_addPerson_white which does not exist.
+[2026.08.07-05.07.43:567][  0]LogCook: Display: Package /Game/RestrictedAssets/UI/UTSocialStyle has a dependency on package /Game/EpicInternal/Social/sm_socialSettings_white which does not exist.
+[2026.08.07-05.07.43:567][  0]LogCook: Display: Package /Game/RestrictedAssets/UI/UTSocialStyle has a dependency on package /Game/EpicInternal/Social/Tip_Arrow which does not exist.
+[2026.08.07-05.07.43:567][  0]LogCook: Display: Package /Game/RestrictedAssets/UI/UTSocialStyle has a dependency on package /Game/EpicInternal/Social/Window_Arrow_16x which does not exist.
+[2026.08.07-05.07.43:567][  0]LogCook: Display: Package /Game/RestrictedAssets/Blueprints/NickD/ProtoMeshMats/M_MeshScaled has a dependency on package /Engine/NotForLicensees/Automation/QAAutomationtest_Assets/T_ThroneRoom_StoneFloor01_S which does not exist.
+[2026.08.07-05.07.43:568][  0]LogCook: Display: Package /Game/RestrictedAssets/Weapons/LinkGun/Assets/Linkgun_AltFire_Montage has a dependency on package /Engine/EngineAnimNotifies/AnimNotify_PlaySound which does not exist.
+[2026.08.07-05.07.43:570][  0]LogCook: Display: Package /Game/RestrictedAssets/Effects/TomB/M_FluidSmoke_Unlit has a dependency on package /Game/EpicInternal/Effects/Smoke/Textures/T_FluidSmoke_03_D which does not exist.
+[2026.08.07-05.07.43:571][  0]LogCook: Display: Package /Game/RestrictedAssets/Weapons/BioRifle/Anims/Bio_UnEquip has a dependency on package /Engine/EngineAnimNotifies/AnimNotify_PlaySound which does not exist.
+[2026.08.07-05.07.43:571][  0]LogCook: Display: Package /Game/RestrictedAssets/Weapons/BioRifle/Anims/Bio_Equip has a dependency on package /Engine/EngineAnimNotifies/AnimNotify_PlaySound which does not exist.
+[2026.08.07-05.07.43:573][  0]LogCook: Display: Package /Game/RestrictedAssets/Weapons/Global/Material/M_Enforcer_Base has a dependency on package /Game/RestrictedAssets/Weapons/Enforcer/Textures/T_Enforcer_M2 which does not exist.
+[2026.08.07-05.07.43:582][  0]LogCook: Display: Cooked packages 8621 Packages Remain 0 Total 8621
+[2026.08.07-05.07.43:582][  0]LogCook: Display: Cook Diagnostics: OpenFileHandles=193, VirtualMemory=431991MiB, VirtualMemoryAvailable=16828MiB
+[2026.08.07-05.07.43:582][  0]LogCook: Display: ---- Finalisation: Start ----
+[2026.08.07-05.07.43:644][  0]LogAssetRegistryGenerator: Display: Saving asset registry v24.
+[2026.08.07-05.07.43:797][  0]LogAssetRegistryGenerator: Display: Generated development asset registry /Volumes/UE58/UnrealEngine/UnrealTournament/Saved/Cooked/Mac/UnrealTournament/Metadata/DevelopmentAssetRegistry.bin num assets 9342, size is 5396.32kb, XxHash64[LE] = 0xB3C29B979A0B6022, waited on hash 0.00 seconds
+[2026.08.07-05.07.43:883][  0]LogAssetRegistryGenerator: Display: Generated asset registry num assets 8941, size is 2861.60kb
+[2026.08.07-05.07.43:886][  0]LogCook: Display: Dependent plugin "UAF" referenced by "IK Rig" wasn't found in enabled plugins list when creating cook metadata file... skipping
+[2026.08.07-05.07.43:886][  0]LogCook: Display: Dependent plugin "UAFAnimGraph" referenced by "IK Rig" wasn't found in enabled plugins list when creating cook metadata file... skipping
+[2026.08.07-05.07.43:886][  0]LogCook: Display: Dependent plugin "OnlineSubsystemGDK" referenced by "Online Framework Plugin" wasn't found in enabled plugins list when creating cook metadata file... skipping
+[2026.08.07-05.07.43:886][  0]LogCook: Display: Dependent plugin "SteamShared" referenced by "EOS Shared" wasn't found in enabled plugins list when creating cook metadata file... skipping
+[2026.08.07-05.07.43:893][  0]LogCook: Display: Finalize package store(s)...
+[2026.08.07-05.07.43:910][  0]LogCook: Display: Cook by the book total time in tick 0.024863s total time 10.532627
+[2026.08.07-05.07.43:910][  0]LogCook: Display: Peak Used virtual 432064 MiB Peak Used physical 2112 MiB
+[2026.08.07-05.07.43:910][  0]LogCook: Display: Packages Cooked: 0, Packages Incrementally Skipped: 8295, Packages Skipped by Platform: 326, Total Packages: 8621
+[2026.08.07-05.07.43:910][  0]LogCookStats: Display: Hierarchy Timer Information:
+[2026.08.07-05.07.43:910][  0]LogCookStats: Display:   Root: 0.000s (0)
+[2026.08.07-05.07.43:910][  0]LogCookStats: Display:     CleanSandbox: 0.172s (1)
+[2026.08.07-05.07.43:910][  0]LogCookStats: Display:     CollectFilesToCook: 0.038s (1)
+[2026.08.07-05.07.43:910][  0]LogCookStats: Display:       CookModificationDelegate: 0.000s (1)
+[2026.08.07-05.07.43:910][  0]LogCookStats: Display:     GenerateLongPackageName: 0.005s (1)
+[2026.08.07-05.07.43:910][  0]LogCookStats: Display:     TickMainCookLoop: 0.025s (1)
+[2026.08.07-05.07.43:910][  0]LogCookStats: Display:       PumpPollables: 0.000s (1)
+[2026.08.07-05.07.43:910][  0]LogCookStats: Display:       PumpRequests: 0.019s (2)
+[2026.08.07-05.07.43:910][  0]LogCookStats: Display:       LoadPackageForCooking: 0.004s (50)
+[2026.08.07-05.07.43:910][  0]LogCookStats: Display:       ValidateSourcePackage: 0.000s (50)
+[2026.08.07-05.07.43:910][  0]LogCookStats: Display:       SavingPackages: 0.001s (6)
+[2026.08.07-05.07.43:910][  0]LogCookStats: Display:         PollPendingCookedPlatformDatas: 0.000s (50)
+[2026.08.07-05.07.43:910][  0]LogCookStats: Display:         PrepareSave: 0.000s (2)
+[2026.08.07-05.07.43:910][  0]LogCookStats: Display:         PrecachePlatformDataForNextPackage: 0.000s (48)
+[2026.08.07-05.07.43:910][  0]LogCookStats: Display:           PrepareSave: 0.000s (48)
+[2026.08.07-05.07.43:910][  0]LogCookStats: Display:         SaveCookedPackage: 0.001s (50)
+[2026.08.07-05.07.43:910][  0]LogCookStats: Display:           GEditorSavePackage: 0.001s (50)
+[2026.08.07-05.07.43:910][  0]LogCookStats: Display:         ClearAllCachedCookedPlatformData: 0.000s (50)
+[2026.08.07-05.07.43:910][  0]LogCookStats: Display:     CookByTheBookFinished: 0.325s (1)
+[2026.08.07-05.07.43:910][  0]LogCookStats: Display:       SavingCurrentIniSettings: 0.021s (1)
+[2026.08.07-05.07.43:910][  0]LogCookStats: Display:         ProcessingAccessedStrings: 0.001s (1)
+[2026.08.07-05.07.43:910][  0]LogCookStats: Display:       ChunkGeneration: 0.000s (1)
+[2026.08.07-05.07.43:910][  0]LogCookStats: Display:       CalculateReferencedSet: 0.000s (1)
+[2026.08.07-05.07.43:910][  0]LogCookStats: Display:       CookArtifacts.UpdateOplogPackages: 0.005s (1)
+[2026.08.07-05.07.43:910][  0]LogCookStats: Display:       GeneratorPreSave: 0.000s (1)
+[2026.08.07-05.07.43:910][  0]LogCookStats: Display:       BuildChunkManifest: 0.035s (1)
+[2026.08.07-05.07.43:910][  0]LogCookStats: Display:         FixupPackageDependenciesForChunks: 0.005s (1)
+[2026.08.07-05.07.43:910][  0]LogCookStats: Display:       SaveManifests: 0.000s (1)
+[2026.08.07-05.07.43:910][  0]LogCookStats: Display:       SaveAssetRegistry: 0.242s (1)
+[2026.08.07-05.07.43:910][  0]LogCookStats: Display:       WriteCookerOpenOrder: 0.000s (1)
+[2026.08.07-05.07.43:910][  0]LogCookStats: Display:       WriteCookMetadata: 0.001s (1)
+[2026.08.07-05.07.43:910][  0]LogCookStats: Display:       WriteReferencedSet: 0.006s (1)
+[2026.08.07-05.07.43:910][  0]LogCookStats: Display:       FinalizePackageStore: 0.015s (1)
+[2026.08.07-05.07.43:910][  0]LogCookStats: Display: Misc Cook Stats
+[2026.08.07-05.07.43:910][  0]LogCookStats: Display: ===============
+[2026.08.07-05.07.43:910][  0]LogCookStats: Display: Validation
+[2026.08.07-05.07.43:910][  0]LogCookStats: Display:     Stats=[]
+[2026.08.07-05.07.43:910][  0]LogCookStats: Display: Niagara
+[2026.08.07-05.07.43:910][  0]LogCookStats: Display:     NiagaraScriptTranslationCount=0
+[2026.08.07-05.07.43:910][  0]LogCookStats: Display:     NiagaraCpuScriptCompileCount=0
+[2026.08.07-05.07.43:910][  0]LogCookStats: Display:     NiagaraCpuScriptDdcCacheHitCount=0
+[2026.08.07-05.07.43:910][  0]LogCookStats: Display:     NiagaraCpuScriptDdcCacheMissCount=0
+[2026.08.07-05.07.43:910][  0]LogCookStats: Display:     NiagaraGpuScriptCompileCount=0
+[2026.08.07-05.07.43:910][  0]LogCookStats: Display:     NiagaraGpuScriptDdcCacheHitCount=0
+[2026.08.07-05.07.43:910][  0]LogCookStats: Display:     NiagaraGpuScriptDdcCacheMissCount=0
+[2026.08.07-05.07.43:910][  0]LogCookStats: Display:     NiagaraSystemWaitForCompilationCompleteTime=0.000000
+[2026.08.07-05.07.43:910][  0]LogCookStats: Display: ComputeKernelShader.Misc
+[2026.08.07-05.07.43:910][  0]LogCookStats: Display:     ShadersCompiled=0
+[2026.08.07-05.07.43:910][  0]LogCookStats: Display: NiagaraShader.Misc
+[2026.08.07-05.07.43:910][  0]LogCookStats: Display:     ShadersCompiled=0
+[2026.08.07-05.07.43:910][  0]LogCookStats: Display: ShaderCompiler
+[2026.08.07-05.07.43:910][  0]LogCookStats: Display:     BlockingTimeSec=0.000082
+[2026.08.07-05.07.43:910][  0]LogCookStats: Display:     AsyncCompileTimeSec=0.000000
+[2026.08.07-05.07.43:910][  0]LogCookStats: Display:     GlobalBeginCompileShaderTimeSec=0.000000
+[2026.08.07-05.07.43:910][  0]LogCookStats: Display:     GlobalBeginCompileShaderCalls=0
+[2026.08.07-05.07.43:910][  0]LogCookStats: Display:     ProcessAsyncResultsTimeSec=0.000079
+[2026.08.07-05.07.43:910][  0]LogCookStats: Display: GlobalShader.Misc
+[2026.08.07-05.07.43:910][  0]LogCookStats: Display:     ShadersCompiled=0
+[2026.08.07-05.07.43:911][  0]LogCookStats: Display: Material
+[2026.08.07-05.07.43:911][  0]LogCookStats: Display:     FinishCacheShadersSec=0.000000
+[2026.08.07-05.07.43:911][  0]LogCookStats: Display: Cook.Profile.Params
+[2026.08.07-05.07.43:911][  0]LogCookStats: Display:     CookProject=UnrealTournament
+[2026.08.07-05.07.43:911][  0]LogCookStats: Display:     CookCultures=
+[2026.08.07-05.07.43:911][  0]LogCookStats: Display:     CookLabel=
+[2026.08.07-05.07.43:911][  0]LogCookStats: Display:     TargetPlatforms=Mac
+[2026.08.07-05.07.43:911][  0]LogCookStats: Display:     IsCookAll=false
+[2026.08.07-05.07.43:911][  0]LogCookStats: Display:     IsCookOnTheFly=false
+[2026.08.07-05.07.43:911][  0]LogCookStats: Display:     IsIncrementalCook=true
+[2026.08.07-05.07.43:911][  0]LogCookStats: Display:     IsIterativeCook=true
+[2026.08.07-05.07.43:911][  0]LogCookStats: Display:     IsFastCook=false
+[2026.08.07-05.07.43:911][  0]LogCookStats: Display:     IsUnversioned=false
+[2026.08.07-05.07.43:911][  0]LogCookStats: Display: CookOnTheFlyServer.Package.Load
+[2026.08.07-05.07.43:911][  0]LogCookStats: Display:     NumRequestedLoads=50
+[2026.08.07-05.07.43:911][  0]LogCookStats: Display:     NumPackagesLoaded=50
+[2026.08.07-05.07.43:911][  0]LogCookStats: Display:     NumInlineLoads=0
+[2026.08.07-05.07.43:911][  0]LogCookStats: Display: CookOnTheFlyServer.Package.Save
+[2026.08.07-05.07.43:911][  0]LogCookStats: Display:     NumPackagesIncrementallySkipped=8295
+[2026.08.07-05.07.43:911][  0]LogCookStats: Display: CookOnTheFlyServer.QueueSize
+[2026.08.07-05.07.43:911][  0]LogCookStats: Display:     PeakRequest=50
+[2026.08.07-05.07.43:911][  0]LogCookStats: Display:     PeakLoad=32
+[2026.08.07-05.07.43:911][  0]LogCookStats: Display:     PeakSave=24
+[2026.08.07-05.07.43:911][  0]LogCookStats: Display: Package.Load
+[2026.08.07-05.07.43:911][  0]LogCookStats: Display:     LoadPackageTimeSec=0.943168
+[2026.08.07-05.07.43:911][  0]LogCookStats: Display: Package.Save
+[2026.08.07-05.07.43:911][  0]LogCookStats: Display:     NumPackagesSaved=50
+[2026.08.07-05.07.43:911][  0]LogCookStats: Display:     SavePackageTimeSec=0.000533
+[2026.08.07-05.07.43:911][  0]LogCookStats: Display:     TagPackageExportsPresaveTimeSec=0.000000
+[2026.08.07-05.07.43:911][  0]LogCookStats: Display:     TagPackageExportsTimeSec=0.000000
+[2026.08.07-05.07.43:911][  0]LogCookStats: Display:     FullyLoadLoadersTimeSec=0.000000
+[2026.08.07-05.07.43:911][  0]LogCookStats: Display:     ResetLoadersTimeSec=0.000000
+[2026.08.07-05.07.43:911][  0]LogCookStats: Display:     TagPackageExportsGetObjectsWithOuter=0.000000
+[2026.08.07-05.07.43:911][  0]LogCookStats: Display:     TagPackageExportsGetObjectsWithMarks=0.000000
+[2026.08.07-05.07.43:911][  0]LogCookStats: Display:     SerializeImportsTimeSec=0.000000
+[2026.08.07-05.07.43:911][  0]LogCookStats: Display:     SortExportsSeekfreeInnerTimeSec=0.000000
+[2026.08.07-05.07.43:911][  0]LogCookStats: Display:     SerializeExportsTimeSec=0.000000
+[2026.08.07-05.07.43:911][  0]LogCookStats: Display:     SerializeBulkDataTimeSec=0.000000
+[2026.08.07-05.07.43:911][  0]LogCookStats: Display:     AsyncWriteTimeSec=0.000000
+[2026.08.07-05.07.43:911][  0]LogCookStats: Display:     MBWritten=0.000000
+[2026.08.07-05.07.43:911][  0]LogCookStats: Display: Package.DifferentPackagesSizeMBPerAsset
+[2026.08.07-05.07.43:911][  0]LogCookStats: Display: Package.NumberOfDifferencesInPackagesPerAsset
+[2026.08.07-05.07.43:911][  0]LogCookStats: Display: Package.PackageDifferencesSizeMBPerAsset
+[2026.08.07-05.07.43:911][  0]LogCookStats: Display: Package.DiffTotal
+[2026.08.07-05.07.43:911][  0]LogCookStats: Display:     NumberOfDifferentPackages=0
+[2026.08.07-05.07.43:911][  0]LogCookStats: Display:     DifferentPackagesSizeMB=0.000000
+[2026.08.07-05.07.43:911][  0]LogCookStats: Display:     NumberOfDifferencesInPackages=0
+[2026.08.07-05.07.43:911][  0]LogCookStats: Display:     PackageDifferencesSizeMB=0.000000
+[2026.08.07-05.07.43:911][  0]LogCookStats: Display: UnversionedProperties
+[2026.08.07-05.07.43:911][  0]LogCookStats: Display:     SavedStructs=0
+[2026.08.07-05.07.43:911][  0]LogCookStats: Display:     SavedMB=0
+[2026.08.07-05.07.43:911][  0]LogCookStats: Display:     EquivalentTaggedMB=0
+[2026.08.07-05.07.43:911][  0]LogCookStats: Display:     CompressionRatio=nan
+[2026.08.07-05.07.43:911][  0]LogCookStats: Display:     BitfieldWasteKB=0
+[2026.08.07-05.07.43:911][  0]LogCookStats: Display: 
+[2026.08.07-05.07.43:911][  0]LogCookStats: Display: Cook Profile
+[2026.08.07-05.07.43:911][  0]LogCookStats: Display: ============
+[2026.08.07-05.07.43:911][  0]LogCookStats: Display:  0.CookWallTimeSec=19.696973
+[2026.08.07-05.07.43:911][  0]LogCookStats: Display:  0. 0.StartupWallTimeSec=8.847296
+[2026.08.07-05.07.43:911][  0]LogCookStats: Display:  0. 1.CookProcessingTime=10.849678
+[2026.08.07-05.07.43:911][  0]LogCookStats: Display:  0. 1. 1.StartCookByTheBookTimeSec=10.496256
+[2026.08.07-05.07.43:911][  0]LogCookStats: Display:  0. 1. 1. 0.BlockOnAssetRegistryTimeSec=1.665275
+[2026.08.07-05.07.43:911][  0]LogCookStats: Display:  0. 1. 1. 1.GameCookModificationDelegateTimeSec=0.000302
+[2026.08.07-05.07.43:911][  0]LogCookStats: Display:  0. 1. 2.TickCookOnTheSideTimeSec=0.000000
+[2026.08.07-05.07.43:911][  0]LogCookStats: Display:  0. 1. 2. 0.TickCookOnTheSideLoadPackagesTimeSec=0.003868
+[2026.08.07-05.07.43:911][  0]LogCookStats: Display:  0. 1. 2. 1.TickCookOnTheSideSaveCookedPackageTimeSec=0.001128
+[2026.08.07-05.07.43:911][  0]LogCookStats: Display:  0. 1. 2. 1. 0.TickCookOnTheSideResolveRedirectorsTimeSec=0.000000
+[2026.08.07-05.07.43:911][  0]LogCookStats: Display:  0. 1. 2. 2.TickCookOnTheSidePrepareSaveTimeSec=0.000024
+[2026.08.07-05.07.43:911][  0]LogCookStats: Display:  0. 1. 3.TickLoopGCTimeSec=0.000000
+[2026.08.07-05.07.43:911][  0]LogCookStats: Display:  0. 1. 4.TickLoopRecompileShaderRequestsTimeSec=0.000000
+[2026.08.07-05.07.43:911][  0]LogCookStats: Display:  0. 1. 5.TickLoopShaderProcessAsyncResultsTimeSec=0.000002
+[2026.08.07-05.07.43:911][  0]LogCookStats: Display:  0. 1. 6.TickLoopProcessDeferredCommandsTimeSec=0.000003
+[2026.08.07-05.07.43:911][  0]LogCookStats: Display:  0. 1. 7.TickLoopTickCommandletStatsTimeSec=0.000000
+[2026.08.07-05.07.43:911][  0]LogCookStats: Display:  0. 1. 8.TickLoopFlushRenderingCommandsTimeSec=0.000070
+[2026.08.07-05.07.43:911][  0]LogCookStats: Display:  0. 1. 9.ShaderFlushTimeSec=0.000000
+[2026.08.07-05.07.43:911][  0]LogCookStats: Display:  0. 1. 10.ValidationTimeSec=0.000002
+[2026.08.07-05.07.43:911][  0]LogCookStats: Display: 
+[2026.08.07-05.07.43:911][  0]LogCookStats: Display: DDC Summary Stats
+[2026.08.07-05.07.43:911][  0]LogCookStats: Display: =================
+[2026.08.07-05.07.43:911][  0]LogCookStats: Display: BackEnd         =DerivedDataBackendGraph
+[2026.08.07-05.07.43:911][  0]LogCookStats: Display: HasLocalCache   =      true
+[2026.08.07-05.07.43:911][  0]LogCookStats: Display: HasSharedCache  =     false
+[2026.08.07-05.07.43:911][  0]LogCookStats: Display: HasCloudCache   =     false
+[2026.08.07-05.07.43:911][  0]LogCookStats: Display: HasZenCache     =     false
+[2026.08.07-05.07.43:911][  0]LogCookStats: Display: TotalGetHits    =       975
+[2026.08.07-05.07.43:911][  0]LogCookStats: Display: TotalGetMisses  =         0
+[2026.08.07-05.07.43:911][  0]LogCookStats: Display: TotalGets       =       975
+[2026.08.07-05.07.43:911][  0]LogCookStats: Display: TotalGetHitPct  =  1.000000
+[2026.08.07-05.07.43:911][  0]LogCookStats: Display: GetMissPct      =  0.000000
+[2026.08.07-05.07.43:911][  0]LogCookStats: Display: TotalPutHits    =         0
+[2026.08.07-05.07.43:911][  0]LogCookStats: Display: TotalPutMisses  =         0
+[2026.08.07-05.07.43:911][  0]LogCookStats: Display: TotalPuts       =         0
+[2026.08.07-05.07.43:911][  0]LogCookStats: Display: TotalPutHitPct  =  0.000000
+[2026.08.07-05.07.43:911][  0]LogCookStats: Display: PutMissPct      =  0.000000
+[2026.08.07-05.07.43:911][  0]LogCookStats: Display: LocalGetHits    =       975
+[2026.08.07-05.07.43:911][  0]LogCookStats: Display: LocalGetMisses  =         0
+[2026.08.07-05.07.43:911][  0]LogCookStats: Display: LocalGetTotal   =       975
+[2026.08.07-05.07.43:911][  0]LogCookStats: Display: LocalGetHitPct  =  1.000000
+[2026.08.07-05.07.43:911][  0]LogCookStats: Display: SharedGetHits   =         0
+[2026.08.07-05.07.43:911][  0]LogCookStats: Display: SharedGetTotal  =         0
+[2026.08.07-05.07.43:911][  0]LogCookStats: Display: SharedGetHitPct =  0.000000
+[2026.08.07-05.07.43:911][  0]LogCookStats: Display: ZenLocalGetHits =         0
+[2026.08.07-05.07.43:911][  0]LogCookStats: Display: ZenLocalGetTotal=         0
+[2026.08.07-05.07.43:911][  0]LogCookStats: Display: ZenLocalGetHitPct=  0.000000
+[2026.08.07-05.07.43:911][  0]LogCookStats: Display: ZenRemoteGetHits=         0
+[2026.08.07-05.07.43:911][  0]LogCookStats: Display: ZenRemoteGetTotal=         0
+[2026.08.07-05.07.43:911][  0]LogCookStats: Display: ZenRemoteGetHitPct=  0.000000
+[2026.08.07-05.07.43:911][  0]LogCookStats: Display: ZenRemoteReadSpeed=  0.000000
+[2026.08.07-05.07.43:911][  0]LogCookStats: Display: ZenRemoteWriteSpeed=  0.000000
+[2026.08.07-05.07.43:911][  0]LogCookStats: Display: ZenRemoteLatency=  0.000000
+[2026.08.07-05.07.43:911][  0]LogCookStats: Display: CloudGetHits    =         0
+[2026.08.07-05.07.43:911][  0]LogCookStats: Display: CloudGetTotal   =         0
+[2026.08.07-05.07.43:911][  0]LogCookStats: Display: CloudGetHitPct  =  0.000000
+[2026.08.07-05.07.43:911][  0]LogCookStats: Display: LocalLatency    =  0.006168
+[2026.08.07-05.07.43:911][  0]LogCookStats: Display: LocalReadSpeed  = 35.839879
+[2026.08.07-05.07.43:911][  0]LogCookStats: Display: LocalWriteSpeed =  0.000000
+[2026.08.07-05.07.43:911][  0]LogCookStats: Display: SharedLatency   =  0.000000
+[2026.08.07-05.07.43:911][  0]LogCookStats: Display: SharedReadSpeed =  0.000000
+[2026.08.07-05.07.43:911][  0]LogCookStats: Display: SharedWriteSpeed=  0.000000
+[2026.08.07-05.07.43:911][  0]LogCookStats: Display: CloudLatency    =  0.000000
+[2026.08.07-05.07.43:911][  0]LogCookStats: Display: CloudReadSpeed  =  0.000000
+[2026.08.07-05.07.43:911][  0]LogCookStats: Display: CloudWriteSpeed =  0.000000
+[2026.08.07-05.07.43:911][  0]LogCookStats: Display: 
+[2026.08.07-05.07.43:911][  0]LogCookStats: Display: DDC Resource Stats
+[2026.08.07-05.07.43:911][  0]LogCookStats: Display: =======================================================================================================
+[2026.08.07-05.07.43:911][  0]LogCookStats: Display: Asset Type                          Total Time (Sec)  GameThread Time (Sec)  Assets Built  MB Processed
+[2026.08.07-05.07.43:911][  0]LogCookStats: Display: ----------------------------------  ----------------  ---------------------  ------------  ------------
+[2026.08.07-05.07.43:911][  0]LogCookStats: Display: GlobalShader                                    5.92                   5.92             0        206.63
+[2026.08.07-05.07.43:911][  0]LogCookStats: Display: StaticMesh                                      0.05                   0.00             0          1.00
+[2026.08.07-05.07.43:911][  0]LogCookStats: Display: CardRepresentation                              0.04                   0.00             0          0.01
+[2026.08.07-05.07.43:911][  0]LogCookStats: Display: SkeletalMesh                                    0.03                   0.00             0          7.20
+[2026.08.07-05.07.43:911][  0]LogCookStats: Display: NavCollision                                    0.03                   0.00             0          0.16
+[2026.08.07-05.07.43:911][  0]LogCookStats: Display: MESHDATAKEY                                     0.01                   0.00             0          0.39
+[2026.08.07-05.07.43:911][  0]LogCookStats: Display: BodySetup                                       0.00                   0.00             0          0.42
+[2026.08.07-05.07.43:911][  0]LogCookStats: Display: 
+[2026.08.07-05.07.43:911][  0]LogCookStats: Display: Accumulated DDC Resource Stats Per Asset Type
+[2026.08.07-05.07.43:911][  0]LogCookStats: Display: =======================================================================================================
+[2026.08.07-05.07.43:911][  0]LogCookStats: Display: AnimationSequence                               0.00                   0.00             0          0.00
+[2026.08.07-05.07.43:911][  0]LogCookStats: Display: Audio                                           0.00                   0.00             0          0.00
+[2026.08.07-05.07.43:911][  0]LogCookStats: Display: CardRepresentation                              0.04                   0.00             0          0.01
+[2026.08.07-05.07.43:911][  0]LogCookStats: Display: DistanceField                                   0.00                   0.00             0          0.00
+[2026.08.07-05.07.43:911][  0]LogCookStats: Display: MaterialShader                                  0.00                   0.00             0          0.00
+[2026.08.07-05.07.43:911][  0]LogCookStats: Display: MaterialTranslation                             0.00                   0.00             0          0.00
+[2026.08.07-05.07.43:911][  0]LogCookStats: Display: NiagaraScript                                   0.00                   0.00             0          0.00
+[2026.08.07-05.07.43:911][  0]LogCookStats: Display: SkeletalMesh                                    0.03                   0.00             0          7.20
+[2026.08.07-05.07.43:911][  0]LogCookStats: Display: StaticMesh                                      0.05                   0.00             0          1.00
+[2026.08.07-05.07.43:911][  0]LogCookStats: Display: Texture                                         0.00                   0.00             0          0.00
+[2026.08.07-05.07.43:911][  0]LogCookStats: Display: Other                                           5.97                   5.92             0        207.59
+[2026.08.07-05.07.43:911][  0]LogPackageBuildDependencyTracker: Display: Package Accesses (459 referencing packages with a total of 1449 unique accesses)
+[2026.08.07-05.07.43:911][  0]LogConfigBuildDependencyTracker: Display: Config Accesses (63 referencing packages with a total of 129 unique accesses). 1952 unique accesses that were not associated with a package.
+[2026.08.07-05.07.43:911][  0]LogCook: Display: ---- Finalisation: End ----
+[2026.08.07-05.07.43:911][  0]LogCook: Display: Done!
+[2026.08.07-05.07.43:911][  0]LogSavePackage: Display: Took 0.000000s to verify the EDL loading graph.
+[2026.08.07-05.07.43:911][  0]LogInit: Display: 
+[2026.08.07-05.07.43:911][  0]LogInit: Display: Warning/Error Summary (Unique only)
+[2026.08.07-05.07.43:911][  0]LogInit: Display: -----------------------------------
+[2026.08.07-05.07.43:911][  0]LogInit: Display: LogCoreRedirects: Error: RedirectNameAndValues(/Script/Engine.EMaxConcurrentResolutionRule) found multiple conflicting value redirects, /Script/Engine.EMaxConcurrentResolutionRule and EMaxConcurrentResolutionRule!
+[2026.08.07-05.07.43:911][  0]LogInit: Display: EditorErrors: Warning: Click to open file Found a deprecated ini section name in ../../Config/DefaultDeviceProfiles.ini. Search for [/Script/Engine.TextureLODSettings] and replace with [GlobalDefaults DeviceProfile]
+[2026.08.07-05.07.43:911][  0]LogInit: Display: LogConfig: Warning: Found a deprecated ini section name in ../../Config/DefaultDeviceProfiles.ini. Search for [/Script/Engine.TextureLODSettings] and replace with [GlobalDefaults DeviceProfile]
+[2026.08.07-05.07.43:911][  0]LogInit: Display: LogOnline: Warning: OSS: TryLoadSubsystemAndSetDefault: OnlineFactories does not contain [UT]
+[2026.08.07-05.07.43:911][  0]LogInit: Display: LogOnline: Warning: OSS: OnlineSubsystemUT: StartupModule registered platform service [UT]
+[2026.08.07-05.07.43:911][  0]LogInit: Display: LogDerivedDataCache: Warning: Configuring cache graph 'DerivedDataBackendGraph' in config section [DerivedDataBackendGraph] of the 'Engine' config is deprecated. Migrate the configuration to the [DerivedDataCacheGraphs] section of the 'Engine' config.
+[2026.08.07-05.07.43:911][  0]LogInit: Display: LogDerivedDataCache: Warning: The cache graph 'DerivedDataBackendGraph' contains cache store 'Root' of deprecated type 'KeyLength'.
+[2026.08.07-05.07.43:911][  0]LogInit: Display: LogDerivedDataCache: Warning: The cache graph 'DerivedDataBackendGraph' contains cache store 'AsyncPut' of deprecated type 'AsyncPut'.
+[2026.08.07-05.07.43:911][  0]LogInit: Display: LogDerivedDataCache: Warning: Configuring cache store 'Boot' in config section [DerivedDataBackendGraph] of the 'Engine' config is deprecated. Migrate the configuration to the [DerivedDataCacheStores] section of the 'Engine' config.
+[2026.08.07-05.07.43:911][  0]LogInit: Display: LogDerivedDataCache: Warning: Configuring cache store 'Pak' in config section [DerivedDataBackendGraph] of the 'Engine' config is deprecated. Migrate the configuration to the [DerivedDataCacheStores] section of the 'Engine' config.
+[2026.08.07-05.07.43:911][  0]LogInit: Display: LogDerivedDataCache: Warning: Configuring cache store 'EnginePak' in config section [DerivedDataBackendGraph] of the 'Engine' config is deprecated. Migrate the configuration to the [DerivedDataCacheStores] section of the 'Engine' config.
+[2026.08.07-05.07.43:911][  0]LogInit: Display: LogDerivedDataCache: Warning: Configuring cache store 'Local' in config section [DerivedDataBackendGraph] of the 'Engine' config is deprecated. Migrate the configuration to the [DerivedDataCacheStores] section of the 'Engine' config.
+[2026.08.07-05.07.43:911][  0]LogInit: Display: LogDerivedDataCache: Warning: Configuring cache store 'Shared' in config section [DerivedDataBackendGraph] of the 'Engine' config is deprecated. Migrate the configuration to the [DerivedDataCacheStores] section of the 'Engine' config.
+[2026.08.07-05.07.43:911][  0]LogInit: Display: LoadErrors: Warning: Linear color curves now accurately handle RGB values > 1. If you were relying on HSV clamping, please update RedHitFlash
+[2026.08.07-05.07.43:911][  0]LogInit: Display: LoadErrors: Warning: Linear color curves now accurately handle RGB values > 1. If you were relying on HSV clamping, please update GoldHitFlash
+[2026.08.07-05.07.43:911][  0]LogInit: Display: LoadErrors: Warning: Linear color curves now accurately handle RGB values > 1. If you were relying on HSV clamping, please update BlueHitFlash
+[2026.08.07-05.07.43:911][  0]LogInit: Display: LogBlueprint: Warning: [AssetLog] /Volumes/UE58/UnrealEngine/UnrealTournament/Content/RestrictedAssets/Blueprints/ArenaMutatorMenu.uasset: [Compiler] Input pin  SpawnEvenIfColliding  specifying non-default value no longer exists on node  SpawnActor UTMutator Weapon Arena . Please refresh node or reset pin to default value to remove pin.
+[2026.08.07-05.07.43:911][  0]LogInit: Display: LogConfig: Warning: FConfigCacheIni::LoadFile failed loading file as it was 0 size.  Filename was:  ../../Saved/Config/Mod.ini
+[2026.08.07-05.07.43:911][  0]LogInit: Display: LogOnline: Warning: OSS: OnlineSubsystemUT initialized (master server: http://127.0.0.1:5000)
+[2026.08.07-05.07.43:911][  0]LogInit: Display: LogOnline: Warning: OSS: OnlineSubsystemUT: reloaded default subsystem (post engine init)
+[2026.08.07-05.07.43:911][  0]LogInit: Display: LogCook: Warning: Unable to find package for cooking /Game/Maps/DM-Rust/Assets/Meshes/SM_PalmTree_01. Instigator: { CommandLinePackage }.
+[2026.08.07-05.07.43:911][  0]LogInit: Display: LogCook: Warning: Unable to find package for cooking /Game/Maps/DM-Bairro/Materials/WoodPlanksOldBeat. Instigator: { CommandLinePackage }.
+[2026.08.07-05.07.43:911][  0]LogInit: Display: 
+[2026.08.07-05.07.43:911][  0]LogInit: Display: Failure - 2 error(s), 21 warning(s)
+[2026.08.07-05.07.43:911][  0]LogInit: Display: 
+Execution of commandlet took:  10.85 seconds, PeakPhysMemoryMB=2112 MB, PeakVirtMemoryMB=432064 MB
+[2026.08.07-05.07.43:924][  0]LogToolsetRegistry: Display: Unregistering Toolset ToolsetRegistry.AgentSkillToolset
+[2026.08.07-05.07.44:027][  0]LogAssetRegistry: Display: CleanupOrphanedCacheFiles (PostWrite): 1 .ref files found, 1 referenced binaries
+[2026.08.07-05.07.44:027][  0]LogAssetRegistry: Display: CleanupOrphanedCacheFiles: 1 total binaries, 1 referenced (kept), 0 old-style pre-migration (kept), 0 orphans deleted, 0 orphans locked (kept)
+[2026.08.07-05.07.44:107][  0]LogStreaming: Display: ============ Loader Stats ============
+[2026.08.07-05.07.44:107][  0]LogStreaming: Display: Unique Partial Flushes: 0
+[2026.08.07-05.07.44:107][  0]LogStreaming: Display: ============ Loader Stats End ============
+[2026.08.07-05.07.44:117][  0]LogShaderCompilers: Display: Exiting ShaderCompilingThread

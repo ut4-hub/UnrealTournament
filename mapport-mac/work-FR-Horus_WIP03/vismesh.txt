@@ -1,0 +1,25 @@
+loading map /Game/RecoveredMaps/FR-Horus_WIP03
+actors=712
+WARN-MAT-TRANSLUCENT /Game/RestrictedAssets/Blueprints/JumpPad/SM_ConeIndicator slot0: /Game/RestrictedAssets/Blueprints/JumpPad/M_JumpPad_Cone blend=<BlendMode.BLEND_TRANSLUCENT: 2>
+WARN-MAT-TRANSLUCENT RESTORED_BaseJumpPad11_4180(BaseJumpPad_C_0) override0: /Game/RecoveredMaps/FR-Horus_WIP03 blend=<BlendMode.BLEND_TRANSLUCENT: 2>
+WARN-MAT-TRANSLUCENT RESTORED_BaseJumpPad12(BaseJumpPad_C_1) override0: /Game/RecoveredMaps/FR-Horus_WIP03 blend=<BlendMode.BLEND_TRANSLUCENT: 2>
+WARN-MAT-TRANSLUCENT RESTORED_BP_SupplyChest15(BP_SupplyChest_C_0) override0: /Game/RecoveredMaps/FR-Horus_WIP03 blend=<BlendMode.BLEND_TRANSLUCENT: 2>
+WARN-MAT-TRANSLUCENT RESTORED_BP_SupplyChest16(BP_SupplyChest_C_1) override0: /Game/RecoveredMaps/FR-Horus_WIP03 blend=<BlendMode.BLEND_TRANSLUCENT: 2>
+WARN-MAT-TRANSLUCENT RESTORED_BP_SupplyChest17(BP_SupplyChest_C_2) override0: /Game/RecoveredMaps/FR-Horus_WIP03 blend=<BlendMode.BLEND_TRANSLUCENT: 2>
+WARN-MAT-TRANSLUCENT RESTORED_BP_SupplyChest18(BP_SupplyChest_C_3) override0: /Game/RecoveredMaps/FR-Horus_WIP03 blend=<BlendMode.BLEND_TRANSLUCENT: 2>
+WARN-MAT-TRANSLUCENT /Game/RestrictedAssets/Environments/TeamDecos/Meshes/SM_TeamDeco_SpawnShield slot0: /Game/RestrictedAssets/Environments/TeamDecos/Materials/M_TeamDeco_SpawnShield blend=<BlendMode.BLEND_TRANSLUCENT: 2>
+WARN-MAT-TRANSLUCENT RESTORED_BP_TeamDeco_SpawnShield3(BP_TeamDeco_SpawnShield_C_0) override0: /Game/RecoveredMaps/FR-Horus_WIP03 blend=<BlendMode.BLEND_TRANSLUCENT: 2>
+WARN-MAT-TRANSLUCENT RESTORED_BP_TeamDeco_SpawnShield_1762(BP_TeamDeco_SpawnShield_C_1) override0: /Game/RecoveredMaps/FR-Horus_WIP03 blend=<BlendMode.BLEND_TRANSLUCENT: 2>
+WARN-MAT-TRANSLUCENT /Game/RestrictedAssets/Proto/Overlord/SM_SecurityDoor slot2: /Game/RestrictedAssets/Environments/ShellResources/Materials/Misc/M_Shell_Glass blend=<BlendMode.BLEND_TRANSLUCENT: 2>
+WARN-MAT-TRANSLUCENT RESTORED_BP_TeamDoor17(BP_TeamDoor_C_0) override0: /Game/RecoveredMaps/FR-Horus_WIP03 blend=<BlendMode.BLEND_TRANSLUCENT: 2>
+WARN-MAT-TRANSLUCENT RESTORED_BP_TeamDoor17(BP_TeamDoor_C_0) override0: /Game/RecoveredMaps/FR-Horus_WIP03 blend=<BlendMode.BLEND_TRANSLUCENT: 2>
+WARN-MAT-TRANSLUCENT /Game/RestrictedAssets/Blueprints/Doors/SM_Progress_Circle slot0: /Game/RestrictedAssets/Blueprints/Doors/M_Progress_Circle blend=<BlendMode.BLEND_TRANSLUCENT: 2>
+WARN-MAT-TRANSLUCENT RESTORED_BP_TeamDoor18(BP_TeamDoor_C_1) override0: /Game/RecoveredMaps/FR-Horus_WIP03 blend=<BlendMode.BLEND_TRANSLUCENT: 2>
+WARN-MAT-TRANSLUCENT RESTORED_BP_TeamDoor18(BP_TeamDoor_C_1) override0: /Game/RecoveredMaps/FR-Horus_WIP03 blend=<BlendMode.BLEND_TRANSLUCENT: 2>
+WARN-MAT-TRANSLUCENT RESTORED_BP_TeamDoor21_4957(BP_TeamDoor_C_2) override0: /Game/RecoveredMaps/FR-Horus_WIP03 blend=<BlendMode.BLEND_TRANSLUCENT: 2>
+WARN-MAT-TRANSLUCENT RESTORED_BP_TeamDoor21_4957(BP_TeamDoor_C_2) override0: /Game/RecoveredMaps/FR-Horus_WIP03 blend=<BlendMode.BLEND_TRANSLUCENT: 2>
+WARN-MAT-TRANSLUCENT RESTORED_BP_TeamDoor22(BP_TeamDoor_C_3) override0: /Game/RecoveredMaps/FR-Horus_WIP03 blend=<BlendMode.BLEND_TRANSLUCENT: 2>
+WARN-MAT-TRANSLUCENT RESTORED_BP_TeamDoor22(BP_TeamDoor_C_3) override0: /Game/RecoveredMaps/FR-Horus_WIP03 blend=<BlendMode.BLEND_TRANSLUCENT: 2>
+WARN-MAT-TRANSLUCENT /Game/RestrictedAssets/Pickups/Pickup_Proto/Meshes/Weapon_base_glow slot0: /Game/RestrictedAssets/Pickups/Pickup_Proto/Materials/WeaponBase_GlowRing blend=<BlendMode.BLEND_TRANSLUCENT: 2>
+components checked=791
+done fails=0 fixed=0 warns=21

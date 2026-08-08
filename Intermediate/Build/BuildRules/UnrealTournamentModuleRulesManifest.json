@@ -8,8 +8,6 @@
 		"/Volumes/UE58/UnrealEngine/UnrealTournament/Source/UnrealTournamentEditor/UnrealTournamentEditor.Build.cs",
 		"/Volumes/UE58/UnrealEngine/UnrealTournament/Source/UnrealTournamentFullScreenMovie/UnrealTournamentFullScreenMovie.Build.cs",
 		"/Volumes/UE58/UnrealEngine/UnrealTournament/Source/UTReplayStreamer/UTReplayStreamer.Build.cs",
-		"/Volumes/UE58/UnrealEngine/UnrealTournament/Plugins/MultiTeamGame/Source/MultiTeamGame.Build.cs",
-		"/Volumes/UE58/UnrealEngine/UnrealTournament/Plugins/UTDomGameMode/Source/UTDomGameMode.Build.cs",
 		"/Volumes/UE58/UnrealEngine/UnrealTournament/Source/UnrealTournament.Target.cs",
 		"/Volumes/UE58/UnrealEngine/UnrealTournament/Source/UnrealTournamentEditor.Target.cs",
 		"/Volumes/UE58/UnrealEngine/UnrealTournament/Source/UnrealTournamentServer.Target.cs"

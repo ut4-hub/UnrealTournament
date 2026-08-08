@@ -1,0 +1,264 @@
+Opening shared memory
+Shared memory doesn't exist, checking legacy lock file
+Checking for a '/tmp/UnrealTraceServer.pid' lock file
+Forking process
+Wait until we know the daemon has started.
+Parent received signal 30
+Daemon signalled successful start
+Forked complete (ret=0)
+LogCore: Display: Requested channels: 'cpu,gpu,frame,log,bookmark,screenshot,region'
+LogTrace: Display: Control listening on port 1985
+LogCsvProfiler: Display: Metadata set : platform="Mac"
+LogCsvProfiler: Display: Metadata set : config="Development"
+LogCsvProfiler: Display: Metadata set : buildversion="++UE5+Release-5.8-CL-55116800"
+LogCsvProfiler: Display: Metadata set : engineversion="5.8.0-55116800+++UE5+Release-5.8"
+LogCsvProfiler: Display: Metadata set : enginereleaseversion="5.8.0"
+LogCsvProfiler: Display: Metadata set : os="macOS 26.3 25D125"
+LogCsvProfiler: Display: Metadata set : cpu="Apple|Apple M1 Max"
+LogCsvProfiler: Display: Metadata set : pgoenabled="0"
+LogCsvProfiler: Display: Metadata set : pgoprofilingenabled="0"
+LogCsvProfiler: Display: Metadata set : ltoenabled="0"
+LogCsvProfiler: Display: Metadata set : asan="0"
+LogCsvProfiler: Display: Metadata set : mergedmodules="0"
+LogCsvProfiler: Display: Metadata set : compacttset="0"
+LogCsvProfiler: Display: Metadata set : commandline="" /Volumes/UE58/UnrealEngine/UnrealTournament/UnrealTournament.uproject -run=pythonscript -script=/Volumes/UE58/UnrealEngine/UnrealTournament/mapport-mac/verify_visible.py -EnablePlugins=PythonScriptPlugin -unattended -nopause -nosplash -stdout -NoLogTimes -RenderOffscreen -ini:Engine:[ConsoleVariables]:r.Streaming.PoolSize=2048""
+LogCsvProfiler: Display: Metadata set : loginid="33d0a3de9b4101266a9b31b41451bc77"
+LogCsvProfiler: Display: Metadata set : llm="0"
+LogCsvProfiler: Display: Metadata set : zenstreaming="0"
+LogConfig: Display: Branch Engine had commandline override(s), so override NoReplay mode. This will use a bit more memory, but is needed for plugin/GFP handling.
+LogConfig: Display: Branch Engine had commandline override(s), so override NoReplay mode. This will use a bit more memory, but is needed for plugin/GFP handling.
+LogConfig: Display: Branch Engine had commandline override(s), so override NoReplay mode. This will use a bit more memory, but is needed for plugin/GFP handling.
+LogConfig: Display: Branch Engine had commandline override(s), so override NoReplay mode. This will use a bit more memory, but is needed for plugin/GFP handling.
+LogConfig: Display: Branch Engine had commandline override(s), so override NoReplay mode. This will use a bit more memory, but is needed for plugin/GFP handling.
+Setting up bundled DotNet SDK
+/Volumes/UE58/UnrealEngine/Engine/Binaries/ThirdParty/DotNet/10.0/mac-arm64
+Running dotnet Engine/Binaries/DotNET/UnrealBuildTool/UnrealBuildTool.dll -Mode=ValidatePlatforms -OutputSDKs -AllPlatforms -project=/Volumes/UE58/UnrealEngine/UnrealTournament/UnrealTournament.uproject -log=/Users/lucaspick/Library/Logs/Unreal Engine/UnrealTournamentEditor/AutoSDKInfo.txt -verbose -timestamps
+LogCsvProfiler: Display: Metadata set : systemresolution.resx="1280"
+LogCsvProfiler: Display: Metadata set : systemresolution.resy="720"
+WARNING: running from a case-sensitive file system, which Epic does not support on Mac. Continuing anyway (UE5-PORT); watch for assets that fail to load only on Mac.
+EditorErrors: Warning: Click to open file Found a deprecated ini section name in ../../Config/DefaultDeviceProfiles.ini. Search for [/Script/Engine.TextureLODSettings] and replace with [GlobalDefaults DeviceProfile]
+LogConfig: Warning: Found a deprecated ini section name in ../../Config/DefaultDeviceProfiles.ini. Search for [/Script/Engine.TextureLODSettings] and replace with [GlobalDefaults DeviceProfile]
+LogAudio: Display: Audio Device Manager not initializing due to all audio being disabled. If this is not intentional, please check command line arguments for "-nosound".
+LogConfig: Display: Loading VulkanPC ini files took 0.05 seconds
+LogConfig: Display: Loading Mac ini files took 0.05 seconds
+LogConfig: Display: Loading Unix ini files took 0.05 seconds
+LogConfig: Display: Loading Android ini files took 0.06 seconds
+LogConfig: Display: Loading IOS ini files took 0.06 seconds
+LogConfig: Display: Loading TVOS ini files took 0.06 seconds
+LogConfig: Display: Loading LinuxArm64 ini files took 0.06 seconds
+LogConfig: Display: Loading Windows ini files took 0.03 seconds
+LogConfig: Display: Loading VisionOS ini files took 0.02 seconds
+LogConfig: Display: Loading Linux ini files took 0.02 seconds
+Log file: /Users/lucaspick/Library/Logs/Unreal Engine/UnrealTournamentEditor/AutoSDKInfo.txt
+LogOnline: Warning: OSS: TryLoadSubsystemAndSetDefault: OnlineFactories does not contain [UT]
+LogOnline: Warning: OSS: OnlineSubsystemUT: StartupModule registered platform service [UT]
+##PlatformValidate: Win64 INVALID <UNKNOWN>
+##PlatformValidate: Mac VALID 26.1.1
+##PlatformValidate: IOS VALID 26.1.1
+##PlatformValidate: Android INVALID r27c
+##PlatformValidate: Linux INVALID <UNKNOWN>
+##PlatformValidate: LinuxArm64 INVALID <UNKNOWN>
+##PlatformValidate: TVOS VALID 26.1.1
+##PlatformValidate: VisionOS VALID 26.1.1
+Unable to find required SDK version 'MainVersion' for platform Win64. Check your SDK.json files
+Unable to find required SDK version 'MainVersion' for platform Linux. Check your SDK.json files
+Unable to find required SDK version 'MainVersion' for platform LinuxArm64. Check your SDK.json files
+Trace written to file /Volumes/UE58/UnrealEngine/Engine/Programs/UnrealBuildTool/Trace.uba with size 323b
+LogAsyncCompilation: Display: MemorySharingInfo: UsedMemory=428733MiB, MaxMemoryAvailable=36864MiB
+2026-08-07 08:22:01.754 UnrealTournamentEditor[81433:11486757] [UE4] Shutdown handler: initialize.
+LogStreaming: Display: AsyncLoading2 - Created: Async Loading Thread: false, Async Post Load: false, Multithreaded: false
+LogHAL: Display: Platform has ~ 32 GB [34359738368 / 34359738368 / 32], which maps to Largest [LargestMinGB=32, LargerMinGB=12, DefaultMinGB=8, SmallerMinGB=6, SmallestMinGB=0)
+LogVirtualTexturing: Display: Recreating virtual texture pools.
+LogCsvProfiler: Display: Metadata set : extradevelopmentmemorymb="0"
+LogObj: Display: Attempting to load config data for Default__DownlinkBandwidthManagerConfig before the Class has been constructed/registered/linked (likely during module loading or early startup). This will result in the load silently failing and should be fixed.
+LogObj: Display: Attempting to load config data for Default__SlateThemeManager before the Class has been constructed/registered/linked (likely during module loading or early startup). This will result in the load silently failing and should be fixed.
+LogCsvProfiler: Display: Metadata set : verbatimrhiname="Null"
+LogCsvProfiler: Display: Metadata set : rhiname="Null"
+LogCsvProfiler: Display: Metadata set : rhifeaturelevel="SM6"
+LogCsvProfiler: Display: Metadata set : shaderplatform="METAL_SM6"
+LogCsvProfiler: Display: Metadata set : gpu=""
+LogCsvProfiler: Display: Metadata set : gpudriver=""
+LogTextureFormatASTC: Display: ASTCEnc version 5.0.1 library loaded
+LogTextureFormatManager: Display: Loaded Base TextureFormat: TextureFormatASTC
+LogTextureFormatManager: Display: Loaded Base TextureFormat: TextureFormatETC2
+LogTextureFormatOodle: Display: Oodle Texture TFO init; latest sdk version = 2.9.16
+LogTextureFormatOodle: Display: Oodle Texture loading DLL: liboo2texmac64.2.9.16.dylib
+LogTextureFormatManager: Display: Loaded Base TextureFormat: TextureFormatOodle
+LogTextureFormatManager: Display: Loaded Base TextureFormat: TextureFormatUncompressed
+LogTargetPlatformManager: Display: Loaded TargetPlatform 'TVOS'
+LogTargetPlatformManager: Display: Loaded TargetPlatform 'TVOSClient'
+LogTargetPlatformManager: Display: Loaded TargetPlatform 'IOS'
+LogTargetPlatformManager: Display: Loaded TargetPlatform 'IOSClient'
+LogTargetPlatformManager: Display: Failed to SetupSDK for platform 'Android'
+LogTargetPlatformManager: Display: Loaded TargetPlatform 'Mac'
+LogTargetPlatformManager: Display: Loaded TargetPlatform 'MacEditor'
+LogTargetPlatformManager: Display: Loaded TargetPlatform 'MacServer'
+LogTargetPlatformManager: Display: Loaded TargetPlatform 'MacClient'
+LogTargetPlatformManager: Display: Loaded TargetPlatform 'VisionOS'
+LogTargetPlatformManager: Display: Loaded TargetPlatform 'VisionOSClient'
+LogTargetPlatformManager: Display: Building Assets For MacEditor
+LogDerivedDataCache: Warning: Configuring cache graph 'DerivedDataBackendGraph' in config section [DerivedDataBackendGraph] of the 'Engine' config is deprecated. Migrate the configuration to the [DerivedDataCacheGraphs] section of the 'Engine' config.
+LogDerivedDataCache: Warning: The cache graph 'DerivedDataBackendGraph' contains cache store 'Root' of deprecated type 'KeyLength'.
+LogDerivedDataCache: Warning: The cache graph 'DerivedDataBackendGraph' contains cache store 'AsyncPut' of deprecated type 'AsyncPut'.
+LogDerivedDataCache: Warning: Configuring cache store 'Boot' in config section [DerivedDataBackendGraph] of the 'Engine' config is deprecated. Migrate the configuration to the [DerivedDataCacheStores] section of the 'Engine' config.
+LogDerivedDataCache: Warning: Configuring cache store 'Pak' in config section [DerivedDataBackendGraph] of the 'Engine' config is deprecated. Migrate the configuration to the [DerivedDataCacheStores] section of the 'Engine' config.
+LogDerivedDataCache: Warning: Configuring cache store 'EnginePak' in config section [DerivedDataBackendGraph] of the 'Engine' config is deprecated. Migrate the configuration to the [DerivedDataCacheStores] section of the 'Engine' config.
+LogDerivedDataCache: Warning: Configuring cache store 'Local' in config section [DerivedDataBackendGraph] of the 'Engine' config is deprecated. Migrate the configuration to the [DerivedDataCacheStores] section of the 'Engine' config.
+LogDerivedDataCache: Display: ../../../Engine/DerivedDataCache: Performance: Latency=0.00ms. RandomReadSpeed=1.05MBs, RandomWriteSpeed=38.86MBs. Assigned SpeedClass 'Local'
+LogDerivedDataCache: Warning: Configuring cache store 'Shared' in config section [DerivedDataBackendGraph] of the 'Engine' config is deprecated. Migrate the configuration to the [DerivedDataCacheStores] section of the 'Engine' config.
+LogUbaHorde: Display: UBA/Horde Configuration [Uba.Provider.Horde]: Not Enabled
+LogShaderCompilers: Display: No distributed shader compiler controller found
+LogShaderCompilers: Display: Using 7 local workers for shader compilation
+LogShaderCompilers: Display: Compiling shader autogen file: ../../Intermediate/ShaderAutogen/METAL_SM6/AutogenShaderHeaders.ush
+LogShaderCompilers: Display: Autogen file is unchanged, skipping write.
+LogEditorDomain: Display: EditorDomain is Disabled
+LogCoreRedirects: Error: RedirectNameAndValues(/Script/Engine.EMaxConcurrentResolutionRule) found multiple conflicting value redirects, /Script/Engine.EMaxConcurrentResolutionRule and EMaxConcurrentResolutionRule!
+LogCoreRedirects: Error: RedirectNameAndValues(/Script/Engine.EMaxConcurrentResolutionRule) found multiple conflicting value redirects, /Script/Engine.EMaxConcurrentResolutionRule and EMaxConcurrentResolutionRule!
+LogDeviceProfileManager: Display: Deviceprofile LinuxArm64Editor not found.
+LogDeviceProfileManager: Display: Deviceprofile LinuxArm64 not found.
+LogCsvProfiler: Display: Metadata set : deviceprofile="MacEditor"
+LogStreaming: Display: FlushAsyncLoading(1): 1 QueuedPackages, 0 AsyncPackages
+LogTextureEncodingSettings: Display: Texture Encode Speed: Final (cook).
+LogTextureEncodingSettings: Display: Oodle Texture Encode Speed settings: Fast: RDO Off Lambda=0, Effort=Normal Final: RDO Off Lambda=0, Effort=Normal
+LogTextureEncodingSettings: Display: Shared linear texture encoding: Disabled
+LogMeshReduction: Display: HLOD mesh reduction module (r.ProxyLODMeshReductionModule) set to "ProxyLODMeshReduction" which doesn't exist.
+LogMeshReduction: Display: Using QuadricMeshReduction for automatic static mesh reduction
+LogMeshReduction: Display: Using SkeletalMeshReduction for automatic skeletal mesh reduction
+LogMeshReduction: Display: No automatic mesh merging module available
+LogMeshReduction: Display: No distributed automatic mesh merging module available
+LogShaderCompilers: Display: Compiling shader autogen file: ../../Intermediate/ShaderAutogen/METAL_SM5/AutogenShaderHeaders.ush
+LogShaderCompilers: Display: Autogen file is unchanged, skipping write.
+LogVirtualization: Display: VirtualizationSystem name found in ini file: None
+LogVirtualization: Display: FNullVirtualizationSystem mounted, virtualization will be disabled
+LogWorldPartition: Display: FWorldPartitionClassDescRegistry::Initialize started...
+LogWorldPartition: Display: FWorldPartitionClassDescRegistry::Initialize took 1.898 ms
+LogMetaSound: Display: MetaSound Page Target Initialized to 'Default'
+LogAudio: Display: Registering Engine Module Parameter Interfaces...
+LoadErrors: Warning: Linear color curves now accurately handle RGB values > 1. If you were relying on HSV clamping, please update RedHitFlash
+LoadErrors: Warning: Linear color curves now accurately handle RGB values > 1. If you were relying on HSV clamping, please update GoldHitFlash
+LoadErrors: Warning: Linear color curves now accurately handle RGB values > 1. If you were relying on HSV clamping, please update BlueHitFlash
+LogBlueprint: Warning: [AssetLog] /Volumes/UE58/UnrealEngine/UnrealTournament/Content/RestrictedAssets/Blueprints/ArenaMutatorMenu.uasset: [Compiler] Input pin  SpawnEvenIfColliding  specifying non-default value no longer exists on node  SpawnActor UTMutator Weapon Arena . Please refresh node or reset pin to default value to remove pin.
+LogConfig: Warning: FConfigCacheIni::LoadFile failed loading file as it was 0 size.  Filename was:  ../../Saved/Config/Mod.ini
+LogAudioCaptureCore: Display: No Audio Capture implementations found. Audio input will be silent.
+LogAudioCaptureCore: Display: No Audio Capture implementations found. Audio input will be silent.
+LogToolsetRegistry: Display: Registering Toolset ToolsetRegistry.AgentSkillToolset
+LogAssetRegistry: Display: CleanupOrphanedCacheFiles (PreLoad): 1 .ref files found, 1 referenced binaries
+LogAssetRegistry: Display: CleanupOrphanedCacheFiles: 1 total binaries, 1 referenced (kept), 0 old-style pre-migration (kept), 0 orphans deleted, 0 orphans locked (kept)
+LogAssetRegistry: Display: FindShardedCacheFiles: 1 via .ref, 0 via migration fallback, 1 total
+LogAssetRegistry: Display: LoadCacheFiles: loading 1 cache files, memory-mapping=enabled
+LogAssetRegistry: Display: Asset registry cache read as 218.7 MiB from ../../Intermediate/CachedAssetRegistry/CachedAssetRegistry_0_510C1AB6854A0D852B4CCC8629B81E2A.bin (memory-mapped=no, platform unsupported)
+LogAssetRegistry: Display: AssetDataGatherer spent 0.292s loading caches from ../../Intermediate/CachedAssetRegistry.
+LogCsvProfiler: Display: Metadata set : largeworldcoordinates="1"
+LogOnline: Warning: OSS: OnlineSubsystemUT initialized (master server: http://127.0.0.1:5000)
+LogOnline: Warning: OSS: OnlineSubsystemUT: reloaded default subsystem (post engine init)
+LogPython: Display: No pip-enabled plugins with python dependencies found, skipping
+LogPython: Warning: 'UTWeapon.bSecondaryIdle' and 'UTWeapon.secondary_idle' have the same name (secondary_idle) when exposed to Python. Rename one of them using 'ScriptName' meta-data (or 'ScriptMethod' or 'ScriptConstant' for extension functions).
+LogPython: Warning: 'UTProfileSettings.bSingleCustomWeaponCrosshair' and 'UTProfileSettings.SingleCustomWeaponCrosshair' have the same name (single_custom_weapon_crosshair) when exposed to Python. Rename one of them using 'ScriptName' meta-data (or 'ScriptMethod' or 'ScriptConstant' for extension functions).
+LogCsvProfiler: Display: Metadata set : raytracing="0"
+LogPython: Display: Running start-up script /Volumes/UE58/UnrealEngine/Engine/Plugins/Experimental/ToolsetRegistry/Content/Python/init_unreal.py... started...
+LogPython: Display: Running start-up script /Volumes/UE58/UnrealEngine/Engine/Plugins/Experimental/ToolsetRegistry/Content/Python/init_unreal.py... took 231.513 ms
+LogPython: Display: Running start-up script /Volumes/UE58/UnrealEngine/Engine/Plugins/Animation/ControlRig/Content/Python/init_unreal.py... started...
+LogPython: Display: Running start-up script /Volumes/UE58/UnrealEngine/Engine/Plugins/Animation/ControlRig/Content/Python/init_unreal.py... took 15.288 ms (total: 246.801 ms)
+LogPython: Display: Running start-up script /Volumes/UE58/UnrealEngine/Engine/Plugins/Animation/IKRig/Content/Python/init_unreal.py... started...
+LogPython: Display: Running start-up script /Volumes/UE58/UnrealEngine/Engine/Plugins/Animation/IKRig/Content/Python/init_unreal.py... took 880 us (total: 247.682 ms)
+LogPythonScriptCommandlet: Display: Running Python script: /Volumes/UE58/UnrealEngine/UnrealTournament/mapport-mac/verify_visible.py
+LogClass: Warning: Enum '/Game/RestrictedAssets/Environments/ShellResources/Blueprints/E_TeamDeco.E_TeamDeco' was upgraded to use FText to store its display name data. Please re-save this asset to avoid issues with localization and determinstic cooking.
+LogClass: Warning: Enum '/Game/RestrictedAssets/Blueprints/JumpPad/E_JumpPad_Color.E_JumpPad_Color' was upgraded to use FText to store its display name data. Please re-save this asset to avoid issues with localization and determinstic cooking.
+LogCoreRedirects: Error: RedirectNameAndValues(/Script/Engine.EMaxConcurrentResolutionRule) found multiple conflicting value redirects, /Script/Engine.EMaxConcurrentResolutionRule and EMaxConcurrentResolutionRule!
+LogEnum: Warning: UEnum: In asset '/Game/RestrictedAssets/Weapons/ShockRifle/Assets/Audio/A_Weapon_SR_AltFireCue.A_Weapon_SR_AltFireCue', there is an enum property of type 'EMaxConcurrentResolutionRule' with an invalid value of 'EMaxConcurrentResolutionRule::StopQuietist' - loaded - 9
+LogClass: Warning: Enum '/Game/RestrictedAssets/Weapons/WeaponIDs.WeaponIDs' was upgraded to use FText to store its display name data. Please re-save this asset to avoid issues with localization and determinstic cooking.
+LogBlueprint: Error: [AssetLog] /Volumes/UE58/UnrealEngine/UnrealTournament/Content/RestrictedAssets/Weapons/Minigun/StingerImpact.uasset: [Compiler] In use pin  Return Value  no longer exists on node  Return Node . Please refresh node or break links to remove pin.
+LogBlueprint: Error: [AssetLog] /Volumes/UE58/UnrealEngine/UnrealTournament/Content/RestrictedAssets/Weapons/Minigun/StingerImpact.uasset: [Compiler] In use pin  Return Value  no longer exists on node  Parent: ComponentCreated . Please refresh node or break links to remove pin.
+LogBlueprint: Error: [AssetLog] /Volumes/UE58/UnrealEngine/UnrealTournament/Content/RestrictedAssets/Weapons/ShockRifle/Assets/ShockBeamImpact.uasset: [Compiler] In use pin  Return Value  no longer exists on node  Return Node . Please refresh node or break links to remove pin.
+LogBlueprint: Error: [AssetLog] /Volumes/UE58/UnrealEngine/UnrealTournament/Content/RestrictedAssets/Weapons/ShockRifle/Assets/ShockBeamImpact.uasset: [Compiler] In use pin  Return Value  no longer exists on node  Parent: ComponentCreated . Please refresh node or break links to remove pin.
+LogAnimation: Warning: Animation Blueprint /Game/RestrictedAssets/Animations/Universal/UT4_Base_AnimBP.UT4_Base_AnimBP has nodes with invalid node guids that have been regenerated. This blueprint will not cook deterministically until it is resaved.
+LogAnimation: Warning: Animation Blueprint /Game/RestrictedAssets/Character/Base/Blueprints/base_1p_AnimBP.Base_1p_AnimBP has nodes with invalid node guids that have been regenerated. This blueprint will not cook deterministically until it is resaved.
+LogBlueprint: Error: [AssetLog] /Volumes/UE58/UnrealEngine/UnrealTournament/Content/RestrictedAssets/Weapons/GrenadeLauncher/Blueprints/Grenade_Launcher_1p_animBP.uasset: [Compiler] Get Relevant Anim Time Remaining (jump)  contains invalid data. Please delete and recreate the node.
+LogBlueprint: Error: [AssetLog] /Volumes/UE58/UnrealEngine/UnrealTournament/Content/RestrictedAssets/Weapons/GrenadeLauncher/Blueprints/Grenade_Launcher_1p_animBP.uasset: [Compiler] Get Relevant Anim Time Remaining (jump)  contains invalid data. Please delete and recreate the node.
+LoadErrors: Warning: Linear color curves now accurately handle RGB values > 1. If you were relying on HSV clamping, please update ShockDamageFlashCurve
+LoadErrors: Warning: Linear color curves now accurately handle RGB values > 1. If you were relying on HSV clamping, please update LinkDamageFlashCurve
+LogStaticMesh: Warning: FStaticMeshRenderData::Serialize found NaN in Bounds of '/Game/CustomContent/HORUS/Meshes/HorusBuilding01.HorusBuilding01'
+LogStaticMesh: Display: Building static mesh Front_tower01 (Required Memory Estimate: 0.977646 MB)...
+LogSourceControl: Display: Uncontrolled Changelist persistency file loaded ../../Saved/SourceControl/UncontrolledChangelists.json
+PIE: Warning: Calling GetSectionFromStaticMesh on /Game/CustomContent/HORUS/Meshes/HorusBuilding01.HorusBuilding01 but 'Allow CPU Access' is not enabled. This is required for converting StaticMesh to ProceduralMeshComponent in cooked builds.
+PIE: Warning: Calling GetSectionFromStaticMesh on /Game/CustomContent/HORUS/Meshes/HorusBuilding01.HorusBuilding01 but 'Allow CPU Access' is not enabled. This is required for converting StaticMesh to ProceduralMeshComponent in cooked builds.
+PIE: Warning: Calling GetSectionFromStaticMesh on /Game/CustomContent/HORUS/Meshes/HorusBuilding01.HorusBuilding01 but 'Allow CPU Access' is not enabled. This is required for converting StaticMesh to ProceduralMeshComponent in cooked builds.
+PIE: Warning: Calling GetSectionFromStaticMesh on /Game/CustomContent/HORUS/Meshes/HorusBuilding01.HorusBuilding01 but 'Allow CPU Access' is not enabled. This is required for converting StaticMesh to ProceduralMeshComponent in cooked builds.
+PIE: Warning: Calling GetSectionFromStaticMesh on /Game/RecoveredMaps/SM_FR_Horus_WIP03_BSP_7.SM_FR_Horus_WIP03_BSP_7 but 'Allow CPU Access' is not enabled. This is required for converting StaticMesh to ProceduralMeshComponent in cooked builds.
+LogSavePackage: Warning: Class UTLevelSummary did not call Super::PreSave
+LogPythonScriptCommandlet: Display: Python script executed successfully
+LogInit: Display: 
+LogInit: Display: Warning/Error Summary (Unique only)
+LogInit: Display: -----------------------------------
+LogInit: Display: LogCoreRedirects: Error: RedirectNameAndValues(/Script/Engine.EMaxConcurrentResolutionRule) found multiple conflicting value redirects, /Script/Engine.EMaxConcurrentResolutionRule and EMaxConcurrentResolutionRule!
+LogInit: Display: LogBlueprint: Error: [AssetLog] /Volumes/UE58/UnrealEngine/UnrealTournament/Content/RestrictedAssets/Weapons/Minigun/StingerImpact.uasset: [Compiler] In use pin  Return Value  no longer exists on node  Return Node . Please refresh node or break links to remove pin.
+LogInit: Display: LogBlueprint: Error: [AssetLog] /Volumes/UE58/UnrealEngine/UnrealTournament/Content/RestrictedAssets/Weapons/Minigun/StingerImpact.uasset: [Compiler] In use pin  Return Value  no longer exists on node  Parent: ComponentCreated . Please refresh node or break links to remove pin.
+LogInit: Display: LogBlueprint: Error: [AssetLog] /Volumes/UE58/UnrealEngine/UnrealTournament/Content/RestrictedAssets/Weapons/ShockRifle/Assets/ShockBeamImpact.uasset: [Compiler] In use pin  Return Value  no longer exists on node  Return Node . Please refresh node or break links to remove pin.
+LogInit: Display: LogBlueprint: Error: [AssetLog] /Volumes/UE58/UnrealEngine/UnrealTournament/Content/RestrictedAssets/Weapons/ShockRifle/Assets/ShockBeamImpact.uasset: [Compiler] In use pin  Return Value  no longer exists on node  Parent: ComponentCreated . Please refresh node or break links to remove pin.
+LogInit: Display: LogBlueprint: Error: [AssetLog] /Volumes/UE58/UnrealEngine/UnrealTournament/Content/RestrictedAssets/Weapons/GrenadeLauncher/Blueprints/Grenade_Launcher_1p_animBP.uasset: [Compiler] Get Relevant Anim Time Remaining (jump)  contains invalid data. Please delete and recreate the node.
+LogInit: Display: EditorErrors: Warning: Click to open file Found a deprecated ini section name in ../../Config/DefaultDeviceProfiles.ini. Search for [/Script/Engine.TextureLODSettings] and replace with [GlobalDefaults DeviceProfile]
+LogInit: Display: LogConfig: Warning: Found a deprecated ini section name in ../../Config/DefaultDeviceProfiles.ini. Search for [/Script/Engine.TextureLODSettings] and replace with [GlobalDefaults DeviceProfile]
+LogInit: Display: LogOnline: Warning: OSS: TryLoadSubsystemAndSetDefault: OnlineFactories does not contain [UT]
+LogInit: Display: LogOnline: Warning: OSS: OnlineSubsystemUT: StartupModule registered platform service [UT]
+LogInit: Display: LogDerivedDataCache: Warning: Configuring cache graph 'DerivedDataBackendGraph' in config section [DerivedDataBackendGraph] of the 'Engine' config is deprecated. Migrate the configuration to the [DerivedDataCacheGraphs] section of the 'Engine' config.
+LogInit: Display: LogDerivedDataCache: Warning: The cache graph 'DerivedDataBackendGraph' contains cache store 'Root' of deprecated type 'KeyLength'.
+LogInit: Display: LogDerivedDataCache: Warning: The cache graph 'DerivedDataBackendGraph' contains cache store 'AsyncPut' of deprecated type 'AsyncPut'.
+LogInit: Display: LogDerivedDataCache: Warning: Configuring cache store 'Boot' in config section [DerivedDataBackendGraph] of the 'Engine' config is deprecated. Migrate the configuration to the [DerivedDataCacheStores] section of the 'Engine' config.
+LogInit: Display: LogDerivedDataCache: Warning: Configuring cache store 'Pak' in config section [DerivedDataBackendGraph] of the 'Engine' config is deprecated. Migrate the configuration to the [DerivedDataCacheStores] section of the 'Engine' config.
+LogInit: Display: LogDerivedDataCache: Warning: Configuring cache store 'EnginePak' in config section [DerivedDataBackendGraph] of the 'Engine' config is deprecated. Migrate the configuration to the [DerivedDataCacheStores] section of the 'Engine' config.
+LogInit: Display: LogDerivedDataCache: Warning: Configuring cache store 'Local' in config section [DerivedDataBackendGraph] of the 'Engine' config is deprecated. Migrate the configuration to the [DerivedDataCacheStores] section of the 'Engine' config.
+LogInit: Display: LogDerivedDataCache: Warning: Configuring cache store 'Shared' in config section [DerivedDataBackendGraph] of the 'Engine' config is deprecated. Migrate the configuration to the [DerivedDataCacheStores] section of the 'Engine' config.
+LogInit: Display: LoadErrors: Warning: Linear color curves now accurately handle RGB values > 1. If you were relying on HSV clamping, please update RedHitFlash
+LogInit: Display: LoadErrors: Warning: Linear color curves now accurately handle RGB values > 1. If you were relying on HSV clamping, please update GoldHitFlash
+LogInit: Display: LoadErrors: Warning: Linear color curves now accurately handle RGB values > 1. If you were relying on HSV clamping, please update BlueHitFlash
+LogInit: Display: LogBlueprint: Warning: [AssetLog] /Volumes/UE58/UnrealEngine/UnrealTournament/Content/RestrictedAssets/Blueprints/ArenaMutatorMenu.uasset: [Compiler] Input pin  SpawnEvenIfColliding  specifying non-default value no longer exists on node  SpawnActor UTMutator Weapon Arena . Please refresh node or reset pin to default value to remove pin.
+LogInit: Display: LogConfig: Warning: FConfigCacheIni::LoadFile failed loading file as it was 0 size.  Filename was:  ../../Saved/Config/Mod.ini
+LogInit: Display: LogOnline: Warning: OSS: OnlineSubsystemUT initialized (master server: http://127.0.0.1:5000)
+LogInit: Display: LogOnline: Warning: OSS: OnlineSubsystemUT: reloaded default subsystem (post engine init)
+LogInit: Display: LogPython: Warning: 'UTWeapon.bSecondaryIdle' and 'UTWeapon.secondary_idle' have the same name (secondary_idle) when exposed to Python. Rename one of them using 'ScriptName' meta-data (or 'ScriptMethod' or 'ScriptConstant' for extension functions).
+LogInit: Display: LogPython: Warning: 'UTProfileSettings.bSingleCustomWeaponCrosshair' and 'UTProfileSettings.SingleCustomWeaponCrosshair' have the same name (single_custom_weapon_crosshair) when exposed to Python. Rename one of them using 'ScriptName' meta-data (or 'ScriptMethod' or 'ScriptConstant' for extension functions).
+LogInit: Display: LogClass: Warning: Enum '/Game/RestrictedAssets/Environments/ShellResources/Blueprints/E_TeamDeco.E_TeamDeco' was upgraded to use FText to store its display name data. Please re-save this asset to avoid issues with localization and determinstic cooking.
+LogInit: Display: LogClass: Warning: Enum '/Game/RestrictedAssets/Blueprints/JumpPad/E_JumpPad_Color.E_JumpPad_Color' was upgraded to use FText to store its display name data. Please re-save this asset to avoid issues with localization and determinstic cooking.
+LogInit: Display: LogEnum: Warning: UEnum: In asset '/Game/RestrictedAssets/Weapons/ShockRifle/Assets/Audio/A_Weapon_SR_AltFireCue.A_Weapon_SR_AltFireCue', there is an enum property of type 'EMaxConcurrentResolutionRule' with an invalid value of 'EMaxConcurrentResolutionRule::StopQuietist' - loaded - 9
+LogInit: Display: LogClass: Warning: Enum '/Game/RestrictedAssets/Weapons/WeaponIDs.WeaponIDs' was upgraded to use FText to store its display name data. Please re-save this asset to avoid issues with localization and determinstic cooking.
+LogInit: Display: LogAnimation: Warning: Animation Blueprint /Game/RestrictedAssets/Animations/Universal/UT4_Base_AnimBP.UT4_Base_AnimBP has nodes with invalid node guids that have been regenerated. This blueprint will not cook deterministically until it is resaved.
+LogInit: Display: LogAnimation: Warning: Animation Blueprint /Game/RestrictedAssets/Character/Base/Blueprints/base_1p_AnimBP.Base_1p_AnimBP has nodes with invalid node guids that have been regenerated. This blueprint will not cook deterministically until it is resaved.
+LogInit: Display: LoadErrors: Warning: Linear color curves now accurately handle RGB values > 1. If you were relying on HSV clamping, please update ShockDamageFlashCurve
+LogInit: Display: LoadErrors: Warning: Linear color curves now accurately handle RGB values > 1. If you were relying on HSV clamping, please update LinkDamageFlashCurve
+LogInit: Display: LogStaticMesh: Warning: FStaticMeshRenderData::Serialize found NaN in Bounds of '/Game/CustomContent/HORUS/Meshes/HorusBuilding01.HorusBuilding01'
+LogInit: Display: PIE: Warning: Calling GetSectionFromStaticMesh on /Game/CustomContent/HORUS/Meshes/HorusBuilding01.HorusBuilding01 but 'Allow CPU Access' is not enabled. This is required for converting StaticMesh to ProceduralMeshComponent in cooked builds.
+LogInit: Display: PIE: Warning: Calling GetSectionFromStaticMesh on /Game/RecoveredMaps/SM_FR_Horus_WIP03_BSP_7.SM_FR_Horus_WIP03_BSP_7 but 'Allow CPU Access' is not enabled. This is required for converting StaticMesh to ProceduralMeshComponent in cooked builds.
+LogInit: Display: LogSavePackage: Warning: Class UTLevelSummary did not call Super::PreSave
+LogInit: Display: 
+LogInit: Display: Failure - 9 error(s), 36 warning(s)
+LogInit: Display: 
+Execution of commandlet took:  12.64 seconds, PeakPhysMemoryMB=4377 MB, PeakVirtMemoryMB=434622 MB
+LogCrowdFollowing: Warning: Unable to find RecastNavMesh instance while trying to create UCrowdManager instance
+LogToolsetRegistry: Display: Unregistering Toolset ToolsetRegistry.AgentSkillToolset
+LogAssetRegistry: Display: CleanupOrphanedCacheFiles (PostWrite): 1 .ref files found, 1 referenced binaries
+LogAssetRegistry: Display: CleanupOrphanedCacheFiles: 1 total binaries, 1 referenced (kept), 0 old-style pre-migration (kept), 0 orphans deleted, 0 orphans locked (kept)
+LogShaderCompilers: Display: Exiting ShaderCompilingThread
+LogSourceControl: Display: Uncontrolled Changelist persistency file saved ../../Saved/SourceControl/UncontrolledChangelists.json
+Opening shared memory
+Shared memory doesn't exist, checking legacy lock file
+Checking for a '/tmp/UnrealTraceServer.pid' lock file
+Forking process
+Opening shared memory
+Starting the store
+Reading settings from '/Users/lucaspick/UnrealEngine/UnrealTrace/Settings.ini'
+
+Unable to open settings file /Users/lucaspick/UnrealEngine/UnrealTrace/Settings.ini.
+
+Store settings (/Users/lucaspick/UnrealEngine/UnrealTrace/Settings.ini):
+ - Store port: 1989
+ - Recorder port: 1981
+ - Thread count: 0
+ - Sponsored mode: 1
+ - Directory: '/Users/lucaspick/UnrealEngine/UnrealTrace/Store/001'
+Watcher enabled on /Users/lucaspick/UnrealEngine/UnrealTrace/Store/001
+Signalling parent 81434
+Terminating server, no sponsors or connections active.
+Received signal 15
+Daemon is exiting without errors.
+Listening cancelled, closing port...
+Listening cancelled, closing port...

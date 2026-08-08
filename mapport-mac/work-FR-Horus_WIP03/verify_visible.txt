@@ -1,0 +1,42 @@
+loading map /Game/RecoveredMaps/FR-Horus_WIP03
+actors=712
+FIXED-MAT-NONE /Game/RestrictedAssets/Sand/Meshes/Front_tower01 slot0: None -> tan fallback
+FIXED-MESH-SLOTS /Game/RestrictedAssets/Sand/Meshes/Front_tower01 rebound 1 slot(s)
+FIXED-MESH-NANBOUNDS /Game/CustomContent/HORUS/Meshes/HorusBuilding01 rebuilt: dropped 0 bad tris, kept 1550; bounds now finite
+FIXED-RELOCATED /Game/Maps/DM-Bairro/Textures/WoodPlanksOldBeat/wood_planks_old_beat_Diffuse -> /Game/RecoveredMaps/MatFix/wood_planks_old_beat_Diffuse
+FIXED-MIC-PARAM /Game/RecoveredMaps/MatFix/WoodPlanksOldBeat BaseColor: /Game/Maps/DM-Bairro/Textures/WoodPlanksOldBeat/wood_planks_old_beat_Diffuse -> /Game/RecoveredMaps/MatFix/wood_planks_old_beat_Diffuse
+FIXED-RELOCATED /Game/Maps/DM-Bairro/Textures/WoodPlanksOldBeat/wood_planks_old_beat_Normal -> /Game/RecoveredMaps/MatFix/wood_planks_old_beat_Normal
+FIXED-MIC-PARAM /Game/RecoveredMaps/MatFix/WoodPlanksOldBeat Normal: /Game/Maps/DM-Bairro/Textures/WoodPlanksOldBeat/wood_planks_old_beat_Normal -> /Game/RecoveredMaps/MatFix/wood_planks_old_beat_Normal
+FIXED-MAT-RELOC HorusStall3(StaticMeshActor_55) override0: /Game/Maps/DM-Bairro/Materials/WoodPlanksOldBeat -> /Game/RecoveredMaps/MatFix/WoodPlanksOldBeat
+FIXED-COMP-OVERRIDES HorusStall3(StaticMeshActor_55) rebound override materials
+FIXED-MAT-RELOC HorusStall4(StaticMeshActor_56) override0: /Game/Maps/DM-Bairro/Materials/WoodPlanksOldBeat -> /Game/RecoveredMaps/MatFix/WoodPlanksOldBeat
+FIXED-COMP-OVERRIDES HorusStall4(StaticMeshActor_56) rebound override materials
+FIXED-RELOCATED /Game/Maps/DM-Rust/Assets/Meshes/SM_PalmTree_01 -> /Game/RecoveredMaps/MatFix/SM_PalmTree_01
+FIXED-COMP-MESHRELOC SM_PalmTree_01_31(StaticMeshActor_178) /Game/Maps/DM-Rust/Assets/Meshes/SM_PalmTree_01 -> /Game/RecoveredMaps/MatFix/SM_PalmTree_01
+FIXED-COMP-MESHRELOC SM_PalmTree_2(StaticMeshActor_179) /Game/Maps/DM-Rust/Assets/Meshes/SM_PalmTree_01 -> /Game/RecoveredMaps/MatFix/SM_PalmTree_01
+FIXED-MESH-FORCEREBUILD /Game/RecoveredMaps/SM_FR_Horus_WIP03_BSP_7 dropped 0 bad tris, kept 194 (cooked-NaN suspect)
+WARN-MAT-TRANSLUCENT /Game/RestrictedAssets/Blueprints/JumpPad/SM_ConeIndicator slot0: /Game/RestrictedAssets/Blueprints/JumpPad/M_JumpPad_Cone blend=<BlendMode.BLEND_TRANSLUCENT: 2>
+WARN-MAT-TRANSLUCENT RESTORED_BaseJumpPad11_4180(BaseJumpPad_C_0) override0: /Game/RecoveredMaps/FR-Horus_WIP03 blend=<BlendMode.BLEND_TRANSLUCENT: 2>
+WARN-MAT-TRANSLUCENT RESTORED_BaseJumpPad12(BaseJumpPad_C_1) override0: /Game/RecoveredMaps/FR-Horus_WIP03 blend=<BlendMode.BLEND_TRANSLUCENT: 2>
+WARN-MAT-TRANSLUCENT RESTORED_BP_SupplyChest15(BP_SupplyChest_C_0) override0: /Game/RecoveredMaps/FR-Horus_WIP03 blend=<BlendMode.BLEND_TRANSLUCENT: 2>
+WARN-MAT-TRANSLUCENT RESTORED_BP_SupplyChest16(BP_SupplyChest_C_1) override0: /Game/RecoveredMaps/FR-Horus_WIP03 blend=<BlendMode.BLEND_TRANSLUCENT: 2>
+WARN-MAT-TRANSLUCENT RESTORED_BP_SupplyChest17(BP_SupplyChest_C_2) override0: /Game/RecoveredMaps/FR-Horus_WIP03 blend=<BlendMode.BLEND_TRANSLUCENT: 2>
+WARN-MAT-TRANSLUCENT RESTORED_BP_SupplyChest18(BP_SupplyChest_C_3) override0: /Game/RecoveredMaps/FR-Horus_WIP03 blend=<BlendMode.BLEND_TRANSLUCENT: 2>
+WARN-MAT-TRANSLUCENT /Game/RestrictedAssets/Environments/TeamDecos/Meshes/SM_TeamDeco_SpawnShield slot0: /Game/RestrictedAssets/Environments/TeamDecos/Materials/M_TeamDeco_SpawnShield blend=<BlendMode.BLEND_TRANSLUCENT: 2>
+WARN-MAT-TRANSLUCENT RESTORED_BP_TeamDeco_SpawnShield3(BP_TeamDeco_SpawnShield_C_0) override0: /Game/RecoveredMaps/FR-Horus_WIP03 blend=<BlendMode.BLEND_TRANSLUCENT: 2>
+WARN-MAT-TRANSLUCENT RESTORED_BP_TeamDeco_SpawnShield_1762(BP_TeamDeco_SpawnShield_C_1) override0: /Game/RecoveredMaps/FR-Horus_WIP03 blend=<BlendMode.BLEND_TRANSLUCENT: 2>
+WARN-MAT-TRANSLUCENT /Game/RestrictedAssets/Proto/Overlord/SM_SecurityDoor slot2: /Game/RestrictedAssets/Environments/ShellResources/Materials/Misc/M_Shell_Glass blend=<BlendMode.BLEND_TRANSLUCENT: 2>
+WARN-MAT-TRANSLUCENT RESTORED_BP_TeamDoor17(BP_TeamDoor_C_0) override0: /Game/RecoveredMaps/FR-Horus_WIP03 blend=<BlendMode.BLEND_TRANSLUCENT: 2>
+WARN-MAT-TRANSLUCENT RESTORED_BP_TeamDoor17(BP_TeamDoor_C_0) override0: /Game/RecoveredMaps/FR-Horus_WIP03 blend=<BlendMode.BLEND_TRANSLUCENT: 2>
+WARN-MAT-TRANSLUCENT /Game/RestrictedAssets/Blueprints/Doors/SM_Progress_Circle slot0: /Game/RestrictedAssets/Blueprints/Doors/M_Progress_Circle blend=<BlendMode.BLEND_TRANSLUCENT: 2>
+WARN-MAT-TRANSLUCENT RESTORED_BP_TeamDoor18(BP_TeamDoor_C_1) override0: /Game/RecoveredMaps/FR-Horus_WIP03 blend=<BlendMode.BLEND_TRANSLUCENT: 2>
+WARN-MAT-TRANSLUCENT RESTORED_BP_TeamDoor18(BP_TeamDoor_C_1) override0: /Game/RecoveredMaps/FR-Horus_WIP03 blend=<BlendMode.BLEND_TRANSLUCENT: 2>
+WARN-MAT-TRANSLUCENT RESTORED_BP_TeamDoor21_4957(BP_TeamDoor_C_2) override0: /Game/RecoveredMaps/FR-Horus_WIP03 blend=<BlendMode.BLEND_TRANSLUCENT: 2>
+WARN-MAT-TRANSLUCENT RESTORED_BP_TeamDoor21_4957(BP_TeamDoor_C_2) override0: /Game/RecoveredMaps/FR-Horus_WIP03 blend=<BlendMode.BLEND_TRANSLUCENT: 2>
+WARN-MAT-TRANSLUCENT RESTORED_BP_TeamDoor22(BP_TeamDoor_C_3) override0: /Game/RecoveredMaps/FR-Horus_WIP03 blend=<BlendMode.BLEND_TRANSLUCENT: 2>
+WARN-MAT-TRANSLUCENT RESTORED_BP_TeamDoor22(BP_TeamDoor_C_3) override0: /Game/RecoveredMaps/FR-Horus_WIP03 blend=<BlendMode.BLEND_TRANSLUCENT: 2>
+WARN-MAT-TRANSLUCENT /Game/RestrictedAssets/Pickups/Pickup_Proto/Meshes/Weapon_base_glow slot0: /Game/RestrictedAssets/Pickups/Pickup_Proto/Materials/WeaponBase_GlowRing blend=<BlendMode.BLEND_TRANSLUCENT: 2>
+components checked=791
+map resaved ok=True
+appended 3 created pkgs -> /Volumes/UE58/UnrealEngine/UnrealTournament/mapport-mac/work-FR-Horus_WIP03/verify_visible_created.txt
+done fails=0 fixed=15 warns=21
