@@ -402,6 +402,7 @@ void GetAllAssetData(UClass* BaseClass, TArray<FAssetData>& AssetList, bool bReq
 	RootPaths.Remove(TEXT("/Paper2D/"));
 	RootPaths.Add(TEXT("/Game/RestrictedAssets/Maps/"));
 	RootPaths.Add(TEXT("/Game/Maps/"));
+	RootPaths.Add(TEXT("/Game/RecoveredMaps/"));
 	RootPaths.Add(TEXT("/Game/RestrictedAssets/Blueprints/"));
 	RootPaths.Add(TEXT("/Game/RestrictedAssets/Pickups/"));
 	RootPaths.Add(TEXT("/Game/RestrictedAssets/Weapons/"));
@@ -432,6 +433,9 @@ void GetAllAssetData(UClass* BaseClass, TArray<FAssetData>& AssetList, bool bReq
 		TArray<FString> MapScanPaths;
 		MapScanPaths.Add(TEXT("/Game/RestrictedAssets/Maps/"));
 		MapScanPaths.Add(TEXT("/Game/Maps/"));
+		// itpick: reconstructed community maps mount under /Game/RecoveredMaps/ -- include it so they
+		// list in the cooked client (e.g. Custom Game > Blitz), same as downloaded map paks above.
+		MapScanPaths.Add(TEXT("/Game/RecoveredMaps/"));
 		// NOT a force-rescan: base maps are already in the registry from the cooked AssetRegistry.bin
 		// WITH their rich UTLevelSummary tags (screenshot/title/WIP). A force-rescan would overwrite
 		// those with bare on-disk entries (breaking previews + defaulting WIP) and re-read every map on
@@ -506,6 +510,7 @@ void GetAllBlueprintAssetData(UClass* BaseClass, TArray<FAssetData>& AssetList, 
 	RootPaths.Remove(TEXT("/Paper2D/"));
 	RootPaths.Add(TEXT("/Game/RestrictedAssets/Maps/"));
 	RootPaths.Add(TEXT("/Game/Maps/"));
+	RootPaths.Add(TEXT("/Game/RecoveredMaps/"));
 	RootPaths.Add(TEXT("/Game/RestrictedAssets/Blueprints/"));
 	RootPaths.Add(TEXT("/Game/RestrictedAssets/Pickups/"));
 	RootPaths.Add(TEXT("/Game/RestrictedAssets/Weapons/"));

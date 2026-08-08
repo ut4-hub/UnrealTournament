@@ -799,6 +799,9 @@ void UUTGameEngine::ScanMountedMapPaths()
 	TArray<FString> MapScanPaths;
 	MapScanPaths.Add(TEXT("/Game/RestrictedAssets/Maps/"));
 	MapScanPaths.Add(TEXT("/Game/Maps/"));
+	// itpick: reconstructed community maps (converter output) mount under /Game/RecoveredMaps/ -- scan it
+	// too so they appear in the map lists (e.g. Custom Game > Blitz), same as downloaded map paks.
+	MapScanPaths.Add(TEXT("/Game/RecoveredMaps/"));
 	AssetRegistry.ScanPathsSynchronous(MapScanPaths, /*bForceRescan=*/false);
 
 	// itpick (ut4-install #35): the scan above registers the downloaded maps, but it can NEVER
@@ -818,6 +821,7 @@ void UUTGameEngine::ScanMountedMapPaths()
 	MapFilter.ClassPaths.Add(UWorld::StaticClass()->GetClassPathName());
 	MapFilter.PackagePaths.Add(FName(TEXT("/Game/RestrictedAssets/Maps")));
 	MapFilter.PackagePaths.Add(FName(TEXT("/Game/Maps")));
+	MapFilter.PackagePaths.Add(FName(TEXT("/Game/RecoveredMaps")));
 	MapFilter.bRecursivePaths = true;
 	MapFilter.bIncludeOnlyOnDiskAssets = true;
 	TArray<FAssetData> MapAssets;
