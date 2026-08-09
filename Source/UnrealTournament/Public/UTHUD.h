@@ -303,6 +303,9 @@ public:
 	UPROPERTY(BlueprintReadOnly, Category = "HUD")
 		uint32 bDrawMinimap : 1;
 
+	/** PORTFIX: minimap texture re-rendered once mid-match (first render can race navmesh load) */
+	uint32 bMinimapRerendered : 1;
+
 	/** Scale and clip minimap X direction by this factor. */
 	UPROPERTY(BlueprintReadOnly, Category = "HUD")
 		float MinimapScaleX;

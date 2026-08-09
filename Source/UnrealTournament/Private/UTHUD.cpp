@@ -1546,6 +1546,18 @@ EInputMode::Type AUTHUD::GetInputMode_Implementation() const
 	if (UTPlayerOwner != nullptr)
 	{
 		AUTGameState* GameState = GetWorld()->GetGameState<AUTGameState>();
+		// PORTFIX (capture-mode fight): in any non-InProgress state (pre-game/warmup team-select,
+		// SUTQuickPickDialog, post-match scoreboard) the player interacts with clickable UI while possibly
+		// possessing a warmup pawn. Returning EIM_None here let UpdateInputMode fall through to GameOnly
+		// on every frame AreMenusOpen momentarily read false (stale Desktop widget / quick-pick toggle),
+		// so the game viewport re-grabbed the cursor ~every few frames -> couldn't click Change Team/close,
+		// weapon jittered. GameAndUI keeps the cursor visible + clickable without permanent capture, so the
+		// flip becomes UIOnly<->GameAndUI (both cursor-visible, no steal). InProgress is untouched below,
+		// so in-match mouse-look is unchanged.
+		if (GameState != nullptr && GameState->GetMatchState() != MatchState::InProgress)
+		{
+			return EInputMode::EIM_GameAndUI;
+		}
 		if (GameState == nullptr || GameState->GetMatchState() == MatchState::InProgress)
 		{
 			AUTPlayerState* UTPlayerState = UTPlayerOwner->UTPlayerState;
@@ -1770,6 +1782,20 @@ void AUTHUD::DrawMinimap(const FColor& DrawColor, float MapSize, FVector2D DrawP
 	if (MinimapTexture == NULL)
 	{
 		CreateMinimapTexture();
+	}
+	else if (!bMinimapRerendered && GetWorld() != nullptr)
+	{
+		// PORTFIX (TAB map "not fully there"): the minimap texture is rasterized
+		// from the UT navmesh exactly ONCE, at the first minimap draw.  On large
+		// maps that first draw can race navmesh tile registration (client), so
+		// the one-shot image bakes a PARTIAL map for the whole session.  Re-render
+		// once after the match is underway (navmesh fully loaded by then).
+		AUTGameState* GS = GetWorld()->GetGameState<AUTGameState>();
+		if (GS != nullptr && GS->IsMatchInProgress())
+		{
+			bMinimapRerendered = true;
+			MinimapTexture->UpdateResource();
+		}
 	}
 
 	UpdateMinimapActorCache();
