@@ -3,6 +3,9 @@
 #include "UnrealTournament.h"
 #include "HAL/PlatformApplicationMisc.h"
 #include "UObject/UObjectThreadContext.h"
+#include "UObject/UObjectIterator.h"
+#include "Components/ActorComponent.h"
+#include "Engine/World.h"
 #include "UTAnalytics.h"
 #include "Runtime/Core/Public/Features/IModularFeatures.h"
 #include "AssetRegistry/AssetRegistryModule.h"
@@ -195,6 +198,36 @@ void UUTGameEngine::Init(IEngineLoop* InEngineLoop)
 		TonemapperFilm->Set(0, ECVF_SetByCode);
 	}
 
+	// Reconstructed maps can leave world-scoped orphan components (owner-less registered FX from stock
+	// BP construction) that trip UWorld::ValidateComponentsRegistration()'s ensure at teardown. Clean
+	// them at world-cleanup time -- OnWorldCleanup runs before that validation (both on level transition
+	// and at shutdown, while this engine is still alive).
+	WorldCleanupOrphanHandle = FWorldDelegates::OnWorldCleanup.AddUObject(this, &UUTGameEngine::CleanupWorldOrphanComponents);
+}
+
+void UUTGameEngine::CleanupWorldOrphanComponents(UWorld* World, bool bSessionEnded, bool bCleanupResources)
+{
+	if (World == NULL)
+	{
+		return;
+	}
+
+	// Unregister registered scene components in this world that have no owning actor -- precisely the
+	// world-scoped orphans UWorld::ValidateComponentsRegistration() (cooked-only) would ensure on:
+	// IsRegistered() && IsRenderStateCreated(), further filtered to GetOwner()==null so only the true
+	// owner-less leaks (e.g. a reconstructed BP's world-attached Decal/ParticleSystem) are touched.
+	for (TObjectIterator<UActorComponent> It; It; ++It)
+	{
+		UActorComponent* Component = *It;
+		if (Component != NULL
+			&& Component->GetWorld() == World
+			&& Component->GetOwner() == NULL
+			&& Component->IsRegistered()
+			&& Component->IsRenderStateCreated())
+		{
+			Component->UnregisterComponent();
+		}
+	}
 }
 
 void UUTGameEngine::PreExit()
@@ -209,6 +242,21 @@ void UUTGameEngine::PreExit()
 	if (FUTAnalytics::IsAvailable())
 	{
 		FUTAnalytics::FireEvent_ApplicationStop();
+	}
+
+	// Sweep the current worlds for world-scoped orphan components before shutdown tears them down and
+	// validates registration (the exit-time case of the OnWorldCleanup handler), then drop the binding.
+	for (const FWorldContext& Context : GetWorldContexts())
+	{
+		if (Context.World() != NULL)
+		{
+			CleanupWorldOrphanComponents(Context.World(), true, true);
+		}
+	}
+	if (WorldCleanupOrphanHandle.IsValid())
+	{
+		FWorldDelegates::OnWorldCleanup.Remove(WorldCleanupOrphanHandle);
+		WorldCleanupOrphanHandle.Reset();
 	}
 
 	Super::PreExit();
