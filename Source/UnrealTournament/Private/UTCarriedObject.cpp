@@ -334,6 +334,12 @@ bool AUTCarriedObject::CanBePickedUpBy(AUTCharacter* Character)
 	AUTGameState* GS = GetWorld()->GetGameState<AUTGameState>();
 	if (GS != NULL && (!GS->IsMatchInProgress() || GS->IsMatchIntermission()))
 	{
+		// PORTFIX (blitz flag never picked up): this refusal is TRANSIENT (warmup /
+		// intermission), but OnOverlapBegin only fires on NEW overlaps -- a pawn
+		// already standing on the flag when the round goes live never re-triggers
+		// a pickup test, and the bot AI camps the flag (HasReachedTarget) without
+		// ever generating a fresh overlap.  Re-test like the ragdoll branch does.
+		GetWorldTimerManager().SetTimer(CheckTouchingHandle, this, &AUTCarriedObject::CheckTouching, 0.5f, false);
 		return false;
 	}
 	else if (Character->IsRagdoll())
@@ -352,6 +358,14 @@ bool AUTCarriedObject::CanBePickedUpBy(AUTCharacter* Character)
 		if (bFriendlyCanPickup)
 		{
 			return true;
+		}
+		else if (!bFriendlyCanPickup && !bTeamPickupSendsHome)
+		{
+			// PORTFIX (blitz flag never picked up): FlagRun's InitDelayedFlag keeps
+			// bFriendlyCanPickup=false until InitFlagForRound reveals the flag;
+			// re-test overlapping same-team pawns so the reveal is picked up.
+			GetWorldTimerManager().SetTimer(CheckTouchingHandle, this, &AUTCarriedObject::CheckTouching, 0.5f, false);
+			return false;
 		}
 		else if (bTeamPickupSendsHome)
 		{
