@@ -2529,6 +2529,20 @@ bool AUTBot::TryPathToward(AActor* Goal, bool bAllowDetours, bool bAllowPartial,
 	}
 	else if (NavData->HasReachedTarget(GetPawn(), GetPawn()->GetNavAgentPropertiesRef(), FRouteCacheItem(Goal)))
 	{
+		// PORTFIX (blitz flag never picked up): nav 'reached' tolerance can be
+		// satisfied OUTSIDE a carried object's pickup capsule -- the bot then
+		// camps next to the flag forever and no overlap ever fires.  If the
+		// goal is a pickable-at-rest carried object we are NOT overlapping,
+		// walk directly onto it instead of camping.
+		AUTCarriedObject* CampCO = Cast<AUTCarriedObject>(Goal);
+		if (CampCO != nullptr && CampCO->ObjectState != CarriedObjectState::Held &&
+			GetPawn() != nullptr && !GetPawn()->IsOverlappingActor(CampCO))
+		{
+			GoalString = FString::Printf(TEXT("%s (walk onto it)"), *SuccessGoalString);
+			SetMoveTargetDirect(FRouteCacheItem(TWeakObjectPtr<AActor>(Goal)));
+			StartWaitForMove();
+			return true;
+		}
 		GoalString = FString::Printf(TEXT("%s (already there, camp)"), *SuccessGoalString);
 		DoCamp();
 		return true;
