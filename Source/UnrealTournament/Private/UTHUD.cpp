@@ -1671,6 +1671,36 @@ void AUTHUD::UpdateMinimapTexture(UCanvas* C, int32 Width, int32 Height)
 					}
 				}
 			}
+			// PORTFIX (TAB map detail): stock rendering is flat white navmesh fill;
+			// walls only appear as negative space, which reads as a structureless
+			// blob on busy maps.  Draw the navmesh's actual WALL SEGMENTS (edges
+			// with no neighbouring poly -- Detour's getPolyWallSegments via
+			// AUTRecastNavMesh::GetPolyWalls) as dark outlines on top of the fill,
+			// so walls/ledges/room boundaries read like a floor plan.  One-shot
+			// cost at texture bake only.
+			NavMesh->BeginBatchQuery();
+			for (TMap<const UUTPathNode*, FNavMeshTriangleList>::TConstIterator It(TriangleMap); It; ++It)
+			{
+				const UUTPathNode* Node = It.Key();
+				if (Node == NULL)
+				{
+					continue;
+				}
+				for (NavNodeRef PolyRef : Node->Polys)
+				{
+					TArray<FLine> Walls = NavMesh->GetPolyWalls(PolyRef);
+					for (const FLine& Wall : Walls)
+					{
+						const FVector2D A(MinimapTransform.TransformPosition(Wall.A));
+						const FVector2D B(MinimapTransform.TransformPosition(Wall.B));
+						FCanvasLineItem LineItem(A, B);
+						LineItem.SetColor(FLinearColor(0.02f, 0.02f, 0.02f, 0.9f));
+						LineItem.LineThickness = 2.0f;
+						C->DrawItem(LineItem);
+					}
+				}
+			}
+			NavMesh->FinishBatchQuery();
 		}
 	}
 	if (!LevelBox.IsValid)
