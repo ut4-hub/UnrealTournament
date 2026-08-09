@@ -3,6 +3,9 @@
 #include "UnrealTournament.h"
 #include "HAL/PlatformApplicationMisc.h"
 #include "UObject/UObjectThreadContext.h"
+#include "UObject/UObjectIterator.h"
+#include "Components/ActorComponent.h"
+#include "Engine/World.h"
 #include "UTAnalytics.h"
 #include "Runtime/Core/Public/Features/IModularFeatures.h"
 #include "AssetRegistry/AssetRegistryModule.h"
@@ -195,6 +198,36 @@ void UUTGameEngine::Init(IEngineLoop* InEngineLoop)
 		TonemapperFilm->Set(0, ECVF_SetByCode);
 	}
 
+	// Reconstructed maps can leave world-scoped orphan components (owner-less registered FX from stock
+	// BP construction) that trip UWorld::ValidateComponentsRegistration()'s ensure at teardown. Clean
+	// them at world-cleanup time -- OnWorldCleanup runs before that validation (both on level transition
+	// and at shutdown, while this engine is still alive).
+	WorldCleanupOrphanHandle = FWorldDelegates::OnWorldCleanup.AddUObject(this, &UUTGameEngine::CleanupWorldOrphanComponents);
+}
+
+void UUTGameEngine::CleanupWorldOrphanComponents(UWorld* World, bool bSessionEnded, bool bCleanupResources)
+{
+	if (World == NULL)
+	{
+		return;
+	}
+
+	// Unregister registered scene components in this world that have no owning actor -- precisely the
+	// world-scoped orphans UWorld::ValidateComponentsRegistration() (cooked-only) would ensure on:
+	// IsRegistered() && IsRenderStateCreated(), further filtered to GetOwner()==null so only the true
+	// owner-less leaks (e.g. a reconstructed BP's world-attached Decal/ParticleSystem) are touched.
+	for (TObjectIterator<UActorComponent> It; It; ++It)
+	{
+		UActorComponent* Component = *It;
+		if (Component != NULL
+			&& Component->GetWorld() == World
+			&& Component->GetOwner() == NULL
+			&& Component->IsRegistered()
+			&& Component->IsRenderStateCreated())
+		{
+			Component->UnregisterComponent();
+		}
+	}
 }
 
 void UUTGameEngine::PreExit()
@@ -209,6 +242,21 @@ void UUTGameEngine::PreExit()
 	if (FUTAnalytics::IsAvailable())
 	{
 		FUTAnalytics::FireEvent_ApplicationStop();
+	}
+
+	// Sweep the current worlds for world-scoped orphan components before shutdown tears them down and
+	// validates registration (the exit-time case of the OnWorldCleanup handler), then drop the binding.
+	for (const FWorldContext& Context : GetWorldContexts())
+	{
+		if (Context.World() != NULL)
+		{
+			CleanupWorldOrphanComponents(Context.World(), true, true);
+		}
+	}
+	if (WorldCleanupOrphanHandle.IsValid())
+	{
+		FWorldDelegates::OnWorldCleanup.Remove(WorldCleanupOrphanHandle);
+		WorldCleanupOrphanHandle.Reset();
 	}
 
 	Super::PreExit();
@@ -244,6 +292,15 @@ void UUTGameEngine::InitCrashReporting()
 		UE_LOG(UT, Warning, TEXT("CrashReport: could not create %s; crash detection disabled for this session"), *LockFilePath);
 	}
 
+	// A clean quit removes the sentinel in PreExit(); but a graceful OS termination (e.g. Cmd-Q /
+	// SIGTERM on Mac -> GracefulTerminationHandler) can tear the process down before PreExit() runs,
+	// leaving a stale lock that the NEXT launch mis-reports as a crash.  Clear the sentinel from the
+	// will-terminate delegate too, which fires inside that handler before the process is killed.
+	FCoreDelegates::GetApplicationWillTerminateDelegate().AddLambda([LockFilePath]()
+	{
+		IFileManager::Get().Delete(*LockFilePath, false, false, true);
+	});
+
 	if (bPreviousSessionCrashed)
 	{
 		UE_LOG(UT, Log, TEXT("CrashReport: previous session did not shut down cleanly"));
@@ -269,6 +326,14 @@ void UUTGameEngine::AutoReportPreviousSessionCrash()
 		return;
 	}
 
+	// The crash callstack lives in a SEPARATE file (Saved/Crashes/.../CrashContext.runtime-xml), not
+	// in the rotated log -- pull it in so the report actually carries the fault, not just the log tail.
+	FString CrashContextText;
+	if (FUTLogUploader::FindPreviousSessionCrashContext(CrashContextText))
+	{
+		UE_LOG(UT, Log, TEXT("CrashReport: attaching crash callstack from previous session's crash context"));
+	}
+
 	// Fire-and-forget: the upload is async (never blocks startup), the HTTP manager keeps the
 	// request alive, and failures are only logged.  Anonymous: no player field.
 	UE_LOG(UT, Log, TEXT("CrashReport: auto-uploading previous session log %s"), *PreviousLogPath);
@@ -283,7 +348,8 @@ void UUTGameEngine::AutoReportPreviousSessionCrash()
 			{
 				UE_LOG(UT, Warning, TEXT("CrashReport: crash log upload failed (response code %d)"), ResponseCode);
 			}
-		}));
+		}),
+		CrashContextText);
 
 	if (!Request.IsValid())
 	{
@@ -781,6 +847,9 @@ void UUTGameEngine::ScanMountedMapPaths()
 	TArray<FString> MapScanPaths;
 	MapScanPaths.Add(TEXT("/Game/RestrictedAssets/Maps/"));
 	MapScanPaths.Add(TEXT("/Game/Maps/"));
+	// itpick: reconstructed community maps (converter output) mount under /Game/RecoveredMaps/ -- scan it
+	// too so they appear in the map lists (e.g. Custom Game > Blitz), same as downloaded map paks.
+	MapScanPaths.Add(TEXT("/Game/RecoveredMaps/"));
 	AssetRegistry.ScanPathsSynchronous(MapScanPaths, /*bForceRescan=*/false);
 
 	// itpick (ut4-install #35): the scan above registers the downloaded maps, but it can NEVER
@@ -800,6 +869,7 @@ void UUTGameEngine::ScanMountedMapPaths()
 	MapFilter.ClassPaths.Add(UWorld::StaticClass()->GetClassPathName());
 	MapFilter.PackagePaths.Add(FName(TEXT("/Game/RestrictedAssets/Maps")));
 	MapFilter.PackagePaths.Add(FName(TEXT("/Game/Maps")));
+	MapFilter.PackagePaths.Add(FName(TEXT("/Game/RecoveredMaps")));
 	MapFilter.bRecursivePaths = true;
 	MapFilter.bIncludeOnlyOnDiskAssets = true;
 	TArray<FAssetData> MapAssets;

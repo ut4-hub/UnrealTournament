@@ -178,6 +178,20 @@ protected:
 	/** If the player opted in, fire-and-forget uploads the previous (crashed) session's backup log via FUTLogUploader. */
 	void AutoReportPreviousSessionCrash();
 
+	/**
+	 * OnWorldCleanup handler: unregisters world-scoped orphan components -- registered scene components
+	 * with no owning actor. A reconstructed stock BP's construction can attach FX (DecalComponent /
+	 * ParticleSystemComponent) directly to the World; nothing owns them, so nothing unregisters them at
+	 * cleanup, and the cooked-client UWorld ValidateComponentsRegistration() ensure fires ("still
+	 * registered ... without being owned by an actor") -- a crash at PreExit and on level transition.
+	 * OnWorldCleanup runs before that validation, so unregistering the orphans here makes teardown clean.
+	 * Generic: helps any reconstructed map with world-space BP FX.
+	 */
+	void CleanupWorldOrphanComponents(class UWorld* World, bool bSessionEnded, bool bCleanupResources);
+
+	/** Handle for the OnWorldCleanup binding (removed in PreExit()). */
+	FDelegateHandle WorldCleanupOrphanHandle;
+
 public:
 	static FText ConvertTime(FText Prefix, FText Suffix, int32 Seconds, bool bForceHours = true, bool bForceMinutes = true, bool bForceTwoDigits = true)
 	{
