@@ -1,6 +1,7 @@
 // Copyright 1998-2016 Epic Games, Inc. All Rights Reserved.
 #pragma once
 #include "GameFramework/Character.h"
+#include "Particles/ParticleSystem.h" // UE5.9: Cascade plugin, no longer transitively included
 
 #include "UTCarriedObject.h"
 #include "UTCharacterMovement.h"

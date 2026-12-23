@@ -1,6 +1,7 @@
 // Copyright 1998-2016 Epic Games, Inc. All Rights Reserved.
 #pragma once
 #include "GameFramework/Actor.h"
+#include "Particles/ParticleSystemComponent.h" // UE5.9: Cascade now a plugin; no longer transitively included
 
 #include "UTResetInterface.h"
 #include "UTPathBuilderInterface.h"
