@@ -129,7 +129,16 @@ FReply SUTMenuBase::OnKeyUp( const FGeometry& MyGeometry, const FKeyEvent& InKey
 		{
 			AUTGameState* UTGameState = (PlayerOwner.IsValid() && PlayerOwner->GetWorld() != nullptr) ? PlayerOwner->GetWorld()->GetGameState<AUTGameState>() : nullptr;
 			AUTPlayerState* UTPlayerState = (PlayerOwner.IsValid() && PlayerOwner->PlayerController && PlayerOwner->PlayerController->PlayerState) ? Cast<AUTPlayerState>(PlayerOwner->PlayerController->PlayerState) : nullptr;
-			if (UTGameState && UTPlayerState && ((UTGameState->GetMatchState() != MatchState::WaitingToStart) || UTPlayerState->bIsWarmingUp || UTPlayerState->IsOnlyASpectator()))
+			// PORTFIX (esc-menu dead / Linux FlagRun): SUTMenuBase::OnKeyUp/OnKeyDown return Handled for
+			// EVERY key, so while this desktop widget (or its chat box) holds Slate keyboard focus, no key
+			// event ever reaches the game viewport/PlayerController -- ESC, TAB and all action bindings are
+			// dead (the console tilde only worked because OnKeyDown force-opens it below). On top of that,
+			// this ESC branch refused to CloseMenus during WaitingToStart unless already warming up, so in
+			// offline FlagRun warmup ESC was a permanent no-op: menu (or its stale invisible remnant) kept
+			// focus and swallowed everything. If the local player possesses a pawn they are actively playing,
+			// so ESC must always toggle the menu closed.
+			const bool bHasPawn = (PlayerOwner.IsValid() && PlayerOwner->PlayerController != nullptr && PlayerOwner->PlayerController->GetPawn() != nullptr);
+			if (UTGameState && UTPlayerState && (bHasPawn || (UTGameState->GetMatchState() != MatchState::WaitingToStart) || UTPlayerState->bIsWarmingUp || UTPlayerState->IsOnlyASpectator()))
 			{
 				CloseMenus();
 			}

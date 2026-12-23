@@ -710,6 +710,10 @@ void UUTLocalPlayer::HideMenu()
 	if (ContentLoadingMessage.IsValid())
 	{
 		UE_LOG(UT,Log,TEXT("Can't close menus during loading"));
+		// PORTFIX (esc-menu): this bail also leaves DesktopSlateWidget alive with the hide never
+		// re-attempted; flag it like the movie-playback bail so the leftover desktop is treated as
+		// stale (ignored by AreMenusOpen/GetBestWidgetToFocus in-match) instead of a real open menu.
+		bHideMenuCalledDuringMoviePlayback = true;
 		return; // Don't allow someone to close the menu while we are loading....
 	}
 
@@ -987,7 +991,13 @@ bool UUTLocalPlayer::AreMenusOpen()
 	// positive during live gameplay, mirroring the DesktopSlateWidget guard above.
 	const bool bUMGMenu = bTutFinishScreen || (bInteractableUMG && !bSpawnedInMatch);
 
-	const bool bMenusOpen = (DesktopSlateWidget.IsValid() && !bSpawnedInMatch)
+	// PORTFIX (esc-menu / captured cursor over menu): only a desktop with a PENDING DEFERRED HIDE
+	// (bHideMenuCalledDuringMoviePlayback -- HideMenu bailed during the loading movie / content load)
+	// is "stale" and ignored in-match. A desktop the player opened with ESC during play is a REAL menu:
+	// it must count as open so UpdateInputMode goes UIOnly (cursor released, menu focused + clickable)
+	// instead of GameOnly re-capturing the mouse over the open menu (the "can't click Exit to Main
+	// Menu" half of the Linux ESC bug, and the FlagRun capture-fight).
+	const bool bMenusOpen = (DesktopSlateWidget.IsValid() && (!bSpawnedInMatch || !bHideMenuCalledDuringMoviePlayback))
 		|| (LoginDialog.IsValid() && !IsLoggedIn())
 		|| QuickChatWindow.IsValid()
 		|| OpenDialogs.Num() > 0
@@ -7639,8 +7649,11 @@ TSharedPtr<SWidget> UUTLocalPlayer::GetBestWidgetToFocus()
 	// menu widget itself rather than the game viewport. Focusing the viewport in
 	// UIOnly mode leaves keyboard/mouse routing on the game, so menu button clicks
 	// never activate (hover works, clicks do nothing).
-	if (!Result.IsValid() && DesktopSlateWidget.IsValid())
+	if (!Result.IsValid() && DesktopSlateWidget.IsValid() && !bHideMenuCalledDuringMoviePlayback)
 	{
+		// PORTFIX (esc-menu): never park keyboard focus on a desktop with a pending deferred hide --
+		// SUTMenuBase swallows every key event, so focusing the stale invisible menu killed ESC/TAB
+		// and all action bindings for the rest of the match (tilde/mouse-look unaffected).
 		Result = DesktopSlateWidget;
 	}
 

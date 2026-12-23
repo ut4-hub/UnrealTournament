@@ -44,9 +44,9 @@ public class UnrealTournamentEditor : ModuleRules
         // initialised. This killed Mac cooks first and then Windows cooks (2026-08-02, once a
         // fresh Win64 editor link actually pulled the DLL in). Keep it Linux-bake-host only;
         // the commandlet is compiled out to match (see UTGPUBakeCommandlet.cpp).
-        if (Target.Platform != UnrealTargetPlatform.Mac && Target.Platform != UnrealTargetPlatform.Win64)
+        if (Target.Platform != UnrealTargetPlatform.Mac && Target.Platform != UnrealTargetPlatform.Win64 && Target.Platform != UnrealTargetPlatform.Linux)
         {
-            PublicDependencyModuleNames.Add("GPULightmass");
+            // DISABLED-FOR-RELEASE-COOK: PublicDependencyModuleNames.Add("GPULightmass");
         }
 
         if (!IsLicenseeBuild())

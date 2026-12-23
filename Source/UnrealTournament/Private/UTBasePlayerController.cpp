@@ -90,6 +90,14 @@ void AUTBasePlayerController::SetupInputComponent()
 
 	Super::SetupInputComponent();
 	InputComponent->BindAction("ShowMenu", IE_Released, this, &AUTBasePlayerController::execShowMenu);
+	// PORTFIX (esc-menu / capture-fight): DefaultInput.ini ships almost no ActionMappings -- UT rebuilds
+	// key bindings at runtime from the player profile, and the empty/zeroed auto-login "demo" profile
+	// never restores the ShowMenu(Escape) binding. So in-match ESC fired nothing: the in-game menu never
+	// opened, AreMenusOpen stayed false, input stayed GameOnly, and the cursor was captured (couldn't
+	// click Exit-to-Main-Menu and the weapon kept moving). Bind Escape DIRECTLY to the menu here so it
+	// always works regardless of profile/EnhancedInput action-mapping state. (Mac only avoided the bug
+	// because a stale Desktop widget kept AreMenusOpen true.)
+	InputComponent->BindKey(EKeys::Escape, IE_Released, this, &AUTBasePlayerController::execShowMenu);
 }
 
 void AUTBasePlayerController::SetName(const FString& S)
@@ -102,6 +110,16 @@ void AUTBasePlayerController::ClanName(const FString& S)
 
 void AUTBasePlayerController::execShowMenu()
 {
+	// PORTFIX (esc-menu): ESC is bound twice on purpose (the profile's ShowMenu ActionMapping plus the
+	// failsafe BindKey above, which covers profiles missing the mapping). Both delegates fire on the
+	// same key release, and the second ShowMenu() call closes-and-reopens the menu (visible flash,
+	// state churn). Collapse to one invocation per frame.
+	static uint64 LastExecShowMenuFrame = MAX_uint64;
+	if (GFrameCounter == LastExecShowMenuFrame)
+	{
+		return;
+	}
+	LastExecShowMenuFrame = GFrameCounter;
 	ShowMenu(TEXT(""));
 }
 
