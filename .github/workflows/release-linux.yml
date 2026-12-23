@@ -6,8 +6,8 @@ name: release-linux
 # changed vs the checksums manifest already on maps-linux-v1.
 #
 # Manual trigger only (a cook is ~30-45 min and uses the box heavily).
-# Uploads target itpick/ut4-install, so they use the nixtop PAT (~/.ghcr_token),
-# NOT github.token (which is scoped to itpick/UnrealTournament).
+# Uploads target ut4-hub/ut4-install, so they use the nixtop PAT (~/.ghcr_token),
+# NOT github.token (which is scoped to this repo).
 
 on:
   workflow_dispatch:
@@ -21,7 +21,7 @@ env:
   UE: /home/lucaspick/workspace/ue58
   EDITOR_CONTENT: /home/lucaspick/workspace/ut4editor/extracted/UnrealTournamentEditor/UnrealTournament/Content
   UEHOME: /home/lucaspick/workspace/ue58-home
-  REPO: itpick/ut4-install
+  REPO: ut4-hub/ut4-install
   # base maps cooked into the client pak (proven memory-safe set; expand once validated)
   CLIENT_MAPS: UT-Entry+DM-Outpost23+DM-Chill+DM-BioTower+CTF-Face+CTF-TitanPass+FR-Fort
 
@@ -33,12 +33,12 @@ jobs:
       - name: Update game source in-place (incremental)
         run: |
           cd "$UE/UnrealTournament"
-          AUTH="https://x-access-token:${{ github.token }}@github.com/itpick/UnrealTournament.git"
-          # this tree already tracks itpick/UnrealTournament under the remote name 'itpick'
+          AUTH="https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git"
+          # this tree already tracks the game repo under the remote name 'itpick'
           git remote set-url itpick "$AUTH" 2>/dev/null || git remote add itpick "$AUTH"
           git fetch --depth=1 -q itpick main
           git reset --hard -q itpick/main
-          git remote set-url itpick "https://github.com/itpick/UnrealTournament.git"
+          git remote set-url itpick "https://github.com/${{ github.repository }}.git"
 
       - name: Compile (Linux Development)
         run: |
@@ -95,7 +95,7 @@ jobs:
           set -u
           export T="$(cat /home/lucaspick/.ghcr_token)"; export GH_TOKEN="$T"
           API=https://api.github.com; UP=https://uploads.github.com
-          REPO=itpick/ut4-install; TAG=maps-linux-v1
+          REPO=ut4-hub/ut4-install; TAG=maps-linux-v1
           COOKED="$UE/UnrealTournament/Saved/Cooked/Linux"
           OUT=/home/lucaspick/workspace/mappaks; mkdir -p "$OUT"
           RID=$(curl -s -H "Authorization: token $T" "$API/repos/$REPO/releases/tags/$TAG" | grep -oE '"id": [0-9]+' | head -1 | grep -oE '[0-9]+')
