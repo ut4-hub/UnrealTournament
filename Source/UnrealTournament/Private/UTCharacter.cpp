@@ -1723,10 +1723,7 @@ bool AUTCharacter::Died(AController* EventInstigator, const FDamageEvent& Damage
 			}
 
 			AUTPlayerState* PS = Cast<AUTPlayerState>(GetPlayerState());
-			if (Game != NULL)
-			{
-				Game->Killed(EventInstigator, ControllerKilled, this, DamageEvent.DamageTypeClass);
-			}
+			GetWorld()->GetAuthGameMode<AUTGameMode>()->Killed(EventInstigator, ControllerKilled, this, DamageEvent.DamageTypeClass);
 
 			// Drop any carried objects when you die.
 			if (PS != NULL && PS->CarriedObject != NULL)
@@ -5028,16 +5025,16 @@ void AUTCharacter::Tick(float DeltaTime)
 float AUTCharacter::GetLastRenderTime() const
 {
 	// ignore special effects (e.g. overlay) using CustomDepth as they will render through walls and we don't want to count them if we can avoid it
-	float LatestRenderTime = -1000.f;
+	float LastRenderTime = -1000.f;
 	for (const UActorComponent* ActorComponent : GetComponents())
 	{
 		const UPrimitiveComponent* PrimComp = Cast<const UPrimitiveComponent>(ActorComponent);
 		if (PrimComp != NULL && PrimComp->IsRegistered() && (!PrimComp->bRenderCustomDepth || PrimComp == GetMesh()))
 		{
-			LatestRenderTime = FMath::Max(LatestRenderTime, PrimComp->GetLastRenderTime());
+			LastRenderTime = FMath::Max(LastRenderTime, PrimComp->GetLastRenderTime());
 		}
 	}
-	return LatestRenderTime;
+	return LastRenderTime;
 }
 
 bool AUTCharacter::IsInWater() const
@@ -6343,10 +6340,6 @@ void AUTCharacter::CascadeGroupTaunt()
 
 void AUTCharacter::PlayGroupTaunt(TSubclassOf<AUTGroupTaunt> TauntToPlay)
 {
-	if (TauntToPlay == nullptr)
-	{
-		return;
-	}
 	GetMesh()->bPauseAnims = false;
 	UAnimInstance* AnimInstance = GetMesh()->GetAnimInstance();
 	if (AnimInstance != NULL)

@@ -381,9 +381,9 @@ void SUTReplayBrowserPanel::OnShowPanel(TSharedPtr<SUTMenuBase> inParentWindow)
 	IOnlineSubsystem* OnlineSubsystem = IOnlineSubsystem::Get();
 	IOnlineIdentityPtr OnlineIdentityInterface;
 	if (OnlineSubsystem) OnlineIdentityInterface = OnlineSubsystem->GetIdentityInterface();
-	if (!bShowReplaysFromAllUsers && OnlineIdentityInterface.IsValid() && GetPlayerOwner() != nullptr && GetPlayerOwner()->GetPreferredUniqueNetId().IsValid())
+	if (!bShowReplaysFromAllUsers && OnlineIdentityInterface.IsValid() && GetPlayerOwner() != nullptr)
 	{
-		UserString = GetPlayerOwner()->GetPreferredUniqueNetId()->ToString();
+		UserString = GetPlayerOwner()->GetPreferredUniqueNetId().GetUniqueNetId()->ToString();
 	}
 	BuildReplayList(UserString);
 }
@@ -581,9 +581,9 @@ void SUTReplayBrowserPanel::OnFriendSelected(TSharedPtr<FString> NewSelection, E
 		IOnlineSubsystem* OnlineSubsystem = IOnlineSubsystem::Get();
 		IOnlineIdentityPtr OnlineIdentityInterface;
 		if (OnlineSubsystem) OnlineIdentityInterface = OnlineSubsystem->GetIdentityInterface();
-		if (Index == 0 && OnlineIdentityInterface.IsValid() && GetPlayerOwner() != nullptr && GetPlayerOwner()->GetPreferredUniqueNetId().IsValid())
+		if (Index == 0 && OnlineIdentityInterface.IsValid() && GetPlayerOwner() != nullptr)
 		{
-			UserString = GetPlayerOwner()->GetPreferredUniqueNetId()->ToString();
+			UserString = GetPlayerOwner()->GetPreferredUniqueNetId().GetUniqueNetId()->ToString();
 			bShowReplaysFromAllUsers = false;
 		}
 		else if (Index == 1)

@@ -62,7 +62,7 @@ void AUTGameSessionNonRanked::InitHostBeacon(FOnlineSessionSettings* SessionSett
 	{
 		BeaconHostListener->RegisterHost(BeaconHost);
 		UE_LOG(UT, Log, TEXT("---------------------------------------"));
-		UE_LOG(UT, Log, TEXT("Server Active Port (ignore ip): %s"), GetNetDriver() ? *GetNetDriver()->LowLevelGetNetworkNumber() : TEXT("none"));
+		UE_LOG(UT, Log, TEXT("Server Active Port (ignore ip): %s"), *GetNetDriver()->LowLevelGetNetworkNumber());
 		UE_LOG(UT, Log, TEXT("Server Beacon Port: %i"), BeaconHostListener->GetListenPort());
 		UE_LOG(UT, Log, TEXT("---------------------------------------"));
 
@@ -307,11 +307,7 @@ void AUTGameSessionNonRanked::OnEndSessionComplete(FName InSessionName, bool bWa
 	if (!bWasSuccessful)
 	{
 		UE_LOG(UT, Log, TEXT("Failed to end the session '%s' so match stats will not save.  See the logs!"), *InSessionName.ToString());
-		IOnlineSubsystem* DumpOnlineSub = IOnlineSubsystem::Get();
-		if (DumpOnlineSub && DumpOnlineSub->GetSessionInterface().IsValid())
-		{
-			DumpOnlineSub->GetSessionInterface()->DumpSessionState();
-		}
+		IOnlineSubsystem::Get()->GetSessionInterface()->DumpSessionState();
 	}
 	else
 	{

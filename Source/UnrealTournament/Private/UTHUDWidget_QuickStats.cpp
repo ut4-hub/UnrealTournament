@@ -162,7 +162,7 @@ void UUTHUDWidget_QuickStats::PreDraw(float DeltaTime, AUTHUD* InUTHUDOwner, UCa
 			if (Boots != nullptr)
 			{
 				BootsInfo.Value = Boots->NumJumps;
-				int32 MaxJumps = Boots->GetClass()->GetDefaultObject<AUTJumpBoots>()->NumJumps;
+				int32 MaxJumps = Boots->StaticClass()->GetDefaultObject<AUTJumpBoots>()->NumJumps;
 				BootsInfo.HighlightStrength = MaxJumps > 0 ? float(Boots->NumJumps) / float(MaxJumps) : 0.0f;
 				bBootsVisible = true;
 			}

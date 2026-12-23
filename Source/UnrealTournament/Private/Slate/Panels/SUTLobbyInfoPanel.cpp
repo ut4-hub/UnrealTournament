@@ -217,10 +217,8 @@ void SUTLobbyInfoPanel::ChatDestionationChanged(FName NewDestination)
 
 void SUTLobbyInfoPanel::RulesetChanged()
 {
-	if (PlayerListPanel.IsValid())
-	{
-		PlayerListPanel->ForceRefresh();
-	}
+	AUTLobbyPlayerState* LobbyPlayerState = Cast<AUTLobbyPlayerState>(GetOwnerPlayerState());
+	PlayerListPanel->ForceRefresh();
 }
 
 void SUTLobbyInfoPanel::PlayerClicked(FUniqueNetIdRepl PlayerId)

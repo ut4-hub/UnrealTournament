@@ -983,10 +983,9 @@ void GiveProfileItems(TSharedPtr<const FUniqueNetId> UniqueId, const TArray<FPro
 			StatsWriteRequest->SetVerb(TEXT("POST"));
 			StatsWriteRequest->SetHeader(TEXT("Content-Type"), TEXT("application/json"));
 
-			IOnlineSubsystem* OnlineSubsystem = IOnlineSubsystem::Get();
-			if (OnlineSubsystem != NULL && OnlineSubsystem->GetIdentityInterface().IsValid())
+			if (IOnlineSubsystem::Get()->GetIdentityInterface().IsValid())
 			{
-				FString AuthToken = OnlineSubsystem->GetIdentityInterface()->GetAuthToken(0);
+				FString AuthToken = IOnlineSubsystem::Get()->GetIdentityInterface()->GetAuthToken(0);
 				StatsWriteRequest->SetHeader(TEXT("Authorization"), FString(TEXT("bearer ")) + AuthToken);
 			}
 

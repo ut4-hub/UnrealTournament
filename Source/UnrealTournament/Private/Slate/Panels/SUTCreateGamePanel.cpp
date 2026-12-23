@@ -520,7 +520,7 @@ void SUTCreateGamePanel::OnMapSelected(TWeakObjectPtr<AUTReplicatedMapInfo> NewS
 				NSLOCTEXT("SUTGameSetupDialog", "RightsTitle", "Epic Store"), 
 				NSLOCTEXT("SUTGameSetupDialog", "RightText", "The map you have selected is available in the Epic Store.  Do you wish to load the store to acquire the map?"), 
 				UTDIALOG_BUTTON_YES + UTDIALOG_BUTTON_NO, 
-				FDialogResultDelegate::CreateSP(SharedThis(this), &SUTCreateGamePanel::OnStoreDialogResult));
+				FDialogResultDelegate::CreateRaw(this, &SUTCreateGamePanel::OnStoreDialogResult));								
 		}
 	}
 }
@@ -541,7 +541,7 @@ void SUTCreateGamePanel::OnStoreDialogResult(TSharedPtr<SCompoundWidget> Widget,
 				NSLOCTEXT("SUTGameSetupDialog", "ReturnFromStore", "Returned from store..."), 
 				NSLOCTEXT("SUT6GameSetupDialog", "StoreWait", "Click OK when ready."), 
 				UTDIALOG_BUTTON_OK, 
-				FDialogResultDelegate::CreateSP(SharedThis(this), &SUTCreateGamePanel::OnStoreReturnResult), FVector2D(0.25f, 0.25f));
+				FDialogResultDelegate::CreateRaw(this, &SUTCreateGamePanel::OnStoreReturnResult), FVector2D(0.25f, 0.25f));								
 		}
 	}
 	else if (MapList.IsValid() && AllMaps.Num() > 0)

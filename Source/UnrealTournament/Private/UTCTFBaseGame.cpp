@@ -449,10 +449,7 @@ void AUTCTFBaseGame::EndGame(AUTPlayerState* Winner, FName Reason)
 	Super::EndGame(Winner, Reason);
 
 	// Send all of the flags home...
-	if (CTFGameState != NULL)
-	{
-		CTFGameState->ResetFlags();
-	}
+	CTFGameState->ResetFlags();
 }
 
 void AUTCTFBaseGame::SetEndGameFocus(AUTPlayerState* Winner)
@@ -463,10 +460,7 @@ void AUTCTFBaseGame::SetEndGameFocus(AUTPlayerState* Winner)
 	}
 	int32 WinnerTeamNum = Winner ? Winner->GetTeamNum() : (LastTeamToScore ? LastTeamToScore->TeamIndex : 0);
 	AUTCTFFlagBase* WinningBase = NULL;
-	if (CTFGameState->FlagBases.IsValidIndex(WinnerTeamNum))
-	{
-		WinningBase = CTFGameState->FlagBases[WinnerTeamNum];
-	}
+	WinningBase = CTFGameState->FlagBases[WinnerTeamNum];
 	
 	for (FConstControllerIterator Iterator = GetWorld()->GetControllerIterator(); Iterator; ++Iterator)
 	{
@@ -478,7 +472,7 @@ void AUTCTFBaseGame::SetEndGameFocus(AUTPlayerState* Winner)
 			if (BaseToView == NULL)
 			{
 				AUTTeamInfo* MyTeam = Controller->UTPlayerState->Team;
-				if (MyTeam && CTFGameState->FlagBases.IsValidIndex(MyTeam->GetTeamNum()))
+				if (MyTeam)
 				{
 					BaseToView = CTFGameState->FlagBases[MyTeam->GetTeamNum()];
 				}

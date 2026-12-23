@@ -14,10 +14,10 @@
 
 void AUTLobbyMatchInfo::EndPlay(const EEndPlayReason::Type EndPlayReason)
 {
-	// Kill any associated instance beacon (DestroyBeacon also tears down its net driver)
+	// Kill any associated instance beacon
 	if (InstanceBeacon)
 	{
-		InstanceBeacon->DestroyBeacon();
+		InstanceBeacon->Destroy();
 		InstanceBeacon = NULL;
 	}
 
@@ -123,9 +123,9 @@ TArray<int32> AUTLobbyMatchInfo::GetTeamSizes() const
 
 		for (int32 i = 0; i < Players.Num(); i++)
 		{
-			if (Players[i].IsValid() && Players[i]->DesiredTeamNum >= 0 && Players[i]->DesiredTeamNum < 255)
+			if (Players[i]->DesiredTeamNum >= 0 && Players[i]->DesiredTeamNum < 255)
 			{
-				TeamSizes.SetNumZeroed(FMath::Max<int32>(TeamSizes.Num(), Players[i]->DesiredTeamNum + 1));
+				TeamSizes.SetNumZeroed(FMath::Max<int32>(TeamSizes.Num(), Players[i]->DesiredTeamNum));
 				TeamSizes[Players[i]->DesiredTeamNum]++;
 			}
 		}
@@ -438,7 +438,7 @@ void AUTLobbyMatchInfo::SetRedirects()
 {
 	// Copy any required redirects in to match info.  The UI will pickup on the replication and pull them.
 	AUTBaseGameMode* BaseGame = GetWorld()->GetAuthGameMode<AUTBaseGameMode>();
-	if (BaseGame != NULL && CurrentRuleset.IsValid())
+	if (BaseGame != NULL)
 	{
 		Redirects.Empty();
 		for (int32 i = 0; i < CurrentRuleset->Data.RequiredPackages.Num(); i++)
@@ -494,7 +494,7 @@ void AUTLobbyMatchInfo::AssignTeams()
 	{
 		for (int32 i = 0 ; i < Players.Num(); i++)
 		{
-			if (Players[i].IsValid() && !Players[i]->IsSpectator())
+			if (!Players[i]->IsSpectator())
 			{
 				if (CurrentRuleset->Data.bTeamGame)
 				{
@@ -518,7 +518,7 @@ void AUTLobbyMatchInfo::SetRules(TWeakObjectPtr<AUTReplicatedGameRuleset> NewRul
 	bool bOldTeamGame = CurrentRuleset.IsValid() ? CurrentRuleset->Data.bTeamGame : false;
 	CurrentRuleset = NewRuleset;
 
-	if (CurrentRuleset.IsValid() && bOldTeamGame != CurrentRuleset->Data.bTeamGame)
+	if (bOldTeamGame != CurrentRuleset->Data.bTeamGame)
 	{
 		AssignTeams();
 	}

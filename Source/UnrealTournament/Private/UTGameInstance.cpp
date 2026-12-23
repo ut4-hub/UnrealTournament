@@ -776,11 +776,7 @@ bool UUTGameInstance::ClientTravelToSession(int32 ControllerId, FName InSessionN
 					{
 						bRanked = PartyGameState->IsMatchRanked();
 						URL += TEXT("?PartySize=") + FString::FromInt(PartyGameState->GetPartySize());
-						TSharedPtr<const FUniqueNetId> PartyLeaderId = PartyGameState->GetPartyLeader();
-						if (PartyLeaderId.IsValid())
-						{
-							URL += TEXT("?PartyLeader=") + PartyLeaderId->ToString();
-						}
+						URL += TEXT("?PartyLeader=") + PartyGameState->GetPartyLeader()->ToString();
 					}
 					//Parties->NotifyPreClientTravel();
 				}
@@ -793,9 +789,7 @@ bool UUTGameInstance::ClientTravelToSession(int32 ControllerId, FName InSessionN
 					if (LP)
 					{
 						LP->LastRankedMatchSessionId = Session->SessionInfo->GetSessionId().ToString();
-						IOnlineIdentityPtr IdentityInt = Online::GetIdentityInterface();
-						TSharedPtr<const FUniqueNetId> LocalId = IdentityInt.IsValid() ? IdentityInt->GetUniquePlayerId(LP->GetControllerId()) : nullptr;
-						LP->LastRankedMatchPlayerId = LocalId.IsValid() ? LocalId->ToString() : FString();
+						LP->LastRankedMatchPlayerId = Online::GetIdentityInterface()->GetUniquePlayerId(LP->GetControllerId())->ToString();
 						LP->LastRankedMatchTimeString = FDateTime::Now().ToString();
 						LP->SaveConfig();
 					}

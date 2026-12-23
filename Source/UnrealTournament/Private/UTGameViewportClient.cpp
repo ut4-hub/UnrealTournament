@@ -1107,14 +1107,7 @@ void UUTGameViewportClient::HttpRequestComplete(FHttpRequestPtr HttpRequest, FHt
 						{
 							FCoreDelegates::MountPak.Execute(FullFilePath, 0);
 							UTEngine->MountedDownloadedContentChecksums.Add(BaseFilename, ActualMD5);
-							if (!UTEngine->AddAssetRegistry(BaseFilename))
-							{
-								// itpick (ut4-install #32): downloaded map paks have no AssetRegistry
-								// sidecar; register the just-mounted content by scanning the map roots.
-								// Non-forced scan = only the new pak's packages are read, so this stays
-								// cheap even when the "Download All Maps" batch mounts one pak at a time.
-								UTEngine->ScanMountedMapPaths();
-							}
+							UTEngine->AddAssetRegistry(BaseFilename);
 						}
 					}
 					else

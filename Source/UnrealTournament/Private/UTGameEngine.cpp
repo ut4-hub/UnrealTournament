@@ -6,7 +6,6 @@
 #include "UTAnalytics.h"
 #include "Runtime/Core/Public/Features/IModularFeatures.h"
 #include "AssetRegistry/AssetRegistryModule.h"
-#include "AssetRegistry/AssetRegistryState.h"
 #include "UTLevelSummary.h"
 #include "Engine/Console.h"
 #include "Runtime/Launch/Resources/Version.h"
@@ -20,7 +19,6 @@
 #include "UTBotCharacter.h"
 #include "UTEpicDefaultRulesets.h"
 #include "UserActivityTracking.h"
-#include "UTLogUploader.h"
 
 #include "Online/UTPlaylistManager.h"
 #if !UE_SERVER
@@ -44,7 +42,7 @@ static void MipBiasClamp()
 	if (MipBiasVar != NULL)
 	{
 		TConsoleVariableData<float>* FloatVar = MipBiasVar->AsVariableFloat();
-		if (FloatVar != NULL && FloatVar->GetValueOnGameThread() > 1.0f)
+		if (FloatVar->GetValueOnGameThread() > 1.0f)
 		{
 			MipBiasVar->ClearFlags(ECVF_SetByConsole);
 			MipBiasVar->Set(1.0f);
@@ -82,7 +80,6 @@ UUTGameEngine::UUTGameEngine(const FObjectInitializer& ObjectInitializer)
 	DefaultLevelScreenshot = DefaultLevelScreenshotObj.Object;
 
 	bFirstRun = true;
-	bPreviousSessionCrashed = false;
 	bAllowClientNetProfile = false;
 	ReadEULACaption = NSLOCTEXT("UTGameEngine", "ReadEULACaption", "READ ME FIRST");
 	ReadEULAText = NSLOCTEXT("UTGameEngine", "ReadEULAText", "EULA TEXT");
@@ -155,22 +152,12 @@ void UUTGameEngine::Init(IEngineLoop* InEngineLoop)
 	// HACK: UGameUserSettings::ApplyNonResolutionSettings() isn't virtual so we need to force our settings to be applied...
 	GetGameUserSettings()->ApplySettings(true);
 
-	// Crash detection via a running.lock sentinel: created here, removed again in PreExit()
-	// on a clean shutdown.  Must run after settings are loaded (auto-report is opt-in).
-	if (!IsRunningDedicatedServer())
-	{
-		InitCrashReporting();
-	}
-
 	UE_LOG(UT, Log, TEXT("Running %d processors (%d logical cores)"), FPlatformMisc::NumberOfCores(), FPlatformMisc::NumberOfCoresIncludingHyperthreads());
 	if (FPlatformMisc::NumberOfCoresIncludingHyperthreads() < ParallelRendererProcessorRequirement)
 	{
 		UE_LOG(UT, Log, TEXT("Enabling r.RHICmdBypass due to not having %d logical cores"), ParallelRendererProcessorRequirement);
 		IConsoleVariable* BypassVar = IConsoleManager::Get().FindConsoleVariable(TEXT("r.RHICmdBypass"));
-		if (BypassVar)
-		{
-			BypassVar->Set(1);
-		}
+		BypassVar->Set(1);
 	}
 
 	FParse::Value(FCommandLine::Get(), TEXT("ClientProcID="), OwningProcessID);
@@ -199,96 +186,14 @@ void UUTGameEngine::Init(IEngineLoop* InEngineLoop)
 
 void UUTGameEngine::PreExit()
 {
-	// Clean shutdown: remove the crash-detection sentinel so the next launch doesn't
-	// treat this session as crashed.
-	if (!IsRunningDedicatedServer())
-	{
-		IFileManager::Get().Delete(*GetRunningLockFilePath(), false, false, true);
-	}
 
 	if (FUTAnalytics::IsAvailable())
-	{
+	{	
 		FUTAnalytics::FireEvent_ApplicationStop();
 	}
 
 	Super::PreExit();
 	FUTAnalytics::Shutdown();
-}
-
-FString UUTGameEngine::GetRunningLockFilePath()
-{
-	return FPaths::ProjectSavedDir() / TEXT("running.lock");
-}
-
-void UUTGameEngine::InitCrashReporting()
-{
-	const FString LockFilePath = GetRunningLockFilePath();
-
-	// If the lock file survived from a previous run, that session never reached its
-	// clean-shutdown path in PreExit() -- treat it as a crash.
-	bPreviousSessionCrashed = IFileManager::Get().FileExists(*LockFilePath);
-
-	// (Re)create the sentinel for this session.
-	FArchive* LockWriter = IFileManager::Get().CreateFileWriter(*LockFilePath);
-	if (LockWriter != nullptr)
-	{
-		const FString Contents = FString::Printf(TEXT("%s pid=%u\n"), *FDateTime::UtcNow().ToString(), FPlatformProcess::GetCurrentProcessId());
-		FTCHARToUTF8 Utf8(*Contents);
-		LockWriter->Serialize((void*)Utf8.Get(), Utf8.Length());
-		LockWriter->Close();
-		delete LockWriter;
-	}
-	else
-	{
-		// Not fatal -- we just can't detect a crash of this session.
-		UE_LOG(UT, Warning, TEXT("CrashReport: could not create %s; crash detection disabled for this session"), *LockFilePath);
-	}
-
-	if (bPreviousSessionCrashed)
-	{
-		UE_LOG(UT, Log, TEXT("CrashReport: previous session did not shut down cleanly"));
-		AutoReportPreviousSessionCrash();
-	}
-}
-
-void UUTGameEngine::AutoReportPreviousSessionCrash()
-{
-	// Strictly opt-in (asked once on the main menu, changeable in System Settings).
-	UUTGameUserSettings* Settings = Cast<UUTGameUserSettings>(GetGameUserSettings());
-	if (Settings == nullptr || !Settings->GetAutoReportCrashes())
-	{
-		return;
-	}
-
-	// The engine rotated the crashed session's log to <ProjectName>-backup-<timestamp>.log
-	// before we got here; that backup -- NOT the fresh live log -- is what we want.
-	FString PreviousLogPath;
-	if (!FUTLogUploader::FindPreviousSessionLogFile(PreviousLogPath))
-	{
-		UE_LOG(UT, Warning, TEXT("CrashReport: no previous-session log backup found to upload"));
-		return;
-	}
-
-	// Fire-and-forget: the upload is async (never blocks startup), the HTTP manager keeps the
-	// request alive, and failures are only logged.  Anonymous: no player field.
-	UE_LOG(UT, Log, TEXT("CrashReport: auto-uploading previous session log %s"), *PreviousLogPath);
-	FHttpRequestPtr Request = FUTLogUploader::StartUpload(PreviousLogPath, FString(), TEXT("auto: crash"),
-		FUTLogUploadCompleteDelegate::CreateLambda([](bool bSucceeded, const FString& ReportId, int32 ResponseCode)
-		{
-			if (bSucceeded)
-			{
-				UE_LOG(UT, Log, TEXT("CrashReport: crash log uploaded, report id %s"), *ReportId);
-			}
-			else
-			{
-				UE_LOG(UT, Warning, TEXT("CrashReport: crash log upload failed (response code %d)"), ResponseCode);
-			}
-		}));
-
-	if (!Request.IsValid())
-	{
-		UE_LOG(UT, Warning, TEXT("CrashReport: failed to start crash log upload"));
-	}
 }
 
 // @TODO FIXMESTEVE - we want open to be relative like it used to be
@@ -738,7 +643,7 @@ bool UUTGameEngine::CheckVersionOfPakFile(const FString& PakFilename) const
 	return bValidPak;
 }
 
-bool UUTGameEngine::AddAssetRegistry(const FString& PakFilename)
+void UUTGameEngine::AddAssetRegistry(const FString& PakFilename)
 {
 	FAssetRegistryModule& AssetRegistryModule = FModuleManager::LoadModuleChecked<FAssetRegistryModule>("AssetRegistry");
 
@@ -753,78 +658,11 @@ bool UUTGameEngine::AddAssetRegistry(const FString& PakFilename)
 			// serialize the data with the memory reader (will convert FStrings to FNames, etc)
 			AssetRegistryModule.Get().Serialize(SerializedAssetData);
 			UE_LOG(UT, Log, TEXT("%s merged into the asset registry"), *AssetRegistryName);
-			return true;
 		}
 		else
 		{
-			// itpick (ut4-install #32): downloaded map paks ship no sidecar; caller registers the
-			// mounted content via ScanMountedMapPaths() instead, so this is expected -- not an error.
-			UE_LOG(UT, Log, TEXT("%s could not be found; mounted content will be registered by scanning"), *AssetRegistryName);
+			UE_LOG(UT, Warning, TEXT("%s could not be found"), *AssetRegistryName);
 		}
-	}
-	return false;
-}
-
-void UUTGameEngine::ScanMountedMapPaths()
-{
-	// itpick (ut4-install #32): downloaded map paks (installer -> Content/Paks, "Download All Maps" /
-	// hub redirects -> Saved/Paks/DownloadedPaks) contain only the cooked map packages -- no
-	// <Map>-AssetRegistry.bin sidecar, loose or in-pak. Mounting alone never adds their assets to the
-	// AssetRegistry, so the maps stayed invisible in every map list. Register them by synchronously
-	// scanning the map roots; the scan reads the cooked package headers of mounted content.
-	// NOT a force-rescan: stock maps are already registered from the cooked AssetRegistry.bin WITH
-	// their rich UTLevelSummary tags (screenshot/title/WIP); a forced rescan would overwrite those
-	// with bare on-disk entries and re-read every map. A non-forced scan only reads packages not yet
-	// known to the registry -- i.e. just the newly mounted paks -- so repeat calls are cheap.
-	FAssetRegistryModule& AssetRegistryModule = FModuleManager::LoadModuleChecked<FAssetRegistryModule>("AssetRegistry");
-	IAssetRegistry& AssetRegistry = AssetRegistryModule.Get();
-	TArray<FString> MapScanPaths;
-	MapScanPaths.Add(TEXT("/Game/RestrictedAssets/Maps/"));
-	MapScanPaths.Add(TEXT("/Game/Maps/"));
-	AssetRegistry.ScanPathsSynchronous(MapScanPaths, /*bForceRescan=*/false);
-
-	// itpick (ut4-install #35): the scan above registers the downloaded maps, but it can NEVER
-	// recover their UTLevelSummary tags: scanning a COOKED package always yields an entry with an
-	// empty tag map (FPackageReader::ReadAssetRegistryDataFromCookedPackage() -- the tags only
-	// exist in the cooked AssetRegistry.bin, which downloaded paks don't ship). Stock maps got
-	// their Title/Author/Description/ScreenshotReference/OptimalPlayerCount tags from the shipped
-	// AssetRegistry.bin, so only the downloaded maps showed with no title/preview in the map lists.
-	// Backfill: any map entry with no Title tag is a bare downloaded-map entry; load just its
-	// LevelSummary export (linker-level -- does not load the map) and generate the same tags the
-	// cooker would have (UObject::GetAssetRegistryTags() on the summary reads its
-	// AssetRegistrySearchable properties, exactly what the editor save hook does), then
-	// AppendState() updates the existing bare entries in place. Stock maps all carry a Title tag
-	// and are skipped, so their cooked registry entries are never touched.
-	static const FName NAME_LevelSummaryTitleTag(TEXT("Title"));
-	FARFilter MapFilter;
-	MapFilter.ClassPaths.Add(UWorld::StaticClass()->GetClassPathName());
-	MapFilter.PackagePaths.Add(FName(TEXT("/Game/RestrictedAssets/Maps")));
-	MapFilter.PackagePaths.Add(FName(TEXT("/Game/Maps")));
-	MapFilter.bRecursivePaths = true;
-	MapFilter.bIncludeOnlyOnDiskAssets = true;
-	TArray<FAssetData> MapAssets;
-	AssetRegistry.GetAssets(MapFilter, MapAssets);
-
-	FAssetRegistryState EnrichedState;
-	int32 NumEnriched = 0;
-	for (const FAssetData& Asset : MapAssets)
-	{
-		if (!Asset.TagsAndValues.FindTag(NAME_LevelSummaryTitleTag).IsSet())
-		{
-			UUTLevelSummary* Summary = LoadLevelSummaryFromPackage(Asset.PackageName.ToString());
-			if (Summary != NULL)
-			{
-				FAssetData* Enriched = new FAssetData(Asset);
-				Summary->GetAssetRegistryTags(*Enriched); // fills Enriched->TagsAndValues from the summary's AssetRegistrySearchable properties
-				EnrichedState.AddAssetData(Enriched); // state takes ownership
-				NumEnriched++;
-			}
-		}
-	}
-	if (NumEnriched > 0)
-	{
-		AssetRegistry.AppendState(EnrichedState); // EAppendMode::Append: updates the existing bare entries in place
-		UE_LOG(UT, Log, TEXT("Backfilled LevelSummary tags for %d downloaded map(s)"), NumEnriched);
 	}
 }
 
@@ -919,9 +757,6 @@ void UUTGameEngine::IndexExpansionContent()
 		
 		// Search for pak files that were downloaded through redirects
 		const bool bAltPaks = FParse::Param(FCommandLine::Get(), TEXT("altpaks"));
-		// itpick (ut4-install #32): set when any mounted pak has no AssetRegistry sidecar; we then do
-		// ONE ScanMountedMapPaths() after all the loops below instead of a rescan per pak (~40 map paks)
-		bool bAnyPakWithoutSidecar = false;
 		TArray<FString>	FoundPaks;
 		FPakFileSearchVisitor PakVisitor(FoundPaks);
 		IPlatformFile& PlatformFile = FPlatformFileManager::Get().GetPlatformFile();
@@ -957,7 +792,7 @@ void UUTGameEngine::IndexExpansionContent()
 					MountedDownloadedContentChecksums.Add(PakFilename, MD5);
 				}
 
-				bAnyPakWithoutSidecar |= !AddAssetRegistry(PakFilename);
+				AddAssetRegistry(PakFilename);
 			}
 			else
 			{
@@ -997,7 +832,7 @@ void UUTGameEngine::IndexExpansionContent()
 					LocalContentChecksums.Add(PakFilename, MD5);
 				}
 
-				bAnyPakWithoutSidecar |= !AddAssetRegistry(PakFilename);
+				AddAssetRegistry(PakFilename);
 			}
 			else
 			{
@@ -1041,7 +876,7 @@ void UUTGameEngine::IndexExpansionContent()
 							MountedDownloadedContentChecksums.Add(PakFilename, MD5);
 						}
 					}
-					bAnyPakWithoutSidecar |= !AddAssetRegistry(PakFilename);
+					AddAssetRegistry(PakFilename);
 				}
 				else
 				{
@@ -1064,15 +899,8 @@ void UUTGameEngine::IndexExpansionContent()
 				}
 			}
 		}
-
-		// itpick (ut4-install #32): every mounted pak without an AssetRegistry sidecar (all downloaded
-		// map paks) is registered here with a single scan of the map roots, after all paks are mounted
-		if (bAnyPakWithoutSidecar)
-		{
-			ScanMountedMapPaths();
-		}
 	}
-
+	
 	double IndexExpansionContentDuration = FPlatformTime::Seconds() - IndexExpansionContentStartTime;
 	UE_LOG(LogInit, Display, TEXT("IndexExpansionContent took %f seconds"), IndexExpansionContentDuration);
 }
@@ -1201,6 +1029,7 @@ void UUTGameEngine::PromptForEULAAcceptance()
 
 UUTLevelSummary* UUTGameEngine::LoadLevelSummary(const FString& MapName)
 {
+	UUTLevelSummary* Summary = NULL;
 	FString MapFullName;
 	// querying the asset registry and iterating its results is actually faster than SearchForPackageOnDisk() assuming the registry has been initialized already
 	TArray<FAssetData> AssetList;
@@ -1215,16 +1044,6 @@ UUTLevelSummary* UUTGameEngine::LoadLevelSummary(const FString& MapName)
 		}
 	}
 	if (MapFullName.Len() > 0 || FPackageName::SearchForPackageOnDisk(MapName + FPackageName::GetMapPackageExtension(), &MapFullName))
-	{
-		return LoadLevelSummaryFromPackage(MapFullName);
-	}
-	return NULL;
-}
-
-UUTLevelSummary* UUTGameEngine::LoadLevelSummaryFromPackage(const FString& MapPackageName)
-{
-	UUTLevelSummary* Summary = NULL;
-	const FString& MapFullName = MapPackageName;
 	{
 		static FName NAME_LevelSummary(TEXT("LevelSummary"));
 

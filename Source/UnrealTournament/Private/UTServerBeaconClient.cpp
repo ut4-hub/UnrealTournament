@@ -97,7 +97,7 @@ void AUTServerBeaconClient::ServerRequestInfo_Implementation()
 	AUTGameMode* GameMode = GetWorld()->GetAuthGameMode<AUTGameMode>();
 	if (GameMode)
 	{
-		ServerInfo.CurrentGameMode = GameMode->GetClass()->GetPathName();
+		ServerInfo.CurrentGameMode = GameMode->StaticClass()->GetPathName();
 		ServerInfo.ServerRules = TEXT("");
 		GameMode->BuildServerResponseRules(ServerInfo.ServerRules);	
 	}
@@ -199,7 +199,7 @@ void AUTServerBeaconClient::ServerRequestNextInstancePlayer_Implementation(int32
 
 void AUTServerBeaconClient::ClientReceiveInstancePlayer_Implementation(int32 InstanceIndex, int32 InInstancePlayersCount, const FMatchPlayerListStruct& inPlayerInfo)
 {
-	if (InstanceIndex >=0 && InstanceIndex < Instances.Num())
+	if (InstanceIndex >=0 && InstanceIndex <= Instances.Num())
 	{
 		TSharedPtr<FServerInstanceData> Instance = Instances[InstanceIndex];
 		if (Instance.IsValid())

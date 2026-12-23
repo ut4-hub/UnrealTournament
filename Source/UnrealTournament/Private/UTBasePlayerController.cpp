@@ -21,8 +21,6 @@
 #include "PartyContext.h"
 #include "SUTQuickChatWindow.h"
 #include "UTVoiceChatFeature.h"
-#include "Framework/Application/SlateApplication.h"
-#include "Widgets/SViewport.h"
 
 AUTBasePlayerController::AUTBasePlayerController(const FObjectInitializer& ObjectInitializer)
 : Super(ObjectInitializer)
@@ -659,15 +657,11 @@ void AUTBasePlayerController::OnFindSessionsComplete(bool bWasSuccessful)
 
 void AUTBasePlayerController::OnPingBeaconResult(AUTServerBeaconClient* Sender, FServerBeaconInfo ServerInfo)
 {
-	if (PingBeacon != nullptr)
-	{
-		// DestroyBeacon() tears down the beacon's net driver as well; a bare Destroy() leaks it
-		PingBeacon->DestroyBeacon();
-		PingBeacon = nullptr;
-	}
+	PingBeacon->Destroy();
+	PingBeacon = nullptr;
 
 	UUTLocalPlayer* LP = Cast<UUTLocalPlayer>(Player);
-	if (LP && GUIDSessionSearchSettings.IsValid() && GUIDSessionSearchSettings->SearchResults.Num() > 0)
+	if (LP)
 	{
 		LP->JoinSession(GUIDSessionSearchSettings->SearchResults[0], GUIDJoinWantsToSpectate, GUIDJoinDesiredTeam);
 	}
@@ -676,8 +670,7 @@ void AUTBasePlayerController::OnPingBeaconFailure(AUTServerBeaconClient* Sender)
 {
 	if (PingBeacon != nullptr)
 	{
-		// DestroyBeacon() tears down the beacon's net driver as well; a bare Destroy() leaks it
-		PingBeacon->DestroyBeacon();
+		PingBeacon->Destroy();
 		PingBeacon = nullptr;
 	}
 
@@ -1092,34 +1085,6 @@ void AUTBasePlayerController::UpdateInputMode(bool bForce)
 		}
 
 		bShowMouseCursor = (InputMode == EInputMode::EIM_GameAndUI || InputMode == EInputMode::EIM_UIOnly);
-
-		// PORTFIX (mouse-look, capture watchdog): in-match GameOnly mode must hold permanent Slate mouse
-		// capture on the game viewport. Transient Slate states can drop it WITHOUT any input-mode change on
-		// our side -- a dialog open/close race that applies NoCapture last, or an app deactivate/reactivate
-		// (alt-tab / Cmd-tab / Space switch) which clears capture that nothing ever re-requests. The result
-		// is the known "menu mouse fine, in-game mouse-look dead" state (mouse deltas need capture; key
-		// events don't). While actively playing with no menus open, the app active, and the console closed,
-		// if the viewport has lost capture, re-assert GameOnly (focus + capture + high-precision mouse).
-		// This is self-limiting: once capture is granted the condition is false, so it cannot fight real UI
-		// (menus/dialogs run in UIOnly, where this block is skipped).
-		if (InputMode == EInputMode::EIM_GameOnly && GetPawn() != nullptr && GetWorld() != nullptr &&
-			FSlateApplication::IsInitialized() && FSlateApplication::Get().IsActive())
-		{
-			UGameViewportClient* GVC = GetWorld()->GetGameViewport();
-			const bool bConsoleOpen = (GVC != nullptr && GVC->ViewportConsole != nullptr && GVC->ViewportConsole->ConsoleState != NAME_None);
-			TSharedPtr<SViewport> GameViewportWidget = (GVC != nullptr) ? GVC->GetGameViewportWidget() : nullptr;
-			if (!bConsoleOpen && GameViewportWidget.IsValid() && !GameViewportWidget->HasMouseCapture())
-			{
-				Super::SetInputMode(FInputModeGameOnly());
-				static double LastCaptureFixTime = -100.0;
-				const double Now = GetWorld()->GetTimeSeconds();
-				if (Now - LastCaptureFixTime > 5.0)
-				{
-					LastCaptureFixTime = Now;
-					UE_LOG(UT, Log, TEXT("PORTFIX capture watchdog: game viewport lost mouse capture while in GameOnly mode; re-asserting capture"));
-				}
-			}
-		}
 	}
 }
 #endif

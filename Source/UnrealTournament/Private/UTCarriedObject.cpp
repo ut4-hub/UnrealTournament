@@ -322,10 +322,7 @@ void AUTCarriedObject::ChangeState(FName NewCarriedObjectState)
 	{
 		ObjectState = NewCarriedObjectState;
 		OnObjectStateChanged();
-		if (HomeBase != NULL)
-		{
-			HomeBase->ObjectStateWasChanged(ObjectState);
-		}
+		HomeBase->ObjectStateWasChanged(ObjectState);
 	}
 }
 
@@ -434,10 +431,7 @@ void AUTCarriedObject::SetHolder(AUTCharacter* NewHolder)
 	ChangeState(CarriedObjectState::Held);
 	
 	// Tell the base it's been picked up
-	if (HomeBase != NULL)
-	{
-		HomeBase->ObjectWasPickedUp(NewHolder, bWasHome);
-	}
+	HomeBase->ObjectWasPickedUp(NewHolder, bWasHome);
 
 	HoldingPawn = NewHolder;
 	HoldingPawn->UTCharacterMovement->bForceTeamCollision = false;
@@ -897,10 +891,7 @@ void AUTCarriedObject::SendHome()
 	}
 	ClearGhostFlags();
 	ChangeState(CarriedObjectState::Home);
-	if (HomeBase != NULL)
-	{
-		HomeBase->ObjectReturnedHome(LastHoldingPawn);
-	}
+	HomeBase->ObjectReturnedHome(LastHoldingPawn);
 	MoveToHome();
 }
 

@@ -871,33 +871,6 @@ TSharedRef<SWidget> SUTSystemSettingsDialog::BuildGeneralTab()
 			[
 				SNew(STextBlock)
 				.TextStyle(SUWindowsStyle::Get(), "UT.Common.NormalText")
-				.Text(NSLOCTEXT("SUTSystemSettingsDialog", "AutoReportCrashes", "Automatically send crash logs anonymously"))
-				.ToolTip(SUTUtils::CreateTooltip(NSLOCTEXT("SUTSystemSettingsDialog", "AutoReportCrashes_Tooltip", "If the game did not shut down cleanly, upload the previous session's game log anonymously on the next launch to help track down crashes.")))
-			]
-		]
-		+ SHorizontalBox::Slot()
-		.AutoWidth()
-		.VAlign(VAlign_Center)
-		[
-			SAssignNew(AutoReportCrashesCheckbox, SCheckBox)
-			.Style(SUWindowsStyle::Get(), "UT.Common.CheckBox")
-			.IsChecked(UserSettings->GetAutoReportCrashes() ? ECheckBoxState::Checked : ECheckBoxState::Unchecked)
-		]
-	]
-	+ SVerticalBox::Slot()
-	.AutoHeight()
-	.Padding(FMargin(10.0f, 5.0f, 10.0f, 5.0f))
-	[
-		SNew(SHorizontalBox)
-		+ SHorizontalBox::Slot()
-		.AutoWidth()
-		.VAlign(VAlign_Center)
-		[
-			SNew(SBox)
-			.WidthOverride(650)
-			[
-				SNew(STextBlock)
-				.TextStyle(SUWindowsStyle::Get(), "UT.Common.NormalText")
 				.Text(NSLOCTEXT("SUTSystemSettingsDialog", "ComFilter", "Communication Filter"))
 				.ToolTip(SUTUtils::CreateTooltip(NSLOCTEXT("SUTSystemSettingsDialog", "ComFilter_Tooltip", "Select what types of commuications you wish to allow.")))
 			]
@@ -982,18 +955,7 @@ TSharedRef<SWidget> SUTSystemSettingsDialog::BuildGraphicsTab()
 			+ AddConsoleVarSliderWidget(MakeShareable(new SSlateConsoleVarDelegate(TEXT("r.Shadow.MaxResolution"), FVector2D(512.0f, 1024.0f))), NSLOCTEXT("SUTSystemSettingsDialog", "ShadowRes", "Shadow Texture Resolution"))
 			+ AddConsoleVarCheckboxWidget(MakeShareable(new SSlateConsoleVarDelegate(TEXT("r.DistanceFieldShadowing"))), NSLOCTEXT("SUTSystemSettingsDialog", "DistanceFieldShadow", "Distance Field Shadows"))
 			+ AddConsoleVarCheckboxWidget(MakeShareable(new SSlateConsoleVarDelegate(TEXT("r.DistanceFieldAO"))), NSLOCTEXT("SUTSystemSettingsDialog", "DistanceFieldAO", "Distance Field Ambient Occlusion"))
-			// ut4-install#33: removed. r.SimpleForwardShading was a UE4 CVar that no longer exists in
-			// UE5.8 (FindConsoleVariable returns null - see the SSlateConsoleVarDelegate comment in the
-			// header), so this checkbox was already permanently inert on every platform, not just Linux.
-			// The real UE5 equivalent, r.ForwardShading, is ECVF_ReadOnly (RenderUtils.cpp) - it's a
-			// cook-time/project-setting choice (Project Settings -> Rendering -> Forward Shading), not
-			// something a packaged game can flip from a live settings menu on any platform. Wiring this
-			// checkbox to r.ForwardShading would just trade "silently does nothing" for "logs a
-			// read-only warning and does nothing" - still not a working in-game toggle. If a real
-			// forward-shading Linux build is wanted, set r.ForwardShading=1 under
-			// [/Script/Engine.RendererSettings] in DefaultEngine.ini and recook (verify first: forward
-			// shading doesn't support DBuffer decals, and this project has r.DBuffer=True + several
-			// deferred-tuned settings that would need re-checking on Vulkan).
+			+ AddConsoleVarCheckboxWidget(MakeShareable(new SSlateConsoleVarDelegate(TEXT("r.SimpleForwardShading"))), NSLOCTEXT("SUTSystemSettingsDialog", "SimpleShading", "Simple Forward Shading"))
 		];
 	TSharedRef<SBox> EffectsAdvanced = SNew(SBox)
 		[
@@ -1503,10 +1465,6 @@ FReply SUTSystemSettingsDialog::OKClick()
 	int32 Y=FCString::Atoi(CmdTemp);
 	UserSettings->SetVSyncEnabled(VSync->IsChecked());
 	UserSettings->SetKeyboardLightingEnabled(KeyboardLightingCheckbox->IsChecked());
-	if (AutoReportCrashesCheckbox.IsValid())
-	{
-		UserSettings->SetAutoReportCrashes(AutoReportCrashesCheckbox->IsChecked());
-	}
 	UserSettings->SetScreenResolution(FIntPoint(X, Y));
 
 	// PERF-STATS: persist the FPS/ping HUD readout preference and apply it live to the
@@ -1522,11 +1480,8 @@ FReply SUTSystemSettingsDialog::OKClick()
 	UserSettings->ApplyResolutionSettings(false);
 
 	// Immediately change the vsync, UserSettings would do it, but it's in a function that we don't typically call
-	static IConsoleVariable* CVar = nullptr;
-	if (UTFindCVar(CVar, TEXT("r.VSync")))
-	{
-		CVar->Set(VSync->IsChecked(), ECVF_SetByGameSetting);
-	}
+	static auto CVar = IConsoleManager::Get().FindConsoleVariable(TEXT("r.VSync"));
+	CVar->Set(VSync->IsChecked(), ECVF_SetByGameSetting);
 
 	UUTGameEngine* UTEngine = Cast<UUTGameEngine>(GEngine);
 	if (UTEngine == NULL) // PIE

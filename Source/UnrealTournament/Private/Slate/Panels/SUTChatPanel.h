@@ -57,9 +57,6 @@ protected:
 
 	int32 LastChatCount;
 
-	// Throttles the (allocation-heavy) per-frame user list rebuild in Tick()
-	double LastUserListRefreshTime = 0.0;
-
 	virtual void BuildNonChatPanel();
 	virtual void TickNonChatPanel(float DeltaTime);
 

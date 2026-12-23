@@ -1140,10 +1140,7 @@ bool AUTFlagRunGame::CompleteRallyRequest(AController* C)
 			}
 			if (RallySpot == nullptr)
 			{
-				if (UTCharacter->UTCharacterMovement && UTCharacter->UTCharacterMovement->UpdatedComponent)
-				{
-					UTCharacter->UTCharacterMovement->UpdatedComponent->UpdatePhysicsVolume(true);
-				}
+				UTCharacter->UTCharacterMovement->UpdatedComponent->UpdatePhysicsVolume(true);
 				RallySpot = UTCharacter->UTCharacterMovement ? UTCharacter->UTCharacterMovement->GetPhysicsVolume() : nullptr;
 				if ((RallySpot == nullptr) || (RallySpot == GetWorld()->GetDefaultPhysicsVolume()))
 				{
@@ -2030,12 +2027,9 @@ void AUTFlagRunGame::HandleExitingIntermission()
 	}
 
 	// Send all flags home..
-	if (BlitzGameState != nullptr)
-	{
-		BlitzGameState->ResetFlags();
-		BlitzGameState->bIsAtIntermission = false;
-		BlitzGameState->SetTimeLimit(TimeLimit);		// Reset the GameClock for the second time.
-	}
+	BlitzGameState->ResetFlags();
+	BlitzGameState->bIsAtIntermission = false;
+	BlitzGameState->SetTimeLimit(TimeLimit);		// Reset the GameClock for the second time.
 	SetMatchState(MatchState::InProgress);
 
 	UTGameState->ClearLineUp();
@@ -2236,7 +2230,7 @@ void AUTFlagRunGame::InitRound()
 		FTimerHandle TempHandle;
 		GetWorldTimerManager().SetTimer(TempHandle, this, &AUTFlagRunGame::FlagCountDown, 1.f*GetActorTimeDilation(), false);
 		FTimerHandle RampHandle;
-		if (BlitzGameState && RampUpMusic.Num() > 0 && RampUpTime.IsValidIndex(BlitzGameState->CTFRound % RampUpMusic.Num()))
+		if (BlitzGameState)
 		{
 			BlitzGameState->RampStartTime = FMath::Max(int32(RampUpTime[BlitzGameState->CTFRound % RampUpMusic.Num()] + 0.5f), 1);
 			GetWorldTimerManager().SetTimer(RampHandle, this, &AUTFlagRunGame::PlayRampUpMusic, FlagPickupDelay - RampUpTime[BlitzGameState->CTFRound % RampUpMusic.Num()], false);
@@ -2252,10 +2246,7 @@ void AUTFlagRunGame::InitRound()
 		AUTPlayerState* PS = Cast<AUTPlayerState>(UTGameState->PlayerArray[i]);
 		InitPlayerForRound(PS);
 	}
-	if (BlitzGameState)
-	{
-		BlitzGameState->SetTimeLimit(TimeLimit);
-	}
+	BlitzGameState->SetTimeLimit(TimeLimit);
 
 	// re-initialize all AI squads, in case objectives have changed sides
 	for (AUTTeamInfo* Team : Teams)
@@ -2266,10 +2257,6 @@ void AUTFlagRunGame::InitRound()
 
 void AUTFlagRunGame::PlayRampUpMusic()
 {
-	if (BlitzGameState == nullptr || RampUpMusic.Num() == 0)
-	{
-		return;
-	}
 	for (FConstPlayerControllerIterator Iterator = GetWorld()->GetPlayerControllerIterator(); Iterator; ++Iterator)
 	{
 		AUTPlayerController* PC = Cast<AUTPlayerController>(*Iterator);
@@ -2574,10 +2561,7 @@ void AUTFlagRunGame::EndGame(AUTPlayerState* Winner, FName Reason)
 	Super::EndGame(Winner, Reason);
 
 	// Send all of the flags home...
-	if (BlitzGameState != nullptr)
-	{
-		BlitzGameState->ResetFlags();
-	}
+	BlitzGameState->ResetFlags();
 }
 
 void AUTFlagRunGame::SetEndGameFocus(AUTPlayerState* Winner)

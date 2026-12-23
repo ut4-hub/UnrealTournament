@@ -41,9 +41,6 @@ UUTGameUserSettings::UUTGameUserSettings(const class FObjectInitializer& ObjectI
 	InitialBenchmarkState = -1;
 	bBenchmarkInProgress=false;
 	BotSpeech = BSO_All;
-	// Crash reporting is strictly opt-in; the main menu asks for consent once.
-	bAutoReportCrashes = false;
-	bCrashReportConsentAsked = false;
 }
 
 bool UUTGameUserSettings::IsVersionValid()
@@ -297,26 +294,6 @@ void UUTGameUserSettings::SetHRTFEnabled(bool NewHRTFEnabled)
 		AudioDevice->SetHRTFEnabledForAll(bHRTFEnabled);
 	}
 #endif
-}
-
-bool UUTGameUserSettings::GetAutoReportCrashes() const
-{
-	return bAutoReportCrashes;
-}
-
-void UUTGameUserSettings::SetAutoReportCrashes(bool bNewAutoReportCrashes)
-{
-	bAutoReportCrashes = bNewAutoReportCrashes;
-}
-
-bool UUTGameUserSettings::GetCrashReportConsentAsked() const
-{
-	return bCrashReportConsentAsked;
-}
-
-void UUTGameUserSettings::SetCrashReportConsentAsked(bool bNewConsentAsked)
-{
-	bCrashReportConsentAsked = bNewConsentAsked;
 }
 
 bool UUTGameUserSettings::IsVoiceChatEnabled()

@@ -65,6 +65,10 @@
     {
       "Name": "OnlineSubsystemNull",
       "Enabled": true
+    },
+    {
+      "Name": "PythonScriptPlugin",
+      "Enabled": true
     }
   ]
 }

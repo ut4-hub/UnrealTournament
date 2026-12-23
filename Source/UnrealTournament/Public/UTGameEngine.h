@@ -114,10 +114,7 @@ public:
 	virtual float GetMaxTickRate(float DeltaTime, bool bAllowFrameRateSmoothing) const override;
 	virtual void UpdateRunningAverageDeltaTime(float DeltaTime, bool bAllowFrameRateSmoothing = true) override;
 	virtual void IndexExpansionContent();
-	/** merges the loose <Pak>-AssetRegistry.bin sidecar for a mounted pak into the asset registry; returns false if no sidecar exists (caller should follow up with ScanMountedMapPaths()) */
-	virtual bool AddAssetRegistry(const FString& PakFilename);
-	/** registers runtime-mounted cooked map packages that have no AssetRegistry sidecar (downloaded map paks) by scanning the map roots; non-forced, so already-registered packages are untouched (ut4-install #32) */
-	virtual void ScanMountedMapPaths();
+	virtual void AddAssetRegistry(const FString& PakFilename);
 
 	// return whether the given pak with the given checksum is among the downloaded content list
 	// can pass in empty string for checksum to match by filename only
@@ -151,8 +148,6 @@ public:
 
 	/** load the level summary out of a map package */
 	static class UUTLevelSummary* LoadLevelSummary(const FString& MapName);
-	/** as LoadLevelSummary() but takes the long package name (e.g. /Game/RestrictedAssets/Maps/DM-Foo), skipping the short-name lookup */
-	static class UUTLevelSummary* LoadLevelSummaryFromPackage(const FString& MapPackageName);
 
 	bool GetMonitorRefreshRate(int32& MonitorRefreshRate);
 
@@ -165,18 +160,6 @@ protected:
 	virtual bool ShouldShutdownWorldNetDriver() override;
 	void OnLoadingMoviePlaybackFinished();
 	void PromptForEULAAcceptance();
-
-	/** True when startup found a stale running.lock, i.e. the previous session did not shut down cleanly. */
-	bool bPreviousSessionCrashed;
-
-	/** Full path of the sentinel file used to detect unclean shutdowns (Saved/running.lock). */
-	static FString GetRunningLockFilePath();
-
-	/** Crash detection: checks for / (re)creates the running.lock sentinel; the sentinel is removed in PreExit() on clean shutdown. */
-	void InitCrashReporting();
-
-	/** If the player opted in, fire-and-forget uploads the previous (crashed) session's backup log via FUTLogUploader. */
-	void AutoReportPreviousSessionCrash();
 
 public:
 	static FText ConvertTime(FText Prefix, FText Suffix, int32 Seconds, bool bForceHours = true, bool bForceMinutes = true, bool bForceTwoDigits = true)

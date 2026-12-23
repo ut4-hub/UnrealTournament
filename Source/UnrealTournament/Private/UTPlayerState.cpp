@@ -1559,7 +1559,7 @@ void AUTPlayerState::SetCharacter(const FString& CharacterPath)
 						{
 							PS->SetCharacter(CharacterPath);
 						}
-						else if (PS.IsValid())
+						else
 						{
 							// redirectors don't work when using FindObject, handle that case
 							UObjectRedirector* Redirector = FindObject<UObjectRedirector>(NULL, *CharacterPath, true);
@@ -2007,10 +2007,9 @@ bool AUTPlayerState::HasRightsFor(UObject* Obj) const
 	}
 	else
 	{
-		IOnlineSubsystem* OnlineSub = IOnlineSubsystem::Get();
-		IOnlineEntitlementsPtr EntitlementInterface = (OnlineSub != NULL) ? OnlineSub->GetEntitlementsInterface() : IOnlineEntitlementsPtr();
+		IOnlineEntitlementsPtr EntitlementInterface = IOnlineSubsystem::Get()->GetEntitlementsInterface();
 		FUniqueEntitlementId Entitlement = GetRequiredEntitlementFromObj(Obj);
-		if (EntitlementInterface.IsValid() && !Entitlement.IsEmpty() && GetUniqueId().GetUniqueNetId().IsValid() && !EntitlementInterface->GetItemEntitlement(*GetUniqueId().GetUniqueNetId().Get(), Entitlement).IsValid())
+		if (EntitlementInterface.IsValid() && !Entitlement.IsEmpty() && !EntitlementInterface->GetItemEntitlement(*GetUniqueId().GetUniqueNetId().Get(), Entitlement).IsValid())
 		{
 			return false;
 		}
@@ -3447,11 +3446,7 @@ void AUTPlayerState::OnRepOverrideHat()
 bool AUTPlayerState::LogBanRequest(AUTPlayerState* Voter)
 {
 	AUTGameState* UTGameState = GetWorld()->GetGameState<AUTGameState>();
-	if (UTGameState == nullptr || Voter == nullptr || !Voter->GetUniqueId().GetUniqueNetId().IsValid())
-	{
-		return false;
-	}
-	if (UTGameState->bDisableVoteKick || (UTGameState->bOnlyTeamCanVoteKick && GetTeamNum() != Voter->GetTeamNum()))
+	if (UTGameState->bDisableVoteKick || (UTGameState->bOnlyTeamCanVoteKick && GetTeamNum() != Voter->GetTeamNum())) 
 	{
 		return false;
 	}
@@ -3459,7 +3454,7 @@ bool AUTPlayerState::LogBanRequest(AUTPlayerState* Voter)
 	float CurrentTime = GetWorld()->GetRealTimeSeconds();
 	for (int32 i=0; i < BanVotes.Num(); i++)
 	{
-		if (BanVotes[i].Voter.IsValid() && BanVotes[i].Voter->ToString() == Voter->GetUniqueId().GetUniqueNetId()->ToString())
+		if (BanVotes[i].Voter->ToString() == Voter->GetUniqueId().GetUniqueNetId()->ToString())
 		{
 			if (BanVotes[i].BanTime < CurrentTime - 120.0)
 			{

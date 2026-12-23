@@ -675,15 +675,6 @@ void AUTHUD::NotifyMatchStateChange()
 		{
 			bForceScores = false;
 
-			// PORTFIX (ut4-install #10): the post-match summary state must not leak into live play.
-			// OpenMatchSummary() is armed on WaitingPostMatch with a ~10s timer and bDisplayMatchSummary
-			// is never cleared anywhere. If the match state leaves WaitingPostMatch and play resumes on
-			// the same HUD instance (rematch/warmup without travel), the pending timer still fires and
-			// bDisplayMatchSummary sticks, so ScoreboardIsUp() stays true -- which permanently hides the
-			// top-of-screen widgets (game clock / team scores) and the kill feed while playing.
-			GetWorldTimerManager().ClearTimer(MatchSummaryHandle);
-			bDisplayMatchSummary = false;
-
 			if (bFirstPlay)
 			{
 				if (UTLP)
@@ -696,11 +687,6 @@ void AUTHUD::NotifyMatchStateChange()
 		}
 		else if (GS->GetMatchState() == MatchState::CountdownToBegin)
 		{
-			// PORTFIX (ut4-install #10): see InProgress branch -- also disarm a leaked post-match
-			// summary when a new match countdown starts on the same HUD instance.
-			GetWorldTimerManager().ClearTimer(MatchSummaryHandle);
-			bDisplayMatchSummary = false;
-
 			if (UTLP)
 			{
 				UTLP->HideMenu();
@@ -1681,45 +1667,6 @@ void AUTHUD::UpdateMinimapTexture(UCanvas* C, int32 Width, int32 Height)
 	}
 }
 
-void AUTHUD::UpdateMinimapActorCache()
-{
-	UWorld* World = GetWorld();
-	if (World == nullptr)
-	{
-		return;
-	}
-	// refresh when the streaming-level set changes, periodically as cheap insurance against late
-	// spawns, or if the clock went backwards (new world re-using this HUD)
-	if ((MinimapCacheNumLevels != World->GetNumLevels()) ||
-		(World->RealTimeSeconds - MinimapCacheLastRefreshTime > 2.0f) ||
-		(World->RealTimeSeconds < MinimapCacheLastRefreshTime))
-	{
-		MinimapCacheNumLevels = World->GetNumLevels();
-		MinimapCacheLastRefreshTime = World->RealTimeSeconds;
-
-		MinimapCachedPickups.Reset();
-		for (TActorIterator<AUTPickup> It(World); It; ++It)
-		{
-			MinimapCachedPickups.Add(*It);
-		}
-		MinimapCachedObjectives.Reset();
-		for (TActorIterator<AUTGameObjective> It(World); It; ++It)
-		{
-			MinimapCachedObjectives.Add(*It);
-		}
-		MinimapCachedRallyPoints.Reset();
-		for (TActorIterator<AUTRallyPoint> It(World); It; ++It)
-		{
-			MinimapCachedRallyPoints.Add(*It);
-		}
-		MinimapCachedGameVolumes.Reset();
-		for (TActorIterator<AUTGameVolume> It(World); It; ++It)
-		{
-			MinimapCachedGameVolumes.Add(*It);
-		}
-	}
-}
-
 AActor* AUTHUD::FindHoveredIconActor() const
 {
 	AActor* BestHovered = NULL;
@@ -1728,35 +1675,30 @@ AActor* AUTHUD::FindHoveredIconActor() const
 	{
 		FVector2D ClickPos;
 		UTPlayerOwner->GetMousePosition(ClickPos.X, ClickPos.Y);
-		for (const TWeakObjectPtr<AUTPickup>& PickupPtr : MinimapCachedPickups)
+		for (TActorIterator<AUTPickup> It(GetWorld()); It; ++It)
 		{
-			AUTPickup* Pickup = PickupPtr.Get();
-			if (Pickup == nullptr)
-			{
-				continue;
-			}
-			FCanvasIcon Icon = Pickup->GetMinimapIcon();
+			FCanvasIcon Icon = It->GetMinimapIcon();
 			if (Icon.Texture != NULL)
 			{
-				FVector2D Pos(WorldToMapToScreen(Pickup->GetActorLocation()));
+				FVector2D Pos(WorldToMapToScreen(It->GetActorLocation()));
 				float NewHoverDist = (ClickPos - Pos).Size();
 				if (NewHoverDist < BestHoverDist)
 				{
-					BestHovered = Pickup;
+					BestHovered = *It;
 					BestHoverDist = NewHoverDist;
 				}
 			}
 		}
-		for (const TWeakObjectPtr<AUTGameObjective>& ObjectivePtr : MinimapCachedObjectives)
+		for (TActorIterator<AUTGameObjective> It(GetWorld()); It; ++It)
 		{
-			AUTGameObjective* RP = ObjectivePtr.Get();
+			AUTGameObjective* RP = *It;
 			if (RP)
 			{
-				FVector2D Pos(WorldToMapToScreen(RP->GetActorLocation()));
+				FVector2D Pos(WorldToMapToScreen(It->GetActorLocation()));
 				float NewHoverDist = (ClickPos - Pos).Size();
 				if (NewHoverDist < BestHoverDist)
 				{
-					BestHovered = RP;
+					BestHovered = *It;
 					BestHoverDist = NewHoverDist;
 				}
 			}
@@ -1771,8 +1713,6 @@ void AUTHUD::DrawMinimap(const FColor& DrawColor, float MapSize, FVector2D DrawP
 	{
 		CreateMinimapTexture();
 	}
-
-	UpdateMinimapActorCache();
 
 	AActor* NewHoveredActor = FindHoveredIconActor();
 	if (NewHoveredActor != LastHoveredActor)
@@ -1831,35 +1771,30 @@ void AUTHUD::DrawMinimapSpectatorIcons()
 	FVector2D NamedObjectivePos = FVector2D::ZeroVector;
 	FLinearColor NamedObjectiveColor = FLinearColor::White;
 
-	for (const TWeakObjectPtr<AUTPickup>& PickupPtr : MinimapCachedPickups)
+	for (TActorIterator<AUTPickup> It(GetWorld()); It; ++It)
 	{
-		AUTPickup* Pickup = PickupPtr.Get();
-		if (Pickup == nullptr)
-		{
-			continue;
-		}
-		FCanvasIcon Icon = Pickup->GetMinimapIcon();
+		FCanvasIcon Icon = It->GetMinimapIcon();
 		if (Icon.Texture != NULL)
 		{
-			FVector2D Pos(WorldToMapToScreen(Pickup->GetActorLocation()));
-			FLinearColor MutedColor = (LastHoveredActor == Pickup) ? Pickup->IconColor: Pickup->IconColor * MiniMapIconMuting;
-			MutedColor.A = (LastHoveredActor == Pickup) ? 1.f : MiniMapIconAlpha;
-			float IconSize = (LastHoveredActor == Pickup) ? (48.0f * RenderScale * FMath::InterpEaseOut<float>(1.0f, 1.25f, FMath::Min<float>(0.2f, GetWorld()->RealTimeSeconds - LastHoveredActorChangeTime) * 5.0f, 2.0f)) : (32.0f * RenderScale);
-			if (Pickup->FlashOnMinimap())
+			FVector2D Pos(WorldToMapToScreen(It->GetActorLocation()));
+			FLinearColor MutedColor = (LastHoveredActor == *It) ? It->IconColor: It->IconColor * MiniMapIconMuting;
+			MutedColor.A = (LastHoveredActor == *It) ? 1.f : MiniMapIconAlpha;
+			float IconSize = (LastHoveredActor == *It) ? (48.0f * RenderScale * FMath::InterpEaseOut<float>(1.0f, 1.25f, FMath::Min<float>(0.2f, GetWorld()->RealTimeSeconds - LastHoveredActorChangeTime) * 5.0f, 2.0f)) : (32.0f * RenderScale);
+			if (It->FlashOnMinimap())
 			{
 				float Speed = 2.f;
 				float ScaleTime = Speed*GetWorld()->GetTimeSeconds() - int32(Speed*GetWorld()->GetTimeSeconds());
 				float Scaling = (ScaleTime < 0.5f)
 					? ScaleTime
 					: 1.f - ScaleTime;
-				MutedColor = Pickup->IconColor * (0.5f + Scaling);
+				MutedColor = It->IconColor * (0.5f + Scaling);
 				IconSize = IconSize * (1.f + Scaling);
 			}
 			Canvas->DrawColor = MutedColor.ToFColor(false);
 			Canvas->DrawTile(Icon.Texture, Pos.X - 0.5f * IconSize, Pos.Y - 0.5f * IconSize, IconSize, IconSize, Icon.U, Icon.V, Icon.UL, Icon.VL);
-			if (LastHoveredActor == Pickup)
+			if (LastHoveredActor == *It)
 			{
-				NamedPickup = Pickup;
+				NamedPickup = *It;
 				NamedPickupPos = Pos;
 			}
 		}
@@ -1869,9 +1804,9 @@ void AUTHUD::DrawMinimapSpectatorIcons()
 	if (UTPlayerOwner && UTPlayerOwner->UTPlayerState && (UTPlayerOwner->UTPlayerState->Team || UTPlayerOwner->UTPlayerState->IsOnlyASpectator()))
 	{
 		AUTFlagRunGameState* GS = GetWorld()->GetGameState<AUTFlagRunGameState>();
-		for (const TWeakObjectPtr<AUTRallyPoint>& RallyPointPtr : MinimapCachedRallyPoints)
+		for (TActorIterator<AUTRallyPoint> It(GetWorld()); It; ++It)
 		{
-			AUTRallyPoint* RP = RallyPointPtr.Get();
+			AUTRallyPoint* RP = *It;
 			if (RP)
 			{
 				FVector2D Pos(WorldToMapToScreen(RP->GetActorLocation()));
@@ -1909,9 +1844,9 @@ void AUTHUD::DrawMinimapSpectatorIcons()
 	}
 
 	// draw named areas
-	for (const TWeakObjectPtr<AUTGameVolume>& GameVolumePtr : MinimapCachedGameVolumes)
+	for (TActorIterator<AUTGameVolume> It(GetWorld()); It; ++It)
 	{
-		AUTGameVolume* GV = GameVolumePtr.Get();
+		AUTGameVolume* GV = *It;
 		if (GV && !GV->VolumeName.IsEmpty() && GV->bShowOnMinimap)
 		{
 			FVector2D Pos(WorldToMapToScreen(GV->GetActorLocation()));

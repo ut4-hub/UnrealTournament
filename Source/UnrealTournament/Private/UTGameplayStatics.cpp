@@ -980,7 +980,7 @@ bool UUTGameplayStatics::IsPlayInEditor(UObject* WorldContextObject)
 	UWorld* World = GEngine->GetWorldFromContextObject(WorldContextObject, EGetWorldErrorMode::ReturnNull);
 	if (World == NULL)
 	{
-		return false;
+		return TEXT("None");
 	}
 	else
 	{
@@ -1069,7 +1069,6 @@ void UUTGameplayStatics::ReloadModConfig()
 
 bool UUTGameplayStatics::IsForcingSingleSampleShadowFromStationaryLights()
 {
-	static IConsoleVariable* CVarForceSingleSampleShadowingFromStationary = nullptr;
-	UTFindCVar(CVarForceSingleSampleShadowingFromStationary, TEXT("r.Shadow.ForceSingleSampleShadowingFromStationary"));
-	return CVarForceSingleSampleShadowingFromStationary != nullptr && CVarForceSingleSampleShadowingFromStationary->GetInt() == 1;
+	static IConsoleVariable* CVarForceSingleSampleShadowingFromStationary = IConsoleManager::Get().FindConsoleVariable(TEXT("r.Shadow.ForceSingleSampleShadowingFromStationary"));
+	return CVarForceSingleSampleShadowingFromStationary->GetInt() == 1;
 }

@@ -701,11 +701,8 @@ void AUTPlayerController::ClientRestart_Implementation(APawn* NewPawn)
 	}
 
 	// JackP recommended course of action
-	static IConsoleVariable* DitheredLODCVar = nullptr;
-	if (UTFindCVar(DitheredLODCVar, TEXT("foliage.DitheredLOD")))
-	{
-		DitheredLODCVar->Set(false, ECVF_SetByGameSetting);
-	}
+	static auto DitheredLODCVar = IConsoleManager::Get().FindConsoleVariable(TEXT("foliage.DitheredLOD"));
+	DitheredLODCVar->Set(false, ECVF_SetByGameSetting);
 	FTimerHandle TimerHandle;
 	GetWorldTimerManager().SetTimer(TimerHandle, this, &AUTPlayerController::ResetFoliageDitheredLOD, 0.5f, false);
 
@@ -2703,10 +2700,9 @@ void AUTPlayerController::ServerSwitchTeam_Implementation()
 	// Flag this player as not being idle
 	if (UTPlayerState) UTPlayerState->NotIdle();
 
-	AUTGameState* GS = GetWorld()->GetGameState<AUTGameState>();
-	if (UTPlayerState != NULL && UTPlayerState->Team != NULL && GS != NULL && GS->Teams.Num() > 0)
+	if (UTPlayerState != NULL && UTPlayerState->Team != NULL)
 	{
-		uint8 NewTeam = (UTPlayerState->Team->TeamIndex + 1) % GS->Teams.Num();
+		uint8 NewTeam = (UTPlayerState->Team->TeamIndex + 1) % GetWorld()->GetGameState<AUTGameState>()->Teams.Num();
 		if (UTPlayerState->bPendingTeamSwitch)
 		{
 			UTPlayerState->bPendingTeamSwitch = false;
@@ -4281,10 +4277,7 @@ void AUTPlayerController::OnRep_CastingGuide()
 					URL.AddOption(TEXT("SpectatorOnly=1"));
 					FString URLString = URL.ToString();
 					FUniqueNetIdRepl UniqueId = LP->GetPreferredUniqueNetId().GetUniqueNetId();
-					if (GetWorld()->GetNetDriver() != NULL && GetWorld()->GetNetDriver()->ServerConnection != NULL)
-					{
-						FNetControlMessage<NMT_JoinSplit>::Send(GetWorld()->GetNetDriver()->ServerConnection, URLString, UniqueId);
-					}
+					FNetControlMessage<NMT_JoinSplit>::Send(GetWorld()->GetNetDriver()->ServerConnection, URLString, UniqueId);
 					NewPlayer->bSentSplitJoin = true;
 				}
 			}
@@ -4888,11 +4881,8 @@ void AUTPlayerController::TestCallstack()
 
 void AUTPlayerController::ResetFoliageDitheredLOD()
 {
-	static IConsoleVariable* DitheredLODCVar = nullptr;
-	if (UTFindCVar(DitheredLODCVar, TEXT("foliage.DitheredLOD")))
-	{
-		DitheredLODCVar->Set(true, ECVF_SetByGameSetting);
-	}
+	static auto DitheredLODCVar = IConsoleManager::Get().FindConsoleVariable(TEXT("foliage.DitheredLOD"));
+	DitheredLODCVar->Set(true, ECVF_SetByGameSetting);
 }
 
 void AUTPlayerController::ShowComsMenu()

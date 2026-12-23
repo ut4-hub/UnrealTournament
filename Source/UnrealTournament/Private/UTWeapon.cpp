@@ -2472,11 +2472,7 @@ bool AUTWeapon::StackPickup_Implementation(AUTInventory* ContainedInv)
 		{
 			return StackLockerPickup(ContainedInv);
 		}
-		AUTWeapon* ContainedWeapon = Cast<AUTWeapon>(ContainedInv);
-		if (ContainedWeapon != nullptr)
-		{
-			Amount = ContainedWeapon->Ammo;
-		}
+		Amount = Cast<AUTWeapon>(ContainedInv)->Ammo;
 	}
 	AddAmmo(Amount);
 	return true;

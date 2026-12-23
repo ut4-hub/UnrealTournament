@@ -74,8 +74,8 @@ class UNREALTOURNAMENT_API AUTNavBlockingVolume : public AVolume, public INavRel
 		// UE5: the nav system queries this during PostRegisterAllComponents, which
 		// runs before PreInitializeComponents destroys this volume in game worlds.
 		// The brush component can be absent in a cooked build at that point.
-		const UBrushComponent* const BrushComp = GetBrushComponent();
-		return BrushComp != nullptr ? BrushComp->Bounds.GetBox() : FBox(ForceInit);
+		const UBrushComponent* const Brush = GetBrushComponent();
+		return Brush != nullptr ? Brush->Bounds.GetBox() : FBox(ForceInit);
 	}
 
 	// it would've been nice to have a component that just does the right thing but unfortunately UBrushComponent can't be subclassed by modules

@@ -250,21 +250,13 @@ void SUTChatPanel::SortUserList()
 
 void SUTChatPanel::Tick( const FGeometry& AllottedGeometry, const double InCurrentTime, const float InDeltaTime )
 {
-	if (!PlayerOwner.IsValid())
-	{
-		return;
-	}
+	// Clear the current user list
+	UserList.Empty();
 
-	// Rebuilding the user list allocates a new entry per player and refreshes the list view;
-	// doing that every frame is wasteful, so throttle it to ~3Hz.
+	// Grab a list of users
 	AUTGameState* GS = PlayerOwner->GetWorld()->GetGameState<AUTGameState>();
-	if (GS && InCurrentTime - LastUserListRefreshTime > 0.33)
+	if (GS)
 	{
-		LastUserListRefreshTime = InCurrentTime;
-
-		// Clear the current user list
-		UserList.Empty();
-
 		for (int32 i=0; i<GS->PlayerArray.Num();i++)
 		{
 			AUTPlayerState* PS = Cast<AUTPlayerState>(GS->PlayerArray[i]);
@@ -347,10 +339,6 @@ void SUTChatPanel::Tick( const FGeometry& AllottedGeometry, const double InCurre
 		ChatScroller->SetScrollOffset(290999);
 	}
 
-	if (PlayerOwner->ViewportClient == nullptr)
-	{
-		return;
-	}
 
 	FVector2D ViewportSize;
 	PlayerOwner->ViewportClient->GetViewportSize(ViewportSize);
@@ -415,13 +403,9 @@ FText SUTChatPanel::GetChatDestinationTag(FName Destination)
 
 FReply SUTChatPanel::ChatDestinationChanged()
 {
-	AUTPlayerState* OwnerPS = GetOwnerPlayerState();
-	if (OwnerPS != nullptr)
-	{
-		OwnerPS->ServerNextChatDestination();
-	}
+	GetOwnerPlayerState()->ServerNextChatDestination();
 	return FReply::Handled();
-}
+}	
 
 void SUTChatPanel::ChatTextChanged(const FText& NewText)
 {
@@ -505,10 +489,6 @@ FText SUTChatPanel::GetChatButtonText() const
 
 FReply SUTChatPanel::UserListToggle()
 {
-	if (!PlayerOwner.IsValid() || PlayerOwner->ViewportClient == nullptr)
-	{
-		return FReply::Handled();
-	}
 	FVector2D ViewportSize;
 	PlayerOwner->ViewportClient->GetViewportSize(ViewportSize);
 	float SlotSize;

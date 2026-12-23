@@ -160,11 +160,7 @@ FReply SUTMenuBase::OnKeyDown(const FGeometry& MyGeometry, const FKeyEvent& InKe
 {
 	if ( GetDefault<UInputSettings>()->ConsoleKeys.Contains(InKeyboardEvent.GetKey()) )
 	{
-		// ViewportConsole is null in Shipping builds (ALLOW_CONSOLE=0)
-		if (PlayerOwner.IsValid() && PlayerOwner->ViewportClient != nullptr && PlayerOwner->ViewportClient->ViewportConsole != nullptr)
-		{
-			PlayerOwner->ViewportClient->ViewportConsole->FakeGotoState(FName(TEXT("Open")));
-		}
+		PlayerOwner->ViewportClient->ViewportConsole->FakeGotoState(FName(TEXT("Open")));
 	}
 
 	return FReply::Handled();

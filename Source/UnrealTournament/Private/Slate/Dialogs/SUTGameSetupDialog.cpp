@@ -687,7 +687,7 @@ FReply SUTGameSetupDialog::OnMapClick(int32 MapIndex)
 			NSLOCTEXT("SUTGameSetupDialog", "RightsTitle", "Epic Store"), 
 			NSLOCTEXT("SUTGameSetupDialog", "RightText", "The map you have selected is available in the Epic Store.  Do you wish to load the store to acquire the map?"), 
 			UTDIALOG_BUTTON_YES + UTDIALOG_BUTTON_NO, 
-			FDialogResultDelegate::CreateSP(SharedThis(this), &SUTGameSetupDialog::OnStoreDialogResult));
+			FDialogResultDelegate::CreateRaw(this, &SUTGameSetupDialog::OnStoreDialogResult));								
 	}
 
 	else
@@ -712,18 +712,15 @@ void SUTGameSetupDialog::OnStoreDialogResult(TSharedPtr<SCompoundWidget> Widget,
 			NSLOCTEXT("SUTGameSetupDialog", "ReturnFromStore", "Returned from store..."), 
 			NSLOCTEXT("SUT6GameSetupDialog", "StoreWait", "Click OK when ready."), 
 			UTDIALOG_BUTTON_OK, 
-			FDialogResultDelegate::CreateSP(SharedThis(this), &SUTGameSetupDialog::OnStoreReturnResult), FVector2D(0.25f, 0.25f));
+			FDialogResultDelegate::CreateRaw(this, &SUTGameSetupDialog::OnStoreReturnResult), FVector2D(0.25f, 0.25f));								
 	}
 }
 
 void SUTGameSetupDialog::OnStoreReturnResult(TSharedPtr<SCompoundWidget> Widget, uint16 ButtonID)
 {
 	// TODO: Refresh entitlements and rebuild rights flags
-	if (MapPlayList.IsValidIndex(DesiredMapIndex) && MapPlayList[DesiredMapIndex].MapInfo.IsValid())
-	{
-		MapPlayList[DesiredMapIndex].MapInfo->bHasRights = true;
-		BuildMapPanel();
-	}
+	MapPlayList[DesiredMapIndex].MapInfo->bHasRights = true;
+	BuildMapPanel();
 }
 
 FText SUTGameSetupDialog::GetMatchRulesTitle() const
