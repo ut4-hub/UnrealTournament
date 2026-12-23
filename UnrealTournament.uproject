@@ -27,6 +27,10 @@
   ],
   "Plugins": [
     {
+      "Name": "Cascade",
+      "Enabled": true
+    },
+    {
       "Name": "OnlineSubsystem",
       "Enabled": true
     },

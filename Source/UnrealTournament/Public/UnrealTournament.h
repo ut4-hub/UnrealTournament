@@ -4,7 +4,8 @@
 
 #include "Engine.h"
 #include "Online.h"
-#include "ParticleDefinitions.h"
+#include "ParticleHelper.h"
+#include "Particles/ParticleSystemComponent.h"
 #include "UObject/ConstructorHelpers.h"
 #include "EngineUtils.h"
 

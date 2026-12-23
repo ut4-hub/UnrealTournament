@@ -63,6 +63,8 @@ public class UnrealTournament : ModuleRules
             "CoreOnline",  // FUniqueNetIdWrapper::ToString (COREONLINE_API) - modular link
             "NetCore",     // FNetPropertyConditionManager (NETCORE_API) - modular link
             "Engine",
+            "CascadeRuntime",         // UE5.9: Cascade runtime moved from Engine to Engine/Plugins/FX/Cascade
+            "CascadeVertexFactories",
             "InputCore",
             "GameplayTasks",
             "AIModule",
