@@ -47,5 +47,16 @@ jobs:
             UnrealTournament Linux Development \
             /engine/UnrealTournament/UnrealTournament.uproject -waitmutex
 
-      - name: Verify built binary
-        run: ls -la /engine/UnrealTournament/Binaries/Linux/UnrealTournament
+      - name: Build UnrealTournamentServer (Linux Development)
+        run: |
+          set -eux
+          export HOME=/tmp
+          cd /engine
+          ./Engine/Build/BatchFiles/Linux/Build.sh \
+            UnrealTournamentServer Linux Development \
+            /engine/UnrealTournament/UnrealTournament.uproject -waitmutex
+
+      - name: Verify built binaries
+        run: |
+          ls -la /engine/UnrealTournament/Binaries/Linux/UnrealTournament
+          ls -la /engine/UnrealTournament/Binaries/Linux/UnrealTournamentServer
