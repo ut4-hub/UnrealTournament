@@ -4327,6 +4327,7 @@ bool UUTLocalPlayer::IsDownloadInProgress()
 	return UTGameViewport ? UTGameViewport->IsDownloadInProgress() : false;
 }
 
+#if !UE_SERVER // map-download UI helpers; declared client-only in UTLocalPlayer.h
 void UUTLocalPlayer::DownloadAllBaseMaps()
 {
 	if (Cast<UUTGameViewportClient>(ViewportClient) == NULL)
@@ -4466,6 +4467,7 @@ void UUTLocalPlayer::OnBaseMapListReceived(FHttpRequestPtr Request, FHttpRespons
 			NSLOCTEXT("UTLocalPlayer", "MapDLParse", "The map server returned an unexpected response."));
 	}
 }
+#endif // !UE_SERVER
 
 void UUTLocalPlayer::CancelDownload()
 {
