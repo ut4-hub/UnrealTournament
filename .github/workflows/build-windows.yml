@@ -39,7 +39,7 @@ jobs:
           $ErrorActionPreference = "Stop"
           $tree = "C:\UnrealEngine\UnrealTournament"
           Set-Location $tree
-          $auth = "https://x-access-token:${{ github.token }}@github.com/itpick/UnrealTournament.git"
+          $auth = "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git"
           if (!(Test-Path "$tree\.git")) { git init | Out-Null; git remote add origin $auth }
           else { git remote set-url origin $auth }
           git fetch --depth=1 origin main
@@ -48,7 +48,7 @@ jobs:
           # incremental build off the persisted cache on this box.
           git reset --hard FETCH_HEAD
           # don't leave the token in the on-disk remote url
-          git remote set-url origin "https://github.com/itpick/UnrealTournament.git"
+          git remote set-url origin "https://github.com/${{ github.repository }}.git"
 
       - name: Drop WIP plugins (untracked; use removed-in-UE5.8 APIs, don't compile)
         shell: powershell
