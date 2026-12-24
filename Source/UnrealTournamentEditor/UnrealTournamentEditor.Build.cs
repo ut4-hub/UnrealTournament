@@ -37,16 +37,15 @@ public class UnrealTournamentEditor : ModuleRules
             "RHI"
         });
 
-        // UE5-PORT(bake): GPULightmass drives -run=UTGPUBake on the Linux bake host, but the
-        // plugin declares itself Win64-only and its module registers shader types from static
-        // initialisers. Linking it into the Mac editor made every Mac cook die on
-        // "Assertion failed: !AreShaderTypesInitialized()" before cooking a single asset,
-        // because the module loads after shader types are initialised. Keep it off Mac; the
-        // commandlet is compiled out to match (see UTGPUBakeCommandlet.h).
-        if (Target.Platform != UnrealTargetPlatform.Mac)
-        {
-            PublicDependencyModuleNames.Add("GPULightmass");
-        }
+        // UE5-PORT(bake): GPULightmass registers shader types from static initialisers, and its
+        // .uplugin is Win64-only, so on Linux/Mac it is not loaded at PostConfigInit and is only
+        // pulled in late as a link dependency -> every editor start/cook dies on
+        // "Assertion failed: GAllowLateShaderRegistration || !AreShaderTypesInitialized()".
+        // Matches the 5.8 tree ("gate GPULightmass out of editor build"): the dependency is
+        // disabled on ALL platforms and the UTGPUBake commandlet body is compiled out
+        // (UT_WITH_GPULIGHTMASS=0, see UTGPUBakeCommandlet.cpp).
+        PrivateDefinitions.Add("UT_WITH_GPULIGHTMASS=0");
+        // DISABLED-FOR-RELEASE-COOK: PublicDependencyModuleNames.Add("GPULightmass");
 
         if (!IsLicenseeBuild())
         {

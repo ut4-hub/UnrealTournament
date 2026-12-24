@@ -9,7 +9,7 @@
 // UE5-PORT(bake): GPULightmass is not linked on Mac (see UnrealTournamentEditor.Build.cs),
 // so the bake body is compiled out there and the commandlet just reports that it is
 // unavailable. Baking is done on the Linux host.
-#if !PLATFORM_MAC
+#if UT_WITH_GPULIGHTMASS
 #include "GPULightmassSettings.h"
 #endif
 #include "Misc/CommandLine.h"
@@ -27,7 +27,7 @@
 
 DEFINE_LOG_CATEGORY_STATIC(LogUTGPUBake, Log, All);
 
-#if PLATFORM_MAC
+#if !UT_WITH_GPULIGHTMASS
 
 void UUTGPUBakeCommandlet::PerformAdditionalOperations(UWorld* World, bool& bSavePackage)
 {
@@ -196,4 +196,4 @@ void UUTGPUBakeCommandlet::PerformAdditionalOperations(UWorld* World, bool& bSav
 	bSavePackage = true;
 }
 
-#endif // !PLATFORM_MAC
+#endif // UT_WITH_GPULIGHTMASS
