@@ -108,7 +108,7 @@ TSharedPtr<FSlateStyleSet> FUTRichTextStyle::UTRichTextStyleInstance = nullptr;
 class FUTRichTextLayoutMarshaller : public FRichTextLayoutMarshaller
 {
 public:
-	static TSharedRef<FUTRichTextLayoutMarshaller> Create(ERichTextInlineIconDisplayMode DisplayMode,
+	static TSharedRef<FUTRichTextLayoutMarshaller> Create(EUTRichTextInlineIconDisplayMode DisplayMode,
 		TArray<TSharedRef<ITextDecorator>> InDecorators, 
 		const ISlateStyle* const InDecoratorStyleSet,
 		const FLocalPlayerContext& InPlayerContext)
@@ -118,7 +118,7 @@ public:
 
 	virtual ~FUTRichTextLayoutMarshaller() {};
 
-	void SetDisplayMode(ERichTextInlineIconDisplayMode InDisplayMode)
+	void SetDisplayMode(EUTRichTextInlineIconDisplayMode InDisplayMode)
 	{
 		DisplayMode = InDisplayMode;
 	}
@@ -144,7 +144,7 @@ public:
 	}
 
 protected:
-	FUTRichTextLayoutMarshaller(ERichTextInlineIconDisplayMode InDisplayMode,
+	FUTRichTextLayoutMarshaller(EUTRichTextInlineIconDisplayMode InDisplayMode,
 		TArray<TSharedRef<ITextDecorator>> InDecorators,
 		const ISlateStyle* const InDecoratorStyleSet,
 		const FLocalPlayerContext& InPlayerContext)
@@ -334,8 +334,8 @@ private:
 		TArray<TSharedRef<IRun>>& Runs)
 	{
 		const UUTRichTextStyleData& RichTextStyleData = UUTGameUIData::Get().GetRichTextStyleData();
-		bool bShowIcon = DisplayMode == ERichTextInlineIconDisplayMode::IconAndText || DisplayMode == ERichTextInlineIconDisplayMode::IconOnly;
-		const bool bShowText = DisplayMode == ERichTextInlineIconDisplayMode::IconAndText || DisplayMode == ERichTextInlineIconDisplayMode::TextOnly;
+		bool bShowIcon = DisplayMode == EUTRichTextInlineIconDisplayMode::IconAndText || DisplayMode == EUTRichTextInlineIconDisplayMode::IconOnly;
+		const bool bShowText = DisplayMode == EUTRichTextInlineIconDisplayMode::IconAndText || DisplayMode == EUTRichTextInlineIconDisplayMode::TextOnly;
 
 		if (bShowIcon)
 		{	
@@ -384,7 +384,7 @@ private:
 	}
 
 	FTextBlockStyle InlineIconTextStyle;
-	ERichTextInlineIconDisplayMode DisplayMode;
+	EUTRichTextInlineIconDisplayMode DisplayMode;
 	EUTWidgetStyleSize::Type DefaultStyleSize;
 	EUTTextColor::Type ColorType;
 	FLocalPlayerContext PlayerContext;
@@ -480,7 +480,7 @@ void UUTRichText::SetText(const FText& InText)
 	}
 }
 
-void UUTRichText::SetInlineIconDisplayMode(ERichTextInlineIconDisplayMode DisplayMode)
+void UUTRichText::SetInlineIconDisplayMode(EUTRichTextInlineIconDisplayMode DisplayMode)
 {
 	InlineIconDisplayMode = DisplayMode;
 	if (Marshaller.IsValid())

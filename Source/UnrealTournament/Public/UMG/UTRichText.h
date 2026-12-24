@@ -9,7 +9,7 @@
 
 // Various ways that we display inline icon that have an icon-name association
 UENUM(BlueprintType)
-enum class ERichTextInlineIconDisplayMode : uint8
+enum class EUTRichTextInlineIconDisplayMode : uint8
 {
 	// Only show the icon - use when space is limited
 	IconOnly,
@@ -40,14 +40,14 @@ public:
 
 	/** True to display icons associated with keywords */
 	UPROPERTY(EditAnywhere, Category=Appearance)
-	ERichTextInlineIconDisplayMode InlineIconDisplayMode;
+	EUTRichTextInlineIconDisplayMode InlineIconDisplayMode;
 
 public:
 	UFUNCTION(BlueprintCallable, Category = UTRichText)
 	void SetText(const FText& InText);
 
 	UFUNCTION(BlueprintCallable, Category = UTRichText)
-	void SetInlineIconDisplayMode(ERichTextInlineIconDisplayMode DisplayMode);
+	void SetInlineIconDisplayMode(EUTRichTextInlineIconDisplayMode DisplayMode);
 
 	UFUNCTION(BlueprintCallable, Category = UTRichText)
 	void SetSize(EUTWidgetStyleSize::Type Size);
