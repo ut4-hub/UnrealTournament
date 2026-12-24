@@ -82,6 +82,18 @@ void FUTAnalytics::Initialize()
 	{
 		FString GameAppId = FString::Printf(TEXT("UnrealTournament.%s"), *GetBuildType());
 		Analytics = FAnalyticsET::Get().CreateAnalyticsProvider(FAnalyticsET::Config(GameAppId, SecureAnalyticsEndpoint, GetDefault<UGeneralProjectSettings>()->ProjectVersion + TEXT(" - %VERSION%")));
+
+		// UE5-PORT(privacy): this fork has no relationship with Epic, so by default NOTHING is queued
+		// or sent to the Epic datarouter. The provider object is still created so the many unguarded
+		// FUTAnalytics::GetProvider().RecordEvent(...) call sites keep working; every event is simply
+		// dropped before it is queued. Opt back in (e.g. for a self-hosted analytics endpoint) with
+		//   [UTAnalytics] bSendToEpic=True   in Engine.ini
+		bool bSendToEpic = false;
+		GConfig->GetBool(TEXT("UTAnalytics"), TEXT("bSendToEpic"), bSendToEpic, GEngineIni);
+		if (!bSendToEpic && Analytics.IsValid())
+		{
+			Analytics->SetShouldRecordEventFunc([](const IAnalyticsProviderET&, const FString&) { return false; });
+		}
 	}
 
 	// Set the UserID using the AccountID regkey if present.
