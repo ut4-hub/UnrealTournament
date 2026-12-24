@@ -106,8 +106,9 @@ FString FOnlineSubsystemUT::GetServiceBaseUrl(const FString& ServiceName) const
 	GConfig->GetString(*Section, TEXT("Protocol"), Protocol, GEngineIni);
 	if (Domain.IsEmpty())
 	{
-		// Fallback to the locally-running master server.
-		return TEXT("http://127.0.0.1:5000");
+		// Release default master server (override via MasterServerOverride in
+		// GameUserSettings.ini / the login screen, or [OnlineSubsystemMcp.*] Domain in Engine.ini).
+		return TEXT("https://ut4.pick.haus");
 	}
 	return FString::Printf(TEXT("%s://%s"), *Protocol, *Domain);
 }

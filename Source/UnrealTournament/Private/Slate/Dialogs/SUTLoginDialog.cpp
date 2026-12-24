@@ -623,7 +623,7 @@ FString SUTLoginDialog::GetConfiguredMasterServerUrl()
 	if (Domain.IsEmpty())
 	{
 		// 3) Same fallback as the online subsystem.
-		return TEXT("http://127.0.0.1:5000");
+		return GetDefaultMasterServerUrl();
 	}
 	return FString::Printf(TEXT("%s://%s"), *Protocol, *Domain);
 }
@@ -659,7 +659,9 @@ void SUTLoginDialog::SaveMasterServerSetting()
 
 FString SUTLoginDialog::GetDefaultMasterServerUrl()
 {
-	return TEXT("https://ut4.timiimit.com");
+	// Release default: the UT4 hub master server. Self-hosters / other masters are
+	// chosen via the Login Server box (MasterServerOverride in GameUserSettings.ini).
+	return TEXT("https://ut4.pick.haus");
 }
 
 void SUTLoginDialog::RebuildServerOptions()
@@ -670,8 +672,10 @@ void SUTLoginDialog::RebuildServerOptions()
 	ServerPresetUrls.Empty();
 
 	// Built-in master servers.
-	ServerPresetLabels.Add(MakeShareable(new FString(TEXT("timiimit"))));
+	ServerPresetLabels.Add(MakeShareable(new FString(TEXT("UT4 Hub"))));
 	ServerPresetUrls.Add(GetDefaultMasterServerUrl());
+	ServerPresetLabels.Add(MakeShareable(new FString(TEXT("timiimit"))));
+	ServerPresetUrls.Add(TEXT("https://ut4.timiimit.com"));
 	ServerPresetLabels.Add(MakeShareable(new FString(TEXT("Local"))));
 	ServerPresetUrls.Add(TEXT("http://127.0.0.1:5000"));
 
@@ -717,6 +721,7 @@ void SUTLoginDialog::AddServerToHistory(const FString& InUrl)
 	FString Url = NormalizeMasterServerUrl(InUrl);
 	if (Url.IsEmpty() ||
 		Url.Equals(GetDefaultMasterServerUrl(), ESearchCase::IgnoreCase) ||
+		Url.Equals(TEXT("https://ut4.timiimit.com"), ESearchCase::IgnoreCase) ||
 		Url.Equals(TEXT("http://127.0.0.1:5000"), ESearchCase::IgnoreCase))
 	{
 		// The built-in presets are always in the dropdown - only remember custom servers.
