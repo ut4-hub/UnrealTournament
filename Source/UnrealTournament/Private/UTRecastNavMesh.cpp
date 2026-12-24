@@ -44,6 +44,23 @@ UUTPathBuilderInterface::UUTPathBuilderInterface(const FObjectInitializer& Objec
 : Super(ObjectInitializer)
 {}
 
+// UE5: dtNavMeshQuery::init() is what attaches the query to the navmesh; the engine does it in BeginBatchQuery(), but many of the
+// UT query paths below run outside a batch query, so SharedNavQuery.m_nav can still be null (null deref in
+// dtNavMeshQuery::queryPolygons, e.g. AUTPickup::PlayPreSpawnEffect -> AddToNavigation -> UTFindNearestPoly in a water volume).
+// Attach it (cheap if already attached) before every use; returns false if there is no navmesh to query.
+static bool UTEnsureSharedNavQuery(dtNavMeshQuery& Query, const dtNavMesh* Mesh)
+{
+	if (Mesh == nullptr)
+	{
+		return false;
+	}
+	if (Query.getAttachedNavMesh() != Mesh)
+	{
+		Query.init(Mesh, RECAST_MAX_SEARCH_NODES);
+	}
+	return Query.getAttachedNavMesh() != nullptr;
+}
+
 AUTRecastNavMesh::AUTRecastNavMesh(const FObjectInitializer& ObjectInitializer)
 : Super(ObjectInitializer)
 {
@@ -127,6 +144,7 @@ FCapsuleSize AUTRecastNavMesh::GetSteppedEdgeSize(NavNodeRef PolyRef, const stru
 {
 	const dtNavMesh* InternalMesh = GetRecastNavMeshImpl()->GetRecastMesh();
 	dtNavMeshQuery& InternalQuery = GetRecastNavMeshImpl()->SharedNavQuery;
+	UTEnsureSharedNavQuery(InternalQuery, GetRecastNavMeshImpl()->GetRecastMesh());
 
 	int32 EdgeRadius = 0;
 	// 5.8: tile verts are dtTileVert local offsets from header->bmin (DetourNavMesh.h:208)
@@ -488,6 +506,7 @@ static bool IsInPain(UWorld* World, const FVector& TestLoc)
 int32 AUTRecastNavMesh::CalcPolyDistance(NavNodeRef StartPoly, NavNodeRef EndPoly)
 {
 	dtNavMeshQuery& InternalQuery = GetRecastNavMeshImpl()->SharedNavQuery;
+	UTEnsureSharedNavQuery(InternalQuery, GetRecastNavMeshImpl()->GetRecastMesh());
 
 	dtReal Distance = 0.0f;
 
@@ -533,6 +552,7 @@ FVector AUTRecastNavMesh::GetPolySurfaceCenter(NavNodeRef PolyID) const
 			GetRecastNavMeshImpl()->SharedNavQuery.init(GetRecastNavMeshImpl()->DetourNavMesh, RECAST_MAX_SEARCH_NODES);
 
 			dtNavMeshQuery& InternalQuery = GetRecastNavMeshImpl()->SharedNavQuery;
+			UTEnsureSharedNavQuery(InternalQuery, GetRecastNavMeshImpl()->GetRecastMesh());
 			FVector RecastCenter = Unreal2RecastPoint(PolyCenter);
 			if (dtStatusSucceed(InternalQuery.getPolyHeight(PolyID, &RecastCenter.X, &PolyHeight)))
 			{
@@ -635,6 +655,7 @@ void AUTRecastNavMesh::BuildNodeNetwork()
 
 	const dtNavMesh* InternalMesh = GetRecastNavMeshImpl()->GetRecastMesh();
 	dtNavMeshQuery& InternalQuery = GetRecastNavMeshImpl()->SharedNavQuery;
+	UTEnsureSharedNavQuery(InternalQuery, GetRecastNavMeshImpl()->GetRecastMesh());
 	InternalQuery.init(GetRecastNavMeshImpl()->DetourNavMesh, RECAST_MAX_SEARCH_NODES);
 
 	// shouldn't be changing this at runtime and makes sure we get changes from defaults
@@ -1121,6 +1142,7 @@ void AUTRecastNavMesh::BuildSpecialLinks(int32 NumToProcess)
 			};
 
 			dtNavMeshQuery& InternalQuery = GetRecastNavMeshImpl()->SharedNavQuery;
+			UTEnsureSharedNavQuery(InternalQuery, GetRecastNavMeshImpl()->GetRecastMesh());
 
 			FActorSpawnParameters SpawnParams;
 			SpawnParams.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
@@ -1735,7 +1757,10 @@ NavNodeRef AUTRecastNavMesh::UTFindNearestPoly(const FVector& Loc, const FVector
 			{
 				NavNodeRef ResultPolys[10];
 				int32 NumPolys = 0;
-				GetRecastNavMeshImpl()->SharedNavQuery.queryPolygons(&RecastCenter.X, &RecastExtent.X, GetDefaultDetourFilter(), ResultPolys, &NumPolys, UE_ARRAY_COUNT(ResultPolys));
+				if (UTEnsureSharedNavQuery(GetRecastNavMeshImpl()->SharedNavQuery, GetRecastNavMeshImpl()->GetRecastMesh()))
+				{
+					GetRecastNavMeshImpl()->SharedNavQuery.queryPolygons(&RecastCenter.X, &RecastExtent.X, GetDefaultDetourFilter(), ResultPolys, &NumPolys, UE_ARRAY_COUNT(ResultPolys));
+				}
 				Extent2DPolys.Reserve(NumPolys);
 				for (int32 i = 0; i < NumPolys; i++)
 				{
@@ -1885,6 +1910,7 @@ TArray<FLine> AUTRecastNavMesh::GetPolyWalls(NavNodeRef PolyRef) const
 
 	dtReal SegmentVerts[36];
 	int32 NumSegments = 0;
+	UTEnsureSharedNavQuery(GetRecastNavMeshImpl()->SharedNavQuery, GetRecastNavMeshImpl()->GetRecastMesh());
 	GetRecastNavMeshImpl()->SharedNavQuery.getPolyWallSegments(PolyRef, GetDefaultDetourFilter(), SegmentVerts, nullptr, &NumSegments, 6);
 	for (int32 i = 0; i < NumSegments; i++)
 	{
@@ -1898,6 +1924,7 @@ float AUTRecastNavMesh::GetPolyZAtLoc(NavNodeRef PolyID, const FVector2D& Loc2D)
 {
 	FVector RecastLoc = Unreal2RecastPoint(FVector(Loc2D, 0.0f));
 	dtReal Result = 0.0f;
+	UTEnsureSharedNavQuery(GetRecastNavMeshImpl()->SharedNavQuery, GetRecastNavMeshImpl()->GetRecastMesh());
 	if (dtStatusSucceed(GetRecastNavMeshImpl()->SharedNavQuery.getPolyHeight(PolyID, &RecastLoc.X, &Result)))
 	{
 		return Result;
@@ -1979,6 +2006,7 @@ NavNodeRef AUTRecastNavMesh::FindLiftPoly(APawn* Asker, const FNavAgentPropertie
 				dtReal RecastCenter[3] = { TestBox.GetCenter().X, TestBox.GetCenter().Y, TestBox.GetCenter().Z };
 				dtReal RecastExtent[3] = { TestBox.GetExtent().X, TestBox.GetExtent().Y, TestBox.GetExtent().Z };
 				dtNavMeshQuery& InternalQuery = GetRecastNavMeshImpl()->SharedNavQuery;
+				UTEnsureSharedNavQuery(InternalQuery, GetRecastNavMeshImpl()->GetRecastMesh());
 				NavNodeRef ResultPolys[10];
 				int32 NumPolys = 0;
 				InternalQuery.queryPolygons(RecastCenter, RecastExtent, GetDefaultDetourFilter(), ResultPolys, &NumPolys, UE_ARRAY_COUNT(ResultPolys));
@@ -2459,6 +2487,7 @@ bool AUTRecastNavMesh::FindPolyPath(FVector StartLoc, const FNavAgentProperties&
 		FVector RecastEndVect = Unreal2RecastPoint(GetPolySurfaceCenter(Target.TargetPoly));
 		dtReal RecastEnd[3] = { RecastEndVect.X, RecastEndVect.Y, RecastEndVect.Z };
 		dtQueryResult PathData;
+		UTEnsureSharedNavQuery(GetRecastNavMeshImpl()->SharedNavQuery, GetRecastNavMeshImpl()->GetRecastMesh());
 		dtStatus Result = GetRecastNavMeshImpl()->SharedNavQuery.findPath(StartPoly, Target.TargetPoly, RecastStart, RecastEnd, TNumericLimits<dtReal>::Max(), GetDefaultDetourFilter(), PathData, NULL);
 		if (!dtStatusSucceed(Result) || (Result & DT_PARTIAL_RESULT))
 		{
@@ -2669,6 +2698,7 @@ bool AUTRecastNavMesh::HasReachedTarget(APawn* Asker, const FNavAgentProperties&
 					else
 					{
 						dtNavMeshQuery& InternalQuery = GetRecastNavMeshImpl()->SharedNavQuery;
+						UTEnsureSharedNavQuery(InternalQuery, GetRecastNavMeshImpl()->GetRecastMesh());
 
 						FVector RecastAskerLoc = Unreal2RecastPoint(AskerLoc);
 						FVector QueryExtent = FVector(AgentProps.AgentRadius, AgentProps.AgentRadius, AgentProps.AgentHeight * 0.5f);
