@@ -83,7 +83,7 @@ namespace MatchState
 AUTGameMode::AUTGameMode(const class FObjectInitializer& ObjectInitializer)
 	: Super(ObjectInitializer)
 {
-	PlayerPawnObject = FStringAssetReference(TEXT("/Game/RestrictedAssets/Blueprints/DefaultCharacter.DefaultCharacter_C"));
+	PlayerPawnObject = FSoftObjectPath(TEXT("/Game/RestrictedAssets/Blueprints/DefaultCharacter.DefaultCharacter_C"));
 
 	// use our custom HUD class
 	HUDClass = AUTHUD::StaticClass();
@@ -163,9 +163,9 @@ AUTGameMode::AUTGameMode(const class FObjectInitializer& ObjectInitializer)
 	WarmupKills = 0;
 
 	bPlayersStartWithArmor = true;
-	StartingArmorObject = FStringAssetReference(TEXT("/Game/RestrictedAssets/Blueprints/Armor_Starting.Armor_Starting_C"));
+	StartingArmorObject = FSoftObjectPath(TEXT("/Game/RestrictedAssets/Blueprints/Armor_Starting.Armor_Starting_C"));
 
-	ImpactHammerObject = FStringAssetReference(TEXT("/Game/RestrictedAssets/Weapons/ImpactHammer/BP_ImpactHammer.BP_ImpactHammer_C"));
+	ImpactHammerObject = FSoftObjectPath(TEXT("/Game/RestrictedAssets/Weapons/ImpactHammer/BP_ImpactHammer.BP_ImpactHammer_C"));
 	bGameHasImpactHammer = true;
 }
 
@@ -1000,7 +1000,7 @@ AUTBotPlayer* AUTGameMode::AddNamedBot(const FString& BotName, uint8 TeamNum)
 	}
 }
 
-AUTBotPlayer* AUTGameMode::AddAssetBot(const FStringAssetReference& BotAssetPath, uint8 TeamNum)
+AUTBotPlayer* AUTGameMode::AddAssetBot(const FSoftObjectPath& BotAssetPath, uint8 TeamNum)
 {
 	UUTBotCharacter* BotData = Cast<UUTBotCharacter>(BotAssetPath.TryLoad());
 	AUTBotPlayer* NewBot = NULL;
@@ -5655,7 +5655,7 @@ void AUTGameMode::PreLogin(const FString& Options, const FString& Address, const
 
 void AUTGameMode::PreloadClientAssets(TArray<UObject*>& ObjList) const
 {
-	for (const FStringClassReference& Item : AssetsToPreloadOnClients)
+	for (const FSoftClassPath& Item : AssetsToPreloadOnClients)
 	{
 		TSubclassOf<UObject> NewType = Item.TryLoadClass<UObject>();
 		if (NewType != nullptr)

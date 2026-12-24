@@ -26,6 +26,8 @@
 #include "SUTStatsViewerPanel.h"
 #include "SUTCreditsPanel.h"
 #include "Net/UnrealNetwork.h"
+#include "Misc/NetworkVersion.h"
+#include "Misc/App.h"
 #include "SUTProfileItemsDialog.h"
 #include "SUTQuickPickDialog.h"
 #include "BlueprintContextLibrary.h"
@@ -381,6 +383,19 @@ TSharedRef<SWidget> SUTMenuBase::BuildDefaultLeftMenuBar()
 		}
 
 		BuildLeftMenuBar();
+
+		// UE5-PORT: show which build is running, to the right of the left menu buttons.
+		LeftMenuBar->AddSlot()
+		.Padding(20.0f, 0.0f, 0.0f, 0.0f)
+		.VAlign(VAlign_Center)
+		.AutoWidth()
+		[
+			SNew(STextBlock)
+			.TextStyle(SUTStyle::Get(), "UT.Font.MenuBarText")
+			.ColorAndOpacity(FSlateColor(FLinearColor(0.6f, 0.6f, 0.6f, 1.0f)))
+			.Text(FText::FromString(FString::Printf(TEXT("UT4  •  UE5.8  •  Build %d  •  %s"),
+				FNetworkVersion::GetLocalNetworkVersion(), ANSI_TO_TCHAR(__DATE__))))
+		];
 	}
 
 	return LeftMenuBar.ToSharedRef();

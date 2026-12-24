@@ -210,7 +210,7 @@ void UUTChestOpeningScreen::FireSpinner(const UUtMcpCardPackItem* PackToOpen, co
 			ActualReward.TemplateId = Reward.ItemId;
 			ActualReward.RewardRarity = ItemDef->GetItemRarity();
 
-			TAssetPtr<UObject> IconAsset = ItemDef->GetIconAsset();
+			TSoftObjectPtr<UObject> IconAsset = ItemDef->GetIconAsset();
 			UUTGlobals::Get().StreamableManager.RequestAsyncLoad(IconAsset.ToSoftObjectPath(),
 				[this, IconAsset]
 				{
@@ -247,7 +247,7 @@ void UUTChestOpeningScreen::FireSpinner(const UUtMcpCardPackItem* PackToOpen, co
 			ActualReward.TemplateId = Reward.ItemId;
 			ActualReward.RewardRarity = ItemDef->GetItemRarity();
 
-			TAssetPtr<UObject> IconAsset = ItemDef->GetIconAsset();
+			TSoftObjectPtr<UObject> IconAsset = ItemDef->GetIconAsset();
 			UUTGlobals::Get().StreamableManager.RequestAsyncLoad(IconAsset.ToSoftObjectPath(),
 				[this, IconAsset]
 				{
@@ -404,7 +404,7 @@ void UUTChestOpeningScreen::LoadFluffRewardsInternal(TArray<FChestResultEntryRow
 		{
 			int32 RandomIdx = FMath::RandRange(0, ArraySize - 1);
 
-			TAssetPtr<UObject> IconAsset = RewardArray[RandomIdx].RewardItem->GetIconAsset();
+			TSoftObjectPtr<UObject> IconAsset = RewardArray[RandomIdx].RewardItem->GetIconAsset();
 			UUTGlobals::Get().StreamableManager.RequestAsyncLoad(IconAsset.ToSoftObjectPath(),
 				[this, IconAsset]
 				{

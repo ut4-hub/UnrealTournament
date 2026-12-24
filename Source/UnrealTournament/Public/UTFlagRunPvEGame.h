@@ -15,7 +15,7 @@ public:
 	AUTFlagRunPvEGame(const FObjectInitializer& OI);
 
 	UPROPERTY(EditDefaultsOnly, Meta = (MetaClass = "UTMonster"))
-	TArray<FStringClassReference> EditableMonsterTypes;
+	TArray<FSoftClassPath> EditableMonsterTypes;
 	UPROPERTY(BlueprintReadWrite)
 	TArray<TSubclassOf<AUTMonster>> MonsterTypesPeon;
 	UPROPERTY(BlueprintReadWrite)
@@ -23,7 +23,7 @@ public:
 
 	// temp vial replacement for energy pickups
 	UPROPERTY()
-	FStringClassReference VialReplacement;
+	FSoftClassPath VialReplacement;
 	UPROPERTY(BlueprintReadWrite)
 	bool bLevelHasEnergyPickups;
 
@@ -39,7 +39,7 @@ public:
 	int32 EliteCostLimit;
 
 	UPROPERTY(EditDefaultsOnly, Meta = (MetaClass = "UTInventory"))
-	TArray<FStringClassReference> BoostPowerupTypes;
+	TArray<FSoftClassPath> BoostPowerupTypes;
 
 	virtual void PreloadClientAssets(TArray<UObject*>& ObjList) const override;
 	virtual void InitGame(const FString& MapName, const FString& Options, FString& ErrorMessage) override;

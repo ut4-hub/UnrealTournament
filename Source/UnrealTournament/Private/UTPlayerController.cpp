@@ -650,6 +650,46 @@ void AUTPlayerController::ClientRestart_Implementation(APawn* NewPawn)
 {
 	Super::ClientRestart_Implementation(NewPawn);
 
+	// Classic UT mouse-look safety net.
+	//
+	// The mouse-look axes (Turn<-MouseX, LookUp<-MouseY) are supplied only by the engine
+	// InputSettings (Config/DefaultInput.ini) and are copied into a UUTPlayerInput exactly
+	// once, at construction, by UPlayerInput::PostInitProperties()->ForceRebuildingKeyMaps(true).
+	// On the local map-travel / possession path (offline Instant Action, and hub lobby -> match
+	// instance ClientTravel) the legacy PlayerInput that ends up driving the possessed pawn can
+	// come up without those mappings - the log shows "UEnhancedInputLocalPlayerSubsystem ... does
+	// not have a valid PlayerInput" at that exact point - so Turn/LookUp never resolve MouseX/MouseY
+	// and AddYawInput/AddPitchInput are never called. Mouse look is dead while keyboard movement and
+	// fire still work, because those come from the profile's GameActions / action bindings rather
+	// than from the engine mouse-axis mappings. A direct dedicated-server connect keeps the
+	// construction-time mappings and is unaffected.
+	//
+	// ClientRestart runs on the owning client for every possession/map-load (standalone and
+	// networked), so reassert the classic look axes here and rebuild the key maps. This is
+	// idempotent: on paths that already have them (e.g. direct connect) the entries are found and
+	// nothing changes.
+	if (IsLocalPlayerController() && PlayerInput != nullptr)
+	{
+		auto EnsureLookAxis = [this](const FName& AxisName, const FKey& Key, float Scale)
+		{
+			for (const FInputAxisKeyMapping& Mapping : PlayerInput->AxisMappings)
+			{
+				if (Mapping.AxisName == AxisName && Mapping.Key == Key)
+				{
+					return;
+				}
+			}
+			PlayerInput->AddAxisMapping(FInputAxisKeyMapping(AxisName, Key, Scale));
+		};
+
+		EnsureLookAxis(FName(TEXT("Turn")), EKeys::MouseX, 1.0f);
+		EnsureLookAxis(FName(TEXT("LookUp")), EKeys::MouseY, -1.0f);
+
+		// Rebuild the lazily-cached key maps from the (now guaranteed) AxisMappings without
+		// clobbering the player's configured bindings (bRestoreDefaults=false).
+		PlayerInput->ForceRebuildingKeyMaps(false);
+	}
+
 	// make sure we don't have leftover zoom
 	if (PlayerCameraManager != NULL)
 	{

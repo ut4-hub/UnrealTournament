@@ -124,7 +124,7 @@ public:
 	class AUTHUD* MyUTHUD;
 
 	UPROPERTY(Config, BlueprintReadWrite, Category = Announcer)
-	FStringClassReference AnnouncerPath;
+	FSoftClassPath AnnouncerPath;
 
 	/** announcer for reward and staus messages - only set on client */
 	UPROPERTY(BlueprintReadWrite, Category = Announcer)

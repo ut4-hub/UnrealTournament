@@ -63,7 +63,7 @@ public:
 	// note that this is not visible because in the editor we will still have the user set DefaultPawnClass, see PostEditChangeProperty()
 	// in C++ constructors, you should set this as it takes priority in InitGame()
 	UPROPERTY()
-	TAssetSubclassOf<APawn> PlayerPawnObject;
+	TSoftClassPtr<APawn> PlayerPawnObject;
 
 #if !UE_SERVER
 

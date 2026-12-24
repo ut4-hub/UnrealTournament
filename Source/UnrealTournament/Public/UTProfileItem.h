@@ -38,7 +38,7 @@ struct FCosmeticEntry
 	GENERATED_USTRUCT_BODY()
 
 	UPROPERTY(EditAnywhere, Meta = (MetaClass = "UTCosmetic"))
-	FStringClassReference Item;
+	FSoftClassPath Item;
 	/** optional variant ID for cosmetic items that support it */
 	UPROPERTY(EditAnywhere)
 	int32 VariantId;
@@ -46,7 +46,7 @@ struct FCosmeticEntry
 	FCosmeticEntry()
 		: VariantId(0)
 	{}
-	explicit FCosmeticEntry(const FStringClassReference& InItem, int32 InVariant = 0)
+	explicit FCosmeticEntry(const FSoftClassPath& InItem, int32 InVariant = 0)
 		: Item(InItem), VariantId(InVariant)
 	{}
 };
@@ -84,16 +84,16 @@ public:
 	TArray<FProfileItemEntry> Recipe;
 	
 	UPROPERTY()
-	TArray<FStringClassReference> GrantedCosmetics_DEPRECATED;
+	TArray<FSoftClassPath> GrantedCosmetics_DEPRECATED;
 	/** when this item is in the player's inventory, they have access to these cosmetic items */
 	UPROPERTY(EditAnywhere)
 	TArray<FCosmeticEntry> GrantedCosmeticItems;
 	/** when this item is in the player's inventory, they have access to these player characters */
 	UPROPERTY(EditAnywhere, Meta = (MetaClass = "UTCharacterContent"))
-	TArray<FStringClassReference> GrantedCharacters;
+	TArray<FSoftClassPath> GrantedCharacters;
 	/** when this item is in the player's inventory, they have access to these BOT characters */
 	UPROPERTY(EditAnywhere, Meta = (AllowedClasses = "UTBotCharacter"))
-	TArray<FStringAssetReference> GrantedBots;
+	TArray<FSoftObjectPath> GrantedBots;
 
 #if WITH_EDITOR
 	virtual void PreSave(const class ITargetPlatform* TargetPlatform) override
@@ -139,7 +139,7 @@ public:
 
 		if (GrantedCosmetics_DEPRECATED.Num() > 0)
 		{
-			for (const FStringClassReference& Item : GrantedCosmetics_DEPRECATED)
+			for (const FSoftClassPath& Item : GrantedCosmetics_DEPRECATED)
 			{
 				new(GrantedCosmeticItems) FCosmeticEntry(Item);
 			}
@@ -152,8 +152,8 @@ public:
 	{
 		FString BPClassPath = Path + TEXT("_C");
 		return GrantedCosmeticItems.ContainsByPredicate([&](const FCosmeticEntry& TestItem) { return TestItem.VariantId == VariantId && (TestItem.Item.ToString() == Path || TestItem.Item.ToString() == BPClassPath); }) ||
-			GrantedCharacters.ContainsByPredicate([&](const FStringClassReference& TestItem) { return TestItem.ToString() == Path || TestItem.ToString() == BPClassPath; }) ||
-			GrantedBots.ContainsByPredicate([&](const FStringAssetReference& TestItem) { return TestItem.ToString().Contains(Path); });
+			GrantedCharacters.ContainsByPredicate([&](const FSoftClassPath& TestItem) { return TestItem.ToString() == Path || TestItem.ToString() == BPClassPath; }) ||
+			GrantedBots.ContainsByPredicate([&](const FSoftObjectPath& TestItem) { return TestItem.ToString().Contains(Path); });
 	}
 
 	static FString TemplateType()

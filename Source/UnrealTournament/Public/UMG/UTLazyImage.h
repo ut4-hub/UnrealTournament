@@ -24,11 +24,11 @@ class UNREALTOURNAMENT_API UUTLazyImage : public UImage
 public:
 	/** Set the brush from a lazy texture asset pointer - will load the texture as needed. */
 	UFUNCTION(BlueprintCallable, Category = LazyImage)
-	void SetBrushFromLazyTexture(const TAssetPtr<UTexture2D>& LazyTexture, bool bMatchSize = false);
+	void SetBrushFromLazyTexture(const TSoftObjectPtr<UTexture2D>& LazyTexture, bool bMatchSize = false);
 
 	/** Set the brush from a lazy material asset pointer - will load the material as needed. */
 	UFUNCTION(BlueprintCallable, Category = LazyImage)
-	void SetBrushFromLazyMaterial(const TAssetPtr<UMaterialInterface>& LazyMaterial);
+	void SetBrushFromLazyMaterial(const TSoftObjectPtr<UMaterialInterface>& LazyMaterial);
 	
 	/** Convenience function to display an mcp item icon */
 	UFUNCTION(BlueprintCallable, Category = LazyImage)
@@ -37,10 +37,10 @@ public:
 
 	/** Set the brush from a string asset ref only - expects the referenced asset to be a texture, material, or item definition. */
 	UFUNCTION(BlueprintCallable, Category = LazyImage)
-	void SetBrushFromLazyDisplayAsset(const TAssetPtr<UObject>& LazyObject, bool bMatchTextureSize = false);
+	void SetBrushFromLazyDisplayAsset(const TSoftObjectPtr<UObject>& LazyObject, bool bMatchTextureSize = false);
 
 	/** Sets a material parameter on the dynamic brush material, provided the given  */
-	void SetTextureParamFromLazyAsset(const FName& TextureParamName, const TAssetPtr<UObject>& LazyObject);
+	void SetTextureParamFromLazyAsset(const FName& TextureParamName, const TSoftObjectPtr<UObject>& LazyObject);
 
 	UFUNCTION(BlueprintCallable, Category = LazyImage)
 	bool IsLoading() const;
@@ -69,7 +69,7 @@ private:
 	// Simply forwards the changes from the load guard
 	UFUNCTION() void ForwardLoadingStateChanged(bool bIsLoading);
 
-	TAssetPtr<UObject> LazyAsset;
+	TSoftObjectPtr<UObject> LazyAsset;
 	bool bMatchSizeIfTexture;
 
 	void ShowDefaultTexture();

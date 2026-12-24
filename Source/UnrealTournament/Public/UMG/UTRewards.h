@@ -62,7 +62,7 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = LevelUp)
 	int32 Quantity;
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = LevelUp)
-	TAssetPtr<UUtMcpDefinition> SpecificItem;
+	TSoftObjectPtr<UUtMcpDefinition> SpecificItem;
 
 	/** Loot table roll is used when specific information isn't given */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = LevelUp)
@@ -74,7 +74,7 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = LevelUp)
 	int32 MasterQuantity;
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = LevelUp)
-	TAssetPtr<UUtMcpDefinition> MasterSpecificItem;
+	TSoftObjectPtr<UUtMcpDefinition> MasterSpecificItem;
 
 	/** Loot table roll is used when specific information isn't given */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = LevelUp)
@@ -130,7 +130,7 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = Reward)
 	int32 Quantity;
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = Reward)
-	TAssetPtr<UUtMcpDefinition> SpecificItem;
+	TSoftObjectPtr<UUtMcpDefinition> SpecificItem;
 
 	/** Loot table roll is used when specific information isn't given */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = LevelUp)

@@ -17,7 +17,6 @@
 #include "UTNavMeshRenderingComponent.h"
 #include "Logging/MessageLog.h"
 #include "Misc/UObjectToken.h"
-#include "UTMatineeActor.h"
 #if WITH_EDITOR
 #include "EditorBuildUtils.h"
 #include "Misc/MapErrors.h"
@@ -624,28 +623,11 @@ void AUTRecastNavMesh::BuildNodeNetwork()
 
 	DeletePaths();
 
-	// move matinees with a path building position
-	struct FMatineeGuard
-	{
-		AUTMatineeActor* Actor;
-		float SavedPosition;
-		FMatineeGuard(AUTMatineeActor* InActor)
-			: Actor(InActor), SavedPosition(InActor->InterpPosition)
-		{}
-		~FMatineeGuard()
-		{
-			Actor->SetPosition(SavedPosition);
-		}
-	};
-	TArray<FMatineeGuard> AdjustedMatinees;
-	for (TActorIterator<AUTMatineeActor> It(GetWorld()); It; ++It)
-	{
-		if (It->PathBuildingPosition > 0.0f)
-		{
-			new(AdjustedMatinees) FMatineeGuard(*It);
-			It->SetPosition(It->PathBuildingPosition);
-		}
-	}
+	// UE5 port: Matinee was removed in UE 5.0 (superseded by Sequencer), so the
+	// former FMatineeGuard block that posed AUTMatineeActors to their
+	// PathBuildingPosition during path building is gone. This only ever affected
+	// UT pathnode/link generation, never raw mesh building, and there is no
+	// matinee content to pose. Reinstate via LevelSequence if that changes.
 
 	const dtNavMesh* InternalMesh = GetRecastNavMeshImpl()->GetRecastMesh();
 	dtNavMeshQuery& InternalQuery = GetRecastNavMeshImpl()->SharedNavQuery;

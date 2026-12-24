@@ -2,7 +2,7 @@
 #pragma once
 
 #include "UTProj_FlakShard.h"
-#include "MatineeCameraShake.h"
+#include "Shakes/LegacyCameraShake.h"
 #include "UTProj_FlakShardMain.generated.h"
 
 /**
@@ -34,7 +34,7 @@ class UNREALTOURNAMENT_API AUTProj_FlakShardMain : public AUTProj_FlakShard
 
 	/** camera shake played on direct short range (bonus applies) hit that kills the target */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = Effects)
-	TSubclassOf<class UMatineeCameraShake> ShortRangeKillShake;
+	TSubclassOf<class ULegacyCameraShake> ShortRangeKillShake;
 
 	/** Reward announcement for close up flak kill. */
 	UPROPERTY(EditDefaultsOnly, BlueprintReadWrite, Category = Announcement)

@@ -69,11 +69,11 @@ class UNREALTOURNAMENT_API UUTGlobals : public UObject
 		return *static_cast<UUTGlobals*>(GEngine->GameSingleton);
 	}
 	
-	/** A helper function to load a TAssetPtr */
+	/** A helper function to load a TSoftObjectPtr */
 	template<typename AssetType>
-	AssetType* SynchronouslyLoadAsset(const TAssetPtr<AssetType>& AssetPointer)
+	AssetType* SynchronouslyLoadAsset(const TSoftObjectPtr<AssetType>& AssetPointer)
 	{
-		const FStringAssetReference& StringReference = AssetPointer.ToSoftObjectPath();
+		const FSoftObjectPath& StringReference = AssetPointer.ToSoftObjectPath();
 		if (StringReference.IsValid())
 		{
 			SCOPE_LOG_TIME_IN_SECONDS(*FString::Printf(TEXT("Loaded UTGlobals asset %s"), *StringReference.ToString()), nullptr)
@@ -113,7 +113,7 @@ class UNREALTOURNAMENT_API UUTGlobals : public UObject
 
 	/** Asset to load as the default WidgetData */
 	UPROPERTY(config, EditAnywhere, Category = "Widget Data", meta = (AllowedClasses = "UTWidgetData", DisplayName = "WidgetDataName"))
-	FStringAssetReference WidgetDataNameRef;
+	FSoftObjectPath WidgetDataNameRef;
 
 	/** Holds all the UUserWidgets that can be accessed from Native Code */
 	UPROPERTY()
@@ -136,11 +136,11 @@ class UNREALTOURNAMENT_API UUTGlobals : public UObject
 
 	/** UT GameData: this contains balance sheet references and other properties. */
 	UPROPERTY(config, EditAnywhere, Category = "UT Game Data", meta=(AllowedClasses="UTGameData", DisplayName="Game Data"))
-	FStringAssetReference GameDataRef;
+	FSoftObjectPath GameDataRef;
 
 	/** UT GameUIData: contains references and properties needed for the UI. */
 	UPROPERTY(config, EditAnywhere, Category = "UT Game UI Data", meta=(AllowedClasses="UTGameUIData", DisplayName="Game UI Data"))
-	FStringAssetReference GameUIDataRef;
+	FSoftObjectPath GameUIDataRef;
 
 	/** Holds the table of all rewards to how to get them*/
 	UPROPERTY()

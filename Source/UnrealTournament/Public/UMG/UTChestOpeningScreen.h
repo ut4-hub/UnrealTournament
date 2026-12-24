@@ -101,7 +101,7 @@ protected:
 	void LoadPotentialRewards();
 
 	UPROPERTY(EditAnywhere)
-	TAssetPtr<UTexture2D> LazyDefaultTreasureImage;
+	TSoftObjectPtr<UTexture2D> LazyDefaultTreasureImage;
 
 	UPROPERTY(EditAnywhere)
 	float PictureFlipRate;
