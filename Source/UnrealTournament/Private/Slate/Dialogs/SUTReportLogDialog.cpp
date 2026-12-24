@@ -6,6 +6,11 @@
 #include "UTLogUploader.h"
 #include "../SUWindowsStyle.h"
 #include "../SUTStyle.h"
+#include "Engine/Engine.h"
+#include "Engine/World.h"
+#include "GameFramework/PlayerController.h"
+#include "GameFramework/Pawn.h"
+#include "Camera/PlayerCameraManager.h"
 
 #if !UE_SERVER
 
@@ -156,7 +161,53 @@ FReply SUTReportLogDialog::OnSendClicked()
 	FindLogFile();
 
 	const FString PlayerText = NameEditBox.IsValid() ? NameEditBox->GetText().ToString().Left(MAX_REPORT_PLAYER_LEN) : FString();
-	const FString NoteText = NoteEditBox.IsValid() ? NoteEditBox->GetText().ToString().Left(MAX_REPORT_NOTE_LEN) : FString();
+	FString NoteText = NoteEditBox.IsValid() ? NoteEditBox->GetText().ToString().Left(MAX_REPORT_NOTE_LEN) : FString();
+
+	// If the player is currently in a map, append their world position + view
+	// rotation to the note so a "stuck in the map" report is pinpointable
+	// server-side (the raw client log carries no location).  No-op in the menus
+	// / when there is no pawn or camera to read.
+	{
+		UWorld* GameWorld = nullptr;
+		if (GEngine != nullptr)
+		{
+			for (const FWorldContext& Ctx : GEngine->GetWorldContexts())
+			{
+				if ((Ctx.WorldType == EWorldType::Game || Ctx.WorldType == EWorldType::PIE) && Ctx.World() != nullptr)
+				{
+					GameWorld = Ctx.World();
+					break;
+				}
+			}
+		}
+		if (GameWorld != nullptr)
+		{
+			if (APlayerController* PC = GameWorld->GetFirstPlayerController())
+			{
+				FVector Loc;
+				bool bHaveLoc = false;
+				if (APawn* P = PC->GetPawn())
+				{
+					Loc = P->GetActorLocation();
+					bHaveLoc = true;
+				}
+				else if (PC->PlayerCameraManager != nullptr)
+				{
+					Loc = PC->PlayerCameraManager->GetCameraLocation();
+					bHaveLoc = true;
+				}
+				if (bHaveLoc)
+				{
+					const FRotator Rot = PC->GetControlRotation();
+					const FString PosText = FString::Printf(
+						TEXT(" [MAP=%s POS=%.0f,%.0f,%.0f ROT=%.0f,%.0f]"),
+						*GameWorld->GetMapName(), Loc.X, Loc.Y, Loc.Z, Rot.Pitch, Rot.Yaw);
+					NoteText = (NoteText + PosText).Left(MAX_REPORT_NOTE_LEN);
+					UE_LOG(UT, Log, TEXT("BugReport position%s"), *PosText);
+				}
+			}
+		}
+	}
 
 	// CreateSP so an in-flight request can't call back into a destroyed dialog.
 	UploadRequest = FUTLogUploader::StartUpload(LogFilePath, PlayerText, NoteText,

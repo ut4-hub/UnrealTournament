@@ -1234,6 +1234,7 @@ void AUTGameMode::DefaultTimer()
 		return;
 	}
 
+
 	if (!bGameEnded && GetWorld()->GetRealTimeSeconds() > ReturningPlayerGraceCutoff)
 	{
 		ReturningPlayerGraceCutoff = 0.0f;
@@ -5813,4 +5814,9 @@ bool AUTGameMode::AllowTextMessage_Implementation(FString& Msg, bool bIsTeamMess
 
 	return Super::AllowTextMessage_Implementation(Msg, bIsTeamMessage, Sender);
 }
+
+
+
+
+
 
