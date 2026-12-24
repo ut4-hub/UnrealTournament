@@ -50,7 +50,18 @@ jobs:
         run: |
           rm -rf "$UE/UnrealTournament/Saved/StagedBuilds/Linux"
           docker rm -f ut4-stage >/dev/null 2>&1 || true
-          docker run --rm --name ut4-stage --network host \
+          # Shared derived data cache (picknode-02 NFS export, mounted at /mnt/ut4-ddc on LAN build hosts).
+          # Used only if really mounted (marker file); otherwise the local DDC is used and the cook is unchanged.
+          # UE on Linux ignores the UE-SharedDataCachePath env var, so the path goes on the cooker command line.
+          DDC=/mnt/ut4-ddc; DDC_DOCKER=(); DDC_UAT=()
+          if timeout 20 test -f "$DDC/.ut4-ddc"; then
+            DDC_DOCKER=(-v "$DDC:$DDC")
+            DDC_UAT=("-AdditionalCookerOptions=-DDC=Default -SharedDataCachePath=$DDC")
+            echo "shared DDC enabled: $DDC"
+          else
+            echo "::notice::shared DDC not mounted at $DDC - cooking with the local DDC only"
+          fi
+          docker run --rm --name ut4-stage --network host "${DDC_DOCKER[@]}" \
             -v "$UE":/ue -v "$EDITOR_CONTENT":/ue/UnrealTournament/Content:ro \
             -v "$UEHOME":/uehome -w /ue -u 1000:1000 --device /dev/dri -e HOME=/uehome \
             ue58-editor:mesa ./Engine/Build/BatchFiles/RunUAT.sh -nocompileuat BuildCookRun \
@@ -59,7 +70,8 @@ jobs:
               -map="$CLIENT_MAPS" -utf8output \
               -ini:Engine:[CookSettings]:MemoryMaxUsedPhysical=4500 \
               -ini:Engine:[CookSettings]:MemoryMinFreePhysical=1800 \
-              -ini:Engine:[CookSettings]:CookProcessCount=1
+              -ini:Engine:[CookSettings]:CookProcessCount=1 \
+              "${DDC_UAT[@]}"
 
       - name: Verify cook (guard against silent OOM-truncated pak)
         run: |
