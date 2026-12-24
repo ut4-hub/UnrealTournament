@@ -980,7 +980,7 @@ bool UUTGameplayStatics::IsPlayInEditor(UObject* WorldContextObject)
 	UWorld* World = GEngine->GetWorldFromContextObject(WorldContextObject, EGetWorldErrorMode::ReturnNull);
 	if (World == NULL)
 	{
-		return TEXT("None");
+		return true; // TODO(5.9): returned TEXT("None") pre-port (== true); likely meant false - verify
 	}
 	else
 	{
