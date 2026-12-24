@@ -194,7 +194,10 @@ public:
 	virtual void BeginLevelLoading(const FString& LevelName);
 	UFUNCTION()
 	virtual void EndLevelLoading();
-	void EndLevelLoadingWithWorld(UWorld* /*LoadedWorld*/) { EndLevelLoading(); }
+	void EndLevelLoadingWithWorld(UWorld* LoadedWorld);
+
+	/** Client only: schedules RecaptureSky() on captured-scene sky lights shortly after a map load (see ut.SkylightRecaptureOnLoad). */
+	void ScheduleSkyLightRecapture(UWorld* LoadedWorld);
 
 	bool bLevelIsLoading;
 

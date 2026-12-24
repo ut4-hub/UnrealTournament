@@ -20,6 +20,9 @@
 #include "UTEpicDefaultRulesets.h"
 
 #include "UserActivityTracking.h"
+#include "Components/SkyLightComponent.h"
+#include "TimerManager.h"
+#include "HAL/IConsoleManager.h"
 
 #if !UE_SERVER
 #include "SUTStyle.h"
@@ -1012,6 +1015,84 @@ void UUTGameInstance::OnMoviePlaybackFinished()
 	}
 }
 #endif
+
+// UE 5.9 port: a Stationary SkyLight with SourceType = captured scene takes its first capture on the first frame its level is visible,
+// before the sky material / textures have streamed in, and renders black (maps with a specified cubemap are fine). Recapturing once the
+// first frames have rendered fixes it. Client only; a no-op for maps without captured-scene sky lights.
+static TAutoConsoleVariable<int32> CVarSkylightRecaptureOnLoad(
+	TEXT("ut.SkylightRecaptureOnLoad"), 1,
+	TEXT("1: after a map load, recapture captured-scene sky lights at the delays in ut.SkylightRecaptureDelays. 0: off."),
+	ECVF_Default);
+
+static TAutoConsoleVariable<FString> CVarSkylightRecaptureDelays(
+	TEXT("ut.SkylightRecaptureDelays"), TEXT("3,8,15"),
+	TEXT("Comma separated seconds (game time) after map load at which ut.SkylightRecaptureOnLoad recaptures the sky lights."),
+	ECVF_Default);
+
+static void RecaptureCapturedSceneSkyLights(UWorld* World)
+{
+	if (!World || World->bIsTearingDown || !World->Scene || CVarSkylightRecaptureOnLoad.GetValueOnGameThread() == 0)
+	{
+		return;
+	}
+	int32 Count = 0;
+	for (TObjectIterator<USkyLightComponent> It; It; ++It)
+	{
+		USkyLightComponent* SkyLight = *It;
+		if (IsValid(SkyLight) && SkyLight->GetWorld() == World && SkyLight->IsRegistered() && SkyLight->SourceType == SLS_CapturedScene)
+		{
+			SkyLight->RecaptureSky();
+			++Count;
+		}
+	}
+	if (Count > 0)
+	{
+		UE_LOG(UT, Log, TEXT("Recaptured %d captured-scene sky light(s) after map load"), Count);
+	}
+}
+
+void UUTGameInstance::ScheduleSkyLightRecapture(UWorld* LoadedWorld)
+{
+	if (!LoadedWorld || IsRunningDedicatedServer() || LoadedWorld->GetNetMode() == NM_DedicatedServer
+		|| CVarSkylightRecaptureOnLoad.GetValueOnGameThread() == 0 || !LoadedWorld->IsGameWorld())
+	{
+		return;
+	}
+
+	// Skip maps with no captured-scene sky light
+	bool bHasCapturedSky = false;
+	for (TObjectIterator<USkyLightComponent> It; It; ++It)
+	{
+		if (IsValid(*It) && It->GetWorld() == LoadedWorld && It->SourceType == SLS_CapturedScene)
+		{
+			bHasCapturedSky = true;
+			break;
+		}
+	}
+	if (!bHasCapturedSky)
+	{
+		return;
+	}
+
+	TArray<FString> DelayStrings;
+	CVarSkylightRecaptureDelays.GetValueOnGameThread().ParseIntoArray(DelayStrings, TEXT(","));
+	for (const FString& DelayString : DelayStrings)
+	{
+		const float Delay = FMath::Max(0.1f, FCString::Atof(*DelayString));
+		FTimerHandle Handle; // world timers are cleared with the world, so the handle need not be kept
+		TWeakObjectPtr<UWorld> WeakWorld(LoadedWorld);
+		LoadedWorld->GetTimerManager().SetTimer(Handle, FTimerDelegate::CreateLambda([WeakWorld]()
+		{
+			RecaptureCapturedSceneSkyLights(WeakWorld.Get());
+		}), Delay, false);
+	}
+}
+
+void UUTGameInstance::EndLevelLoadingWithWorld(UWorld* LoadedWorld)
+{
+	EndLevelLoading();
+	ScheduleSkyLightRecapture(LoadedWorld);
+}
 
 void UUTGameInstance::EndLevelLoading()
 {
