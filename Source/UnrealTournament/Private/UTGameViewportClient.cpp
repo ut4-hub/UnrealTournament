@@ -131,6 +131,7 @@ void UUTGameViewportClient::PeekTravelFailureMessages(UWorld* InWorld, enum ETra
 						if (FCoreDelegates::MountPak.IsBound()) // renamed + resigned in 5.x (CoreDelegates.h:121)
 						{
 							FCoreDelegates::MountPak.Execute(Path, 0);
+							ScanDownloadedMapRoots();
 							UTEngine->MountedDownloadedContentChecksums.Add(BaseFilename, Checksum);
 							bAlreadyDownloaded = true;
 						}
