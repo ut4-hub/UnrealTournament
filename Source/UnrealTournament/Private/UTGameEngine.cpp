@@ -51,6 +51,32 @@ static void MipBiasClamp()
 }
 FAutoConsoleVariableSink MipBiasSink(FConsoleCommandDelegate::CreateStatic(&MipBiasClamp));
 
+/**
+ * Unregister components that were registered with the world but are not owned by any actor.
+ *
+ * Gameplay code and Blueprints create such components (UGameplayStatics::SpawnDecalAtLocation / SpawnEmitterAtLocation,
+ * UTGib decals, USceneCaptureComponent2D inside HUD widgets, ...) with the UWorld or a widget as outer. Nothing
+ * unregisters them when the world goes away, so UWorld::CleanupWorldInternal -> ValidateComponentsRegistration()
+ * reports "Found components to be incorrectly unregistered" (ensure + Error log) on every map change and on exit.
+ * This runs from OnWorldCleanup, i.e. before that validation, and only touches ownerless components of that world.
+ */
+static void UTUnregisterOrphanedWorldComponents(UWorld* World, bool bSessionEnded, bool bCleanupResources)
+{
+	if (World == nullptr)
+	{
+		return;
+	}
+	for (TObjectIterator<UActorComponent> It; It; ++It)
+	{
+		UActorComponent* Component = *It;
+		if (Component->IsRegistered() && Component->GetOwner() == nullptr && !Component->IsTemplate() && Component->GetWorld() == World)
+		{
+			Component->UnregisterComponent();
+		}
+	}
+}
+static FDelegateHandle UTOrphanedComponentCleanupHandle;
+
 UUTGameEngine::UUTGameEngine(const FObjectInitializer& ObjectInitializer)
 : Super(ObjectInitializer)
 {
@@ -103,6 +129,11 @@ UUTGameEngine::UUTGameEngine(const FObjectInitializer& ObjectInitializer)
 
 void UUTGameEngine::Init(IEngineLoop* InEngineLoop)
 {
+	if (!UTOrphanedComponentCleanupHandle.IsValid())
+	{
+		UTOrphanedComponentCleanupHandle = FWorldDelegates::OnWorldCleanup.AddStatic(&UTUnregisterOrphanedWorldComponents);
+	}
+
 #if !(UE_BUILD_SHIPPING || UE_BUILD_TEST)
 	FCommandLine::Append(TEXT(" -ddc=noshared"));
 #endif
