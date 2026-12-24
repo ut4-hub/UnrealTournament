@@ -62,8 +62,10 @@ void UUTGameInstance::Init()
 	// the identity interface). Lets us verify client<->master-server auth without UI.
 	{
 		FString CmdUser, CmdPass;
+		// Not for -AUTH_TYPE=exchangecode: UUTLocalPlayer logs in with that (single-use) code itself.
 		if (FParse::Value(FCommandLine::Get(), TEXT("AUTH_LOGIN="), CmdUser) &&
-			FParse::Value(FCommandLine::Get(), TEXT("AUTH_PASSWORD="), CmdPass))
+			FParse::Value(FCommandLine::Get(), TEXT("AUTH_PASSWORD="), CmdPass) &&
+			!UTCmdLineExchangeCodeLogin(nullptr, nullptr))
 		{
 			FTSTicker::GetCoreTicker().AddTicker(FTickerDelegate::CreateLambda(
 				[this, CmdUser, CmdPass](float) -> bool
