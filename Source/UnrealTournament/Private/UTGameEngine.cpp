@@ -695,6 +695,8 @@ void UUTGameEngine::AddAssetRegistry(const FString& PakFilename)
 			UE_LOG(UT, Warning, TEXT("%s could not be found"), *AssetRegistryName);
 		}
 	}
+	// Map paks ship without a <Map>-AssetRegistry.bin: make sure the mounted map roots are scanned so the maps are found by short name and listed.
+	ScanDownloadedMapRoots();
 }
 
 // UE5-PORT(startup hitch): pak checksums used to be computed by reading each entire pak into RAM

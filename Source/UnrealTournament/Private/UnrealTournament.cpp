@@ -373,6 +373,39 @@ bool LocallyHasAchievement(FName Achievement)
 	}
 }
 
+// Roots scanned for maps that are mounted from paks (installer map set, downloaded maps, converted/community
+// maps). They are NOT in the cooked AssetRegistry, so without a scan they are missing from the create-match / map
+// vote lists and short-name URLs ("open DM-Map") cannot find them. Defaults cover every layout in use; extra roots
+// come from config so a new layout needs no code change:
+//   [/Script/UnrealTournament.UTGameEngine]
+//   +ExtraMapScanPaths=/Game/SomeNewRoot/
+// NOT a force-rescan: base maps are already in the registry WITH their rich UTLevelSummary tags (screenshot/title/WIP);
+// a force-rescan would overwrite those with bare on-disk entries and re-read every map on each call. A non-forced scan
+// only reads packages not yet known (the pak-mounted maps).
+void ScanDownloadedMapRoots()
+{
+	FAssetRegistryModule& AssetRegistryModule = FModuleManager::LoadModuleChecked<FAssetRegistryModule>(TEXT("AssetRegistry"));
+	TArray<FString> MapScanPaths;
+	MapScanPaths.Add(TEXT("/Game/RestrictedAssets/Maps/"));
+	MapScanPaths.Add(TEXT("/Game/Maps/"));
+	MapScanPaths.Add(TEXT("/Game/RecoveredMaps/"));
+	MapScanPaths.Add(TEXT("/Game/58/"));
+	TArray<FString> ExtraPaths;
+	if (GConfig != nullptr)
+	{
+		GConfig->GetArray(TEXT("/Script/UnrealTournament.UTGameEngine"), TEXT("ExtraMapScanPaths"), ExtraPaths, GEngineIni);
+	}
+	for (FString Extra : ExtraPaths)
+	{
+		Extra.TrimStartAndEndInline();
+		if (Extra.IsEmpty()) { continue; }
+		if (!Extra.StartsWith(TEXT("/"))) { Extra = TEXT("/Game/") + Extra; }
+		if (!Extra.EndsWith(TEXT("/"))) { Extra += TEXT("/"); }
+		MapScanPaths.AddUnique(Extra);
+	}
+	AssetRegistryModule.Get().ScanPathsSynchronous(MapScanPaths, /*bForceRescan=*/false);
+}
+
 void GetAllAssetData(UClass* BaseClass, TArray<FAssetData>& AssetList, bool bRequireEntitlements)
 {
 	// calling this with UBlueprint::StaticClass() is probably a bug where the user intended to call GetAllBlueprintAssetData()
@@ -429,15 +462,7 @@ void GetAllAssetData(UClass* BaseClass, TArray<FAssetData>& AssetList, bool bReq
 	// restart). Bounded to the two map roots; the WITH_EDITOR block above already covers the editor.
 	if (BaseClass == UWorld::StaticClass())
 	{
-		TArray<FString> MapScanPaths;
-		MapScanPaths.Add(TEXT("/Game/RestrictedAssets/Maps/"));
-		MapScanPaths.Add(TEXT("/Game/Maps/"));
-		// NOT a force-rescan: base maps are already in the registry from the cooked AssetRegistry.bin
-		// WITH their rich UTLevelSummary tags (screenshot/title/WIP). A force-rescan would overwrite
-		// those with bare on-disk entries (breaking previews + defaulting WIP) and re-read every map on
-		// each call (slow). A non-forced scan only reads packages not yet known -- i.e. the downloaded
-		// maps -- and leaves the base entries untouched.
-		AssetRegistry.ScanPathsSynchronous(MapScanPaths, /*bForceRescan=*/false);
+		ScanDownloadedMapRoots();
 	}
 
 	FARFilter ARFilter;

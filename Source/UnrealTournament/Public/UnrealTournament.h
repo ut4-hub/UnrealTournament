@@ -106,6 +106,8 @@ extern UNREALTOURNAMENT_API bool LocallyHasAchievement(FName Achievement);
  *			if you load any returned assets always verify that you got back what you were expecting!
  */
 extern UNREALTOURNAMENT_API void GetAllAssetData(UClass* BaseClass, TArray<FAssetData>& AssetList, bool bRequireEntitlements = true);
+/** Scan the map roots (defaults + [/Script/UnrealTournament.UTGameEngine] ExtraMapScanPaths) so pak-mounted maps are known to the asset registry. Cheap to call repeatedly. */
+extern UNREALTOURNAMENT_API void ScanDownloadedMapRoots();
 /** returns asset data for all blueprints of the specified base class in the asset registry
  * this does not actually load assets, so it's fast in a cooked build, although the first time it is run
  * in an uncooked build it will hitch while scanning the asset registry
