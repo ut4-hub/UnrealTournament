@@ -1639,7 +1639,13 @@ void FOnlineSessionUT::RegisterServerWithMaster(FName SessionName, const FOnline
 	FString ServerName;
 	if (!Settings.Get(FName(TEXT("UT_SERVERNAME")), ServerName) || ServerName.IsEmpty())
 	{
-		ServerName = TEXT("UT4 Server (UE5.8 port)");
+		// Version-neutral default. A host/hub can name itself with [OnlineSubsystemUT] ServerName= (Engine.ini or -ini:).
+		ServerName = TEXT("UT4 Server");
+		FString ConfiguredName;
+		if (GConfig && GConfig->GetString(TEXT("OnlineSubsystemUT"), TEXT("ServerName"), ConfiguredName, GEngineIni) && !ConfiguredName.IsEmpty())
+		{
+			ServerName = ConfiguredName;
+		}
 	}
 	FString GameMode;
 	if (!Settings.Get(FName(TEXT("UT_GAMEMODE")), GameMode) || GameMode.IsEmpty())
