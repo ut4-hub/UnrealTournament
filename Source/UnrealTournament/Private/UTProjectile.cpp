@@ -2,6 +2,7 @@
 
 #include "UTProjectile.h"
 #include "UnrealTournament.h"
+#include "ParticleEmitterInstances.h" // UE5.9: FParticleEmitterInstance now in Cascade plugin
 #include "UObject/WeakFieldPtr.h" // TWeakFieldPtr used by DOREPLIFETIME_DIFFNAMES
 #include "UTProjectileMovementComponent.h"
 #include "Net/UnrealNetwork.h"

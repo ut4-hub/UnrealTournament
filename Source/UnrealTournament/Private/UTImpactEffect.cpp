@@ -1,6 +1,7 @@
 // Copyright 1998-2016 Epic Games, Inc. All Rights Reserved.
 #include "UTImpactEffect.h"
 #include "UnrealTournament.h"
+#include "ParticleEmitterInstances.h" // UE5.9: FParticleEmitterInstance now in Cascade plugin
 #include "UTWorldSettings.h"
 #include "Particles/ParticleSystemComponent.h"
 
