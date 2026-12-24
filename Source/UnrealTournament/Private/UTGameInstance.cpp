@@ -1025,7 +1025,7 @@ static TAutoConsoleVariable<int32> CVarSkylightRecaptureOnLoad(
 	ECVF_Default);
 
 static TAutoConsoleVariable<FString> CVarSkylightRecaptureDelays(
-	TEXT("ut.SkylightRecaptureDelays"), TEXT("1,5,10"),
+	TEXT("ut.SkylightRecaptureDelays"), TEXT("3,8,15"),
 	TEXT("Comma separated seconds (game time) after map load at which ut.SkylightRecaptureOnLoad recaptures the sky lights."),
 	ECVF_Default);
 
