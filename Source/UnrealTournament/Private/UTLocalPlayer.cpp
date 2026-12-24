@@ -372,6 +372,24 @@ FText UUTLocalPlayer::GetAccountSummary() const
 *
 * @Comments
 */
+// UE5-PORT(auth-exchangecode): true when launched by a launcher/helper with
+// -AUTH_LOGIN=<user> -AUTH_PASSWORD=<single-use exchange code> -AUTH_TYPE=exchangecode
+// (see ut4-hub/ut4-install docs/PLAY.md). Shared by the one-shot command-line login paths so exactly
+// one of them consumes the code.
+bool UTCmdLineExchangeCodeLogin(FString* OutLogin, FString* OutCode)
+{
+	FString Login, Code, Type;
+	if (FParse::Value(FCommandLine::Get(), TEXT("AUTH_TYPE="), Type) && Type.Equals(TEXT("exchangecode"), ESearchCase::IgnoreCase) &&
+		FParse::Value(FCommandLine::Get(), TEXT("AUTH_LOGIN="), Login) && FParse::Value(FCommandLine::Get(), TEXT("AUTH_PASSWORD="), Code) &&
+		!Login.IsEmpty() && !Code.IsEmpty())
+	{
+		if (OutLogin) { *OutLogin = Login; }
+		if (OutCode) { *OutCode = Code; }
+		return true;
+	}
+	return false;
+}
+
 // UE5-PORT(remember-me): credentials are stored per login-server endpoint so switching
 // master servers preserves each server's saved login. The endpoint identity is the
 // user-entered master URL ([OnlineSubsystemUT]MasterServerOverride in GameUserSettings.ini --
@@ -481,6 +499,13 @@ void UUTLocalPlayer::PlayerAddedShared(class UGameViewportClient* InViewportClie
 				LoginPhase = ELoginPhase::Offline;
 				bPlayingOffline = true;
 				bInitialSignInAttempt = false;
+			}
+			else if (UTCmdLineExchangeCodeLogin(nullptr, nullptr))
+			{
+				// The command-line exchange-code login (fired from InitializeOnlineSubsystem above) is the
+				// only login: don't race it with a saved remember-me token or AutoLogin (the code is single-use).
+				bInitialSignInAttempt = false;
+				LoginPhase = ELoginPhase::Auth;
 			}
 			// UE5-PORT(remember-me): if a refresh token was saved last session (cleared on explicit
 			// logout), silently sign back in to the last login. Takes priority over the generic
@@ -1118,6 +1143,15 @@ void UUTLocalPlayer::LoginOnline(FString EpicID, FString Auth, bool bIsRememberT
 	if (bIsRememberToken)
 	{
 		AccountCreds.Type = TEXT("refresh");
+	}
+	else
+	{
+		// Only when Auth IS the command-line exchange code, so a later manual sign-in is a normal password login.
+		FString CmdCode;
+		if (UTCmdLineExchangeCodeLogin(nullptr, &CmdCode) && CmdCode == Auth)
+		{
+			AccountCreds.Type = TEXT("exchangecode");
+		}
 	}
 
 	// Begin the Login Process...

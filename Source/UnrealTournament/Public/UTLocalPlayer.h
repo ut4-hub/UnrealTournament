@@ -16,6 +16,9 @@
 #include "Interfaces/OnlinePartyInterface.h"
 #include "UTLocalPlayer.generated.h"
 
+// True when launched with -AUTH_LOGIN=<user> -AUTH_PASSWORD=<exchange code> -AUTH_TYPE=exchangecode.
+UNREALTOURNAMENT_API bool UTCmdLineExchangeCodeLogin(FString* OutLogin, FString* OutCode);
+
 class SUTMenuBase;
 class SUTWindowBase;
 class SUTServerBrowserPanel;

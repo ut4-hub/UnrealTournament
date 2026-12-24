@@ -147,7 +147,10 @@ bool FOnlineIdentityUT::LoginInternal(int32 LocalUserNum, const FOnlineAccountCr
 	// UE5-PORT(remember-me): the game sends Type="refresh" with the saved refresh token
 	// (passed as Token) to re-auth silently on launch; otherwise it's a password login.
 	const bool bRefreshGrant = AccountCredentials.Type == TEXT("refresh");
-	if (bRefreshGrant ? Password.IsEmpty() : (Username.IsEmpty() || Password.IsEmpty()))
+	// Single-use exchange code from the master server (GET /account/api/oauth/exchange), as sent by
+	// launchers via -AUTH_TYPE=exchangecode. The code travels in Token; Id is only the display login.
+	const bool bExchangeGrant = AccountCredentials.Type == TEXT("exchangecode");
+	if ((bRefreshGrant || bExchangeGrant) ? Password.IsEmpty() : (Username.IsEmpty() || Password.IsEmpty()))
 	{
 		InCompletionDelegate.Execute(LocalUserNum, false, *FUniqueNetIdUT::EmptyId(), TEXT("Please enter your username and password."));
 		return false;
@@ -156,7 +159,9 @@ bool FOnlineIdentityUT::LoginInternal(int32 LocalUserNum, const FOnlineAccountCr
 	// UT4 game client credentials the master server recognizes (ClientIdentification.Game).
 	const FString BasicAuth = FBase64::Encode(TEXT("1252412dc7704a9690f6ea4611bc81ee:2ca0c925b4674852bff92b26f8322434"));
 	const FString Url = UTSubsystem->GetServiceBaseUrl(TEXT("account")) + TEXT("/account/api/oauth/token");
-	const FString Body = bRefreshGrant
+	const FString Body = bExchangeGrant
+		? FString::Printf(TEXT("grant_type=exchange_code&exchange_code=%s"), *FGenericPlatformHttp::UrlEncode(Password))
+		: bRefreshGrant
 		? FString::Printf(TEXT("grant_type=refresh_token&refresh_token=%s"), *FGenericPlatformHttp::UrlEncode(Password))
 		: FString::Printf(TEXT("grant_type=password&username=%s&password=%s"),
 			*FGenericPlatformHttp::UrlEncode(Username), *FGenericPlatformHttp::UrlEncode(Password));
