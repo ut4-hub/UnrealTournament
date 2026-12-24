@@ -4,6 +4,7 @@
 #include "CoreMinimal.h"
 #include "Engine/Font.h"
 #include "GameFramework/PlayerInput.h"
+#include "Particles/ParticleSystemComponent.h" // UE5.9: Cascade now a plugin
 #include "UTATypes.generated.h"
 
 // Const defines for Dialogs
