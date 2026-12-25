@@ -1331,9 +1331,12 @@ void AUTWeapon::PlayImpactEffects_Implementation(const FVector& TargetLoc, uint8
 			FVector AdjustedTargetLoc = (MaxTracerDist > 0.0f && ((TargetLoc - AdjustedSpawnLocation).SizeSquared() > FMath::Square<float>(MaxTracerDist)))
 				? AdjustedSpawnLocation + MaxTracerDist * (TargetLoc - AdjustedSpawnLocation).GetSafeNormal()
 				: TargetLoc;
-			PSC->SetVectorParameter(NAME_HitLocation, AdjustedTargetLoc);
-			PSC->SetVectorParameter(NAME_LocalHitLocation, PSC->GetComponentTransform().InverseTransformPosition(AdjustedTargetLoc));
-			ModifyFireEffect(PSC);
+			if (PSC != nullptr) // null when nothing can render (-nullrhi, dedicated server)
+			{
+				PSC->SetVectorParameter(NAME_HitLocation, AdjustedTargetLoc);
+				PSC->SetVectorParameter(NAME_LocalHitLocation, PSC->GetComponentTransform().InverseTransformPosition(AdjustedTargetLoc));
+				ModifyFireEffect(PSC);
+			}
 		}
 		// perhaps the muzzle flash also contains hit effect (constant beam, etc) so set the parameter on it instead
 		else if (MuzzleFlash.IsValidIndex(FireMode) && MuzzleFlash[FireMode] != NULL)

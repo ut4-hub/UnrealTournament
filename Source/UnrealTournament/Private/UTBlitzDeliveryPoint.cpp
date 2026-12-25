@@ -33,8 +33,11 @@ void AUTBlitzDeliveryPoint::SpawnDefenseEffect()
 	{
 		UParticleSystem* DesiredEffect = (TeamNum == 0) ? RedDefenseEffect : BlueDefenseEffect;
 		DefensePSC = UGameplayStatics::SpawnEmitterAtLocation(this, DesiredEffect, GetActorLocation() + FVector(0.f, 0.f, 80.f), GetActorRotation());
-		DefensePSC->SetTemplate(DesiredEffect);
-		DefensePSC->ActivateSystem(true);
+		if (DefensePSC != nullptr) // null when nothing can render (-nullrhi)
+		{
+			DefensePSC->SetTemplate(DesiredEffect);
+			DefensePSC->ActivateSystem(true);
+		}
 	}
 	ShowDefenseEffect = TeamNum;
 }

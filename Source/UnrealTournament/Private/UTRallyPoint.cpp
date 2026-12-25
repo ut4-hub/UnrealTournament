@@ -538,7 +538,10 @@ void AUTRallyPoint::OnAvailableEffectChanged()
 			SetAmbientSound(PoweringUpSound, true);
 		}
 		static FName NAME_RingColor(TEXT("RingColor"));
-		AvailableEffectPSC->SetVectorParameter(NAME_RingColor, RingColor);
+		if (AvailableEffectPSC != nullptr) // null when nothing can render (-nullrhi)
+		{
+			AvailableEffectPSC->SetVectorParameter(NAME_RingColor, RingColor);
+		}
 		if (GlowDecalMaterialInstance)
 		{
 			static FName NAME_GlowColor(TEXT("Color"));

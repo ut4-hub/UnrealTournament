@@ -3987,8 +3987,11 @@ void AUTCharacter::PlayLandedEffect_Implementation()
 		FRotator EffectRot = GetCharacterMovement()->CurrentFloor.HitResult.Normal.Rotation();
 		EffectRot.Pitch -= 90.f;
 		UParticleSystemComponent* LandedPSC = UGameplayStatics::SpawnEmitterAtLocation(GetWorld(), EffectToPlay, GetActorLocation() - FVector(0.f, 0.f, GetCapsuleComponent()->GetUnscaledCapsuleHalfHeight() - 4.f), EffectRot, true);
-		float EffectScale = FMath::Clamp(FMath::Square(GetCharacterMovement()->Velocity.Z) / (2.f*LandEffectSpeed*LandEffectSpeed), 0.5f, 1.f);
-		LandedPSC->SetRelativeScale3D(FVector(EffectScale, EffectScale, 1.f));
+		if (LandedPSC != nullptr) // null when nothing can render (-nullrhi, dedicated server)
+		{
+			float EffectScale = FMath::Clamp(FMath::Square(GetCharacterMovement()->Velocity.Z) / (2.f*LandEffectSpeed*LandEffectSpeed), 0.5f, 1.f);
+			LandedPSC->SetRelativeScale3D(FVector(EffectScale, EffectScale, 1.f));
+		}
 	}
 }
 

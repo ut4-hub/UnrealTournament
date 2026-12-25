@@ -417,9 +417,12 @@ void AUTWeap_LightningRifle::ChainLightning(FHitResult Hit)
 			VictimPawn->TakeDamage(ChainDamage, DamageEvent, UTOwner->GetController(), this);
 			FVector BeamSpawn = VictimPawn->GetActorLocation();
 			UParticleSystemComponent* PSC = UGameplayStatics::SpawnEmitterAtLocation(GetWorld(), FireEffect[0], BeamHitLocation, (BeamSpawn - BeamHitLocation).Rotation(), true);
-			PSC->SetVectorParameter(NAME_HitLocation, BeamSpawn);
-			PSC->SetVectorParameter(NAME_LocalHitLocation, PSC->GetComponentTransform().InverseTransformPosition(BeamSpawn));
-			PSC->CustomTimeDilation = 0.2f;
+			if (PSC != nullptr) // null when nothing can render (-nullrhi, dedicated server)
+			{
+				PSC->SetVectorParameter(NAME_HitLocation, BeamSpawn);
+				PSC->SetVectorParameter(NAME_LocalHitLocation, PSC->GetComponentTransform().InverseTransformPosition(BeamSpawn));
+				PSC->CustomTimeDilation = 0.2f;
+			}
 		}
 	}
 }

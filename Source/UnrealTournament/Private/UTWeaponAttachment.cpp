@@ -284,9 +284,12 @@ void AUTWeaponAttachment::PlayFiringEffects()
 	if (FireEffect.IsValidIndex(UTOwner->FireMode) && FireEffect[UTOwner->FireMode] != NULL)
 	{
 		UParticleSystemComponent* PSC = UGameplayStatics::SpawnEmitterAtLocation(GetWorld(), FireEffect[UTOwner->FireMode], SpawnLocation, (UTOwner->FlashLocation.Position - SpawnLocation).Rotation(), true);
-		PSC->SetVectorParameter(NAME_HitLocation, UTOwner->FlashLocation.Position);
-		PSC->SetVectorParameter(NAME_LocalHitLocation, PSC->GetComponentTransform().InverseTransformPosition(UTOwner->FlashLocation.Position));
-		ModifyFireEffect(PSC);
+		if (PSC != nullptr) // null when nothing can render (-nullrhi, dedicated server)
+		{
+			PSC->SetVectorParameter(NAME_HitLocation, UTOwner->FlashLocation.Position);
+			PSC->SetVectorParameter(NAME_LocalHitLocation, PSC->GetComponentTransform().InverseTransformPosition(UTOwner->FlashLocation.Position));
+			ModifyFireEffect(PSC);
+		}
 	}
 	// perhaps the muzzle flash also contains hit effect (constant beam, etc) so set the parameter on it instead
 	else if (MuzzleFlash.IsValidIndex(UTOwner->FireMode) && MuzzleFlash[UTOwner->FireMode] != NULL)
