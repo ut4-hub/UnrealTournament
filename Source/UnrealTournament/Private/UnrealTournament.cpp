@@ -112,6 +112,17 @@ static void UTApplyIntelVulkanPSOPrecachePolicy()
 		return;
 	}
 
+	// Scope: integrated Intel GPUs that are not Arc. Arc and DG parts (including newer integrated chips that carry the Arc name,
+	// e.g. Meteor Lake) are untested with this setting: with it off they hit a separate, timing dependent crash in the
+	// driver, so they keep the engine default.
+	const FString AdapterName = GRHIAdapterName;
+	const bool bArcOrDG = AdapterName.Contains(TEXT("Arc"), ESearchCase::IgnoreCase) || AdapterName.Contains(TEXT("DG"), ESearchCase::CaseSensitive);
+	if (!GRHIDeviceIsIntegrated || bArcOrDG)
+	{
+		UE_LOG(LogInit, Display, TEXT("Intel Vulkan GPU '%s' (integrated=%d): r.PSOPrecaching left unchanged"), *AdapterName, GRHIDeviceIsIntegrated ? 1 : 0);
+		return;
+	}
+
 	IConsoleVariable* PrecacheCVar = IConsoleManager::Get().FindConsoleVariable(TEXT("r.PSOPrecaching"));
 	if (PrecacheCVar == nullptr)
 	{
@@ -127,7 +138,7 @@ static void UTApplyIntelVulkanPSOPrecachePolicy()
 	}
 
 	PrecacheCVar->Set(0, ECVF_SetByCode);
-	UE_LOG(LogInit, Display, TEXT("Intel Vulkan GPU on Linux: r.PSOPrecaching set to 0 (avoids multi-GB Mesa ANV compiles of unused precached compute shaders); set r.PSOPrecaching explicitly to override"));
+	UE_LOG(LogInit, Display, TEXT("Intel integrated Vulkan GPU on Linux: r.PSOPrecaching set to 0 (avoids multi-GB Mesa ANV compiles of unused precached compute shaders); set r.PSOPrecaching explicitly to override"));
 }
 #endif
 
