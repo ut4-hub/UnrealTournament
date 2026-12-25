@@ -2150,9 +2150,21 @@ void AUTCharacter::PlayDying()
 
 void AUTCharacter::DeathAnimEnd(UAnimMontage* Montage, bool bInterrupted)
 {
+	// This delegate is fired from the montage blending-out event queue, which the mesh dispatches from inside
+	// USkeletalMeshComponent::PostAnimEvaluation() (FinalizeBoneTransform -> DispatchQueuedAnimEvents).
+	// StartRagdoll() calls RefreshBoneTransforms() on that same mesh, which re-enters PostAnimEvaluation()
+	// and trips the bPostEvaluatingAnimation recursion check. Defer the ragdoll start until evaluation has finished.
 	if (!IsHidden() && !IsRagdoll())
 	{
-		StartRagdoll();
+		TWeakObjectPtr<AUTCharacter> WeakThis(this);
+		GetWorldTimerManager().SetTimerForNextTick(FTimerDelegate::CreateLambda([WeakThis]()
+		{
+			AUTCharacter* This = WeakThis.Get();
+			if (This != nullptr && !This->IsHidden() && !This->IsRagdoll())
+			{
+				This->StartRagdoll();
+			}
+		}));
 	}
 }
 
