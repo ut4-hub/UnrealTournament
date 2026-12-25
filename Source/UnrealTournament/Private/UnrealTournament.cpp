@@ -17,6 +17,11 @@
 #include "MaterialDomain.h" // MD_Surface moved here in 5.x
 #include "Runtime/Launch/Resources/Version.h"
 
+#if PLATFORM_LINUX && !UE_SERVER && !WITH_EDITOR
+#include "RHI.h"
+#include "HAL/IConsoleManager.h"
+#endif
+
 #if WITH_PROFILE
 #include "OnlineSubsystemMcp.h"
 #include "GameServiceMcp.h"
@@ -85,10 +90,53 @@ void FUTModule::StartupModule()
 
 #else
 
+#if PLATFORM_LINUX && !UE_SERVER
+/**
+ * Linux client, Vulkan on an Intel GPU: turn PSO precaching off.
+ *
+ * Mesa's ANV compiler can spend minutes and several GB of memory on a few very large precached compute shaders
+ * (the MegaLights light-sample generation permutations; the project does not enable MegaLights). The register allocator's
+ * interference graph grows quadratically while it spills, so the client's memory climbs by 5-13 MB per frame
+ * until the container or the machine runs out (measured: 3 GB to over 10 GB within 2 minutes on Meteor Lake; reported on Raptor
+ * Lake and Comet Lake graphics). Without precaching a shader is compiled only when a draw needs it.
+ *
+ * The RHI is initialised before game modules are loaded, so the vendor is known here, and the global compute
+ * precache runs later in FEngineLoop::Init, so the cvar still takes effect. An explicit setting of
+ * r.PSOPrecaching (Engine.ini, command line, device profile, scalability, ConsoleVariables.ini) always wins.
+ */
+static void UTApplyIntelVulkanPSOPrecachePolicy()
+{
+	if (IsRunningDedicatedServer() || RHIGetInterfaceType() != ERHIInterfaceType::Vulkan || !IsRHIDeviceIntel())
+	{
+		return;
+	}
+
+	IConsoleVariable* PrecacheCVar = IConsoleManager::Get().FindConsoleVariable(TEXT("r.PSOPrecaching"));
+	if (PrecacheCVar == nullptr)
+	{
+		return;
+	}
+
+	if ((PrecacheCVar->GetFlags() & ECVF_SetByMask) != ECVF_SetByConstructor)
+	{
+		UE_LOG(UT, Log, TEXT("Intel Vulkan GPU: r.PSOPrecaching was set explicitly (%s), value %d kept"),
+			GetConsoleVariableSetByName(PrecacheCVar->GetFlags()), PrecacheCVar->GetInt());
+		return;
+	}
+
+	PrecacheCVar->Set(0, ECVF_SetByCode);
+	UE_LOG(UT, Log, TEXT("Intel Vulkan GPU on Linux: r.PSOPrecaching set to 0 (avoids multi-GB Mesa ANV compiles of unused precached compute shaders); set r.PSOPrecaching explicitly to override"));
+}
+#endif
+
 void FUTModule::StartupModule()
 {
 	// set up our handler for network versioning
 	FNetworkVersion::GetLocalNetworkVersionOverride.BindStatic(&UTGetNetworkVersion);
+
+#if PLATFORM_LINUX && !UE_SERVER
+	UTApplyIntelVulkanPSOPrecachePolicy();
+#endif
 }
 #endif
 
