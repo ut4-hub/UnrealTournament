@@ -106,7 +106,8 @@ void FUTModule::StartupModule()
  */
 static void UTApplyIntelVulkanPSOPrecachePolicy()
 {
-	if (IsRunningDedicatedServer() || RHIGetInterfaceType() != ERHIInterfaceType::Vulkan || !IsRHIDeviceIntel())
+	// GRHIVendorId directly: IsRHIDeviceIntel() check()s that the id is non-zero
+	if (IsRunningDedicatedServer() || RHIGetInterfaceType() != ERHIInterfaceType::Vulkan || GRHIVendorId != 0x8086)
 	{
 		return;
 	}
@@ -119,13 +120,14 @@ static void UTApplyIntelVulkanPSOPrecachePolicy()
 
 	if ((PrecacheCVar->GetFlags() & ECVF_SetByMask) != ECVF_SetByConstructor)
 	{
-		UE_LOG(UT, Log, TEXT("Intel Vulkan GPU: r.PSOPrecaching was set explicitly (%s), value %d kept"),
+		// LogInit Display: the UT category is set to Warning in DefaultEngine.ini, so a Log line there never reaches the log
+		UE_LOG(LogInit, Display, TEXT("Intel Vulkan GPU: r.PSOPrecaching was set explicitly (%s), value %d kept"),
 			GetConsoleVariableSetByName(PrecacheCVar->GetFlags()), PrecacheCVar->GetInt());
 		return;
 	}
 
 	PrecacheCVar->Set(0, ECVF_SetByCode);
-	UE_LOG(UT, Log, TEXT("Intel Vulkan GPU on Linux: r.PSOPrecaching set to 0 (avoids multi-GB Mesa ANV compiles of unused precached compute shaders); set r.PSOPrecaching explicitly to override"));
+	UE_LOG(LogInit, Display, TEXT("Intel Vulkan GPU on Linux: r.PSOPrecaching set to 0 (avoids multi-GB Mesa ANV compiles of unused precached compute shaders); set r.PSOPrecaching explicitly to override"));
 }
 #endif
 
