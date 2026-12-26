@@ -33,7 +33,15 @@ private:
 	FReply OnAddClicked();
 	void SetStatus(const FString& Text);
 	FReply Act(const FUniqueNetIdRef& Id, int32 Action);
+	void RebuildChat();
+	void OnChatArrived(const FString& FriendId);
+	void SendChatFromInput();
 	TSharedPtr<class SVerticalBox> ListBox;
+	TSharedPtr<class SVerticalBox> ChatLines;
+	TSharedPtr<class SEditableTextBox> ChatInput;
+	TSharedPtr<class STextBlock> ChatTitle;
+	FString ChatFriendId, ChatFriendName;
+	FDelegateHandle SocialChatHandle, SocialStateHandle;
 	TSharedPtr<class SEditableTextBox> NameBox;
 	TSharedPtr<class STextBlock> StatusText;
 	FDelegateHandle FriendsChangeHandle, BlockedHandle;

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """End-to-end: master friend actions (REST) -> ejabberd rosters -> presence and chat. No admin call is made by the
 test itself. Usage: xmpp_friend_sync_test.py <master url> <secrets dir>. Tokens are never printed."""
-import sys, json, time, base64, urllib.request, urllib.parse, urllib.error, subprocess
+import os, sys, json, time, base64, urllib.request, urllib.parse, urllib.error, subprocess
 from xmpplib import Conn, HOST
 base, sec = sys.argv[1].rstrip('/'), sys.argv[2]
 CL = base64.b64encode(b"1252412dc7704a9690f6ea4611bc81ee:2ca0c925b4674852bff92b26f8322434").decode()

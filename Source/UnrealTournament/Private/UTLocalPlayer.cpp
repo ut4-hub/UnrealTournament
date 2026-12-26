@@ -2,6 +2,7 @@
 
 #include "UTLocalPlayer.h"
 #include "UnrealTournament.h"
+#include "UTSocialApi.h"
 #include "UTCharacter.h"
 #include "Online.h"
 #include "OnlineSubsystemTypes.h"
@@ -446,6 +447,7 @@ void UUTLocalPlayer::PlayerAddedShared(class UGameViewportClient* InViewportClie
 		return;
 	}
 	bPlayerAddedInitDone = true;
+	PostLoadMapHandle = FCoreUObjectDelegates::PostLoadMapWithWorld.AddUObject(this, &UUTLocalPlayer::OnMapLoadedForPresence);
 
 #if !UE_SERVER
 	SUWindowsStyle::Initialize();
@@ -3677,13 +3679,29 @@ void UUTLocalPlayer::OnDestroySessionComplete(FName SessionName, bool bWasSucces
 	}
 }
 
+FString UUTLocalPlayer::CurrentJoinAddress() const
+{
+	UWorld* W = GetWorld();
+	UNetDriver* Driver = W ? W->GetNetDriver() : nullptr;
+	if (Driver && Driver->ServerConnection)
+	{
+		return IUTSocial::MakeJoinAddress(Driver->ServerConnection->URL.Host, Driver->ServerConnection->URL.Port);
+	}
+	return FString();
+}
+
+void UUTLocalPlayer::OnMapLoadedForPresence(UWorld* LoadedWorld)
+{
+	// After every completed map load (hub, instance, direct travel, back to the menus): tell friends where this client is now.
+	if (LoadedWorld != GetWorld()) { return; }
+	if (TSharedPtr<IUTSocial, ESPMode::ThreadSafe> Social = IUTSocial::Get())
+	{
+		Social->SetOwnJoinAddress(CurrentJoinAddress());
+	}
+}
+
 void UUTLocalPlayer::UpdatePresence(FString NewPresenceString, bool bAllowInvites, bool bAllowJoinInProgress, bool bAllowJoinViaPresence, bool bAllowJoinViaPresenceFriendsOnly)
 {
-	// XMPP code isn't working correctly on linux
-#if PLATFORM_LINUX
-	return;
-#endif
-
 	UE_LOG(UT,Log,TEXT("UpdatePResence %i %i %i %i"), bAllowInvites, bAllowJoinInProgress, bAllowJoinViaPresence, bAllowJoinViaPresenceFriendsOnly);
 	if (OnlineIdentityInterface.IsValid() && OnlineSessionInterface.IsValid() && OnlinePresenceInterface.IsValid())
 	{
@@ -3713,6 +3731,13 @@ void UUTLocalPlayer::UpdatePresence(FString NewPresenceString, bool bAllowInvite
 						}
 					}
 				}
+			}
+
+			if (TSharedPtr<IUTSocial, ESPMode::ThreadSafe> Social = IUTSocial::Get())
+			{
+				// where the friends can join: the server this client is connected to (none in the menus)
+				const FString JoinAddress = CurrentJoinAddress();
+				Social->SetOwnJoinAddress(JoinAddress);
 			}
 
 			TSharedPtr<FOnlineUserPresence> CurrentPresence;
