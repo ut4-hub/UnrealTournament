@@ -329,6 +329,11 @@ public:
 	/** Called by the game mode after login: sends the voice marker to clients that announced voice. */
 	void SendVoiceMarkerIfAnnounced();
 
+	/** Client: keep the voice interface's local and remote talkers equal to the players of this connection. */
+	void RegisterVoiceTalkers();
+	FTimerHandle VoiceRegisterTimer;
+	bool bVoiceLocalRegistered = false;
+
 	/** Consumes the voice marker; returns true if Message was the marker (it is then never shown). */
 	bool HandleVoiceMarker(class AUTPlayerState* Speaker, const FString& Message, FName Destination);
 

@@ -211,6 +211,77 @@ bool FOnlineVoiceUT::RegisterLocalTalker(uint32 LocalUserNum)
 	return FOnlineVoiceImpl::RegisterLocalTalker(LocalUserNum);
 }
 
+bool FOnlineVoiceUT::RegisterRemoteTalker(const FUniqueNetId& UniqueId)
+{
+	if (!OnlineSubsystem || !VoiceEngine.IsValid()) { return false; }
+	if (FindRemoteTalker(UniqueId) != nullptr) { return true; }  // already known: nothing to redo
+	const int32 AddIndex = RemoteTalkers.AddZeroed();
+	RemoteTalkers[AddIndex].TalkerId = UniqueId.AsShared();
+	VoiceEngine->RegisterRemoteTalker(UniqueId);
+	ProcessMuteChangeNotification();
+	return VoiceEngine->StartRemoteVoiceProcessing(UniqueId) == ONLINE_SUCCESS;
+}
+
+bool FOnlineVoiceUT::UnregisterRemoteTalker(const FUniqueNetId& UniqueId)
+{
+	if (!OnlineSubsystem || !VoiceEngine.IsValid() || FindRemoteTalker(UniqueId) == nullptr) { return false; }
+	for (int32 Index = 0; Index < RemoteTalkers.Num(); Index++)
+	{
+		const FRemoteTalker& Talker = RemoteTalkers[Index];
+		if (*Talker.TalkerId == UniqueId)
+		{
+			if (OnPlayerTalkingStateChangedDelegates.IsBound() && (Talker.bIsTalking || Talker.bWasTalking))
+			{
+				OnPlayerTalkingStateChangedDelegates.Broadcast(Talker.TalkerId.ToSharedRef(), false);
+			}
+			RemoteTalkers.RemoveAtSwap(Index);
+			break;
+		}
+	}
+	return VoiceEngine->UnregisterRemoteTalker(UniqueId) == ONLINE_SUCCESS;
+}
+
+bool FOnlineVoiceUT::MuteRemoteTalker(uint8 LocalUserNum, const FUniqueNetId& PlayerId, bool bIsSystemWide)
+{
+	if (LocalUserNum >= MaxLocalTalkers) { return false; }
+	if (bIsSystemWide)
+	{
+		SystemMuteList.AddUnique(FUniqueNetIdWrapper(PlayerId.AsShared()));
+		ProcessMuteChangeNotification();
+		return false;
+	}
+	if (VoiceEngine.IsValid() && FindRemoteTalker(PlayerId) != nullptr)
+	{
+		MuteList.AddUnique(FUniqueNetIdWrapper(PlayerId.AsShared()));
+		return true;
+	}
+	return false;
+}
+
+bool FOnlineVoiceUT::UnmuteRemoteTalker(uint8 LocalUserNum, const FUniqueNetId& PlayerId, bool bIsSystemWide)
+{
+	if (LocalUserNum >= MaxLocalTalkers) { return false; }
+	if (bIsSystemWide)
+	{
+		SystemMuteList.RemoveSingleSwap(FUniqueNetIdWrapper(PlayerId.AsShared()));
+		ProcessMuteChangeNotification();
+		return false;
+	}
+	if (VoiceEngine.IsValid() && FindRemoteTalker(PlayerId) != nullptr && !IsSystemWideMuted(PlayerId))
+	{
+		MuteList.RemoveSingleSwap(FUniqueNetIdWrapper(PlayerId.AsShared()));
+	}
+	return false;
+}
+
+void FOnlineVoiceUT::ProcessMuteChangeNotification()
+{
+	if (VoiceEngine.IsValid())
+	{
+		for (int32 Index = 0; Index < MaxLocalTalkers; Index++) { UpdateMuteListForLocalTalker(Index); }
+	}
+}
+
 void FOnlineVoiceUT::StartNetworkedVoice(uint8 LocalUserNum)
 {
 	if (bRegistering || !bAppActive)

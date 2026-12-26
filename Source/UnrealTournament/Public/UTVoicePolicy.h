@@ -48,6 +48,12 @@ struct UNREALTOURNAMENT_API FUTVoicePolicy
 	static FUTVoiceParty GetParty(const AUTBasePlayerController* PC);
 
 	/** Marker sent once to a client that announced voice support (never shown as chat). */
+	/**
+	 * The server may tell a client that voice is supported (the client then sends voice) only when the server's own
+	 * voice rule driver is the game net driver. Without it nobody enforces who hears whom, so voice stays off.
+	 */
+	static bool MayAnnounceVoice(bool bRuleDriverActive, bool bClientAnnounced) { return bRuleDriverActive && bClientAnnounced; }
+
 	static const TCHAR* GetServerMarker();
 	/** URL option name a voice-capable client puts into its connect URL. */
 	static const TCHAR* GetClientOption();

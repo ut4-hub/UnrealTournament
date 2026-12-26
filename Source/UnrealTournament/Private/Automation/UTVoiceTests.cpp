@@ -72,3 +72,14 @@ bool FUTVoiceMacMicTextTest::RunTest(const FString& Parameters)
 }
 
 #endif
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FUTVoiceNoRuleDriverTest, "UT.Voice.Policy.NoRuleDriverMeansNoVoice", EAutomationTestFlags_ApplicationContextMask | EAutomationTestFlags::ProductFilter)
+bool FUTVoiceNoRuleDriverTest::RunTest(const FString& Parameters)
+{
+	// Without the voice rule driver the server never announces voice, whoever asks.
+	TestFalse(TEXT("no driver, client announced"), FUTVoicePolicy::MayAnnounceVoice(false, true));
+	TestFalse(TEXT("no driver, client did not announce"), FUTVoicePolicy::MayAnnounceVoice(false, false));
+	TestFalse(TEXT("driver, client did not announce"), FUTVoicePolicy::MayAnnounceVoice(true, false));
+	TestTrue(TEXT("driver and announced"), FUTVoicePolicy::MayAnnounceVoice(true, true));
+	return true;
+}

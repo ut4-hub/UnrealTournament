@@ -123,6 +123,13 @@ public class UnrealTournament : ModuleRules
 
         CircularlyReferencedDependentModules.Add("BlueprintContext");
 
+        // TEST ONLY: voice test console commands (Private/Automation/UTVoiceTestCommands.cpp). Off unless
+        // the build environment sets UT_VOICE_TEST_CAPTURE=1; no release script sets it.
+        PrivateDefinitions.Add(
+            System.Environment.GetEnvironmentVariable("UT_VOICE_TEST_CAPTURE") == "1"
+                ? "UT_VOICE_TEST_CAPTURE=1"
+                : "UT_VOICE_TEST_CAPTURE=0");
+
         if (!IsLicenseeBuild())
         {
             PublicDefinitions.Add("WITH_PROFILE=1");
