@@ -11,6 +11,7 @@
 #include "GameFramework/GameStateBase.h"
 #include "GameFramework/PlayerState.h"
 #include "UTLocalPlayer.h"
+#include "UTBasePlayerController.h"
 #include "UTPlayerState.h"
 #include "UTLobbyPC.h"
 #include "UTLobbyPlayerState.h"
@@ -94,6 +95,15 @@ namespace
 		}
 	}
 
+	void Talk(const TArray<FString>& Args)
+	{
+		// the same path as the push-to-talk key, without needing a loaded profile
+		AUTBasePlayerController* PC = Cast<AUTBasePlayerController>(LocalPC());
+		if (!PC || Args.Num() < 1) { return; }
+		PC->ToggleSpeaking(Args[0] != TEXT("0"));
+		UE_LOG(LogUTVoiceTest, Display, TEXT("VOICETEST talk %s"), *Args[0]);
+	}
+
 	/** Lines: "<seconds> <console command>" ; "#" starts a comment. Times are from the start of the script. */
 	struct FScript
 	{
@@ -149,6 +159,7 @@ namespace
 	FAutoConsoleCommand CmdCreate(TEXT("ut.VoiceTestCreate"), TEXT("<ruleset> <map>: create a hub match"), FConsoleCommandWithArgsDelegate::CreateLambda(Create));
 	FAutoConsoleCommand CmdJoin(TEXT("ut.VoiceTestJoin"), TEXT("join the first hub match"), FConsoleCommandWithArgsDelegate::CreateLambda(Join));
 	FAutoConsoleCommand CmdMute(TEXT("ut.VoiceTestMute"), TEXT("<name part>: toggle the manual mute"), FConsoleCommandWithArgsDelegate::CreateLambda(Mute));
+	FAutoConsoleCommand CmdTalk(TEXT("ut.VoiceTestTalk"), TEXT("1|0: push to talk down or up"), FConsoleCommandWithArgsDelegate::CreateLambda(Talk));
 	FAutoConsoleCommand CmdScript(TEXT("ut.VoiceTestScript"), TEXT("<file>: run timed console commands"), FConsoleCommandWithArgsDelegate::CreateLambda(RunScript));
 }
 
