@@ -1,6 +1,10 @@
 // Copyright Epic Games, Inc. All Rights Reserved.
 
 #include "OnlineIdentityUT.h"
+#ifndef UT_VOICE_TEST_CAPTURE
+#define UT_VOICE_TEST_CAPTURE 0
+#endif
+#include "Misc/FileHelper.h"
 #include "Misc/CommandLine.h"
 #include "Misc/ConfigCacheIni.h"
 #include "Misc/Guid.h"
@@ -259,6 +263,15 @@ bool FOnlineIdentityUT::AutoLogin(int32 LocalUserNum)
 
 	FParse::Value(FCommandLine::Get(), TEXT("AUTH_LOGIN="), LoginStr);
 	FParse::Value(FCommandLine::Get(), TEXT("AUTH_PASSWORD="), PasswordStr);
+#if UT_VOICE_TEST_CAPTURE
+	// TEST ONLY (compiled out of normal builds): the one-time login code can come from a file, so it never
+	// appears on a command line.
+	FString CodeFile;
+	if (PasswordStr.IsEmpty() && FParse::Value(FCommandLine::Get(), TEXT("AuthCodeFile="), CodeFile) && FFileHelper::LoadFileToString(PasswordStr, *CodeFile))
+	{
+		PasswordStr.TrimStartAndEndInline();
+	}
+#endif
 	FParse::Value(FCommandLine::Get(), TEXT("AUTH_TYPE="), TypeStr);
 
 	bool bEnableWarning = LoginStr.Len() > 0 || PasswordStr.Len() > 0 || TypeStr.Len() > 0;
