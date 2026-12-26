@@ -21,6 +21,8 @@
 #include "UTLobbyPC.h"
 #include "UTLobbyPlayerState.h"
 #include "UTLobbyGameState.h"
+#include "UTReplicatedGameRuleset.h"
+#include "UTReplicatedMapInfo.h"
 #include "UTLobbyMatchInfo.h"
 #include "Misc/CoreDelegates.h"
 #include "Misc/CommandLine.h"
@@ -69,7 +71,17 @@ namespace
 		{
 			for (AUTReplicatedGameRuleset* R : GS->AvailableGameRulesets) { if (R) { UE_LOG(LogUTVoiceTest, Display, TEXT("VOICETEST ruleset %s"), *R->Data.UniqueTag); } }
 		}
-		PS->ServerCreateInstance(TEXT("VoiceTest"), Args[0], Args[1], false, false, true, false, false, /*bots*/ false, 0, false, false);
+		FString Map = Args[1];
+		if (GS && Map == TEXT("auto"))
+		{
+			// the first map of the ruleset, as the setup dialog would pick it
+			for (AUTReplicatedGameRuleset* R : GS->AvailableGameRulesets)
+			{
+				if (R && R->Data.UniqueTag == Args[0] && R->MapList.Num() > 0 && R->MapList[0]) { Map = R->MapList[0]->MapPackageName; break; }
+			}
+			UE_LOG(LogUTVoiceTest, Display, TEXT("VOICETEST create map=%s"), *Map);
+		}
+		PS->ServerCreateInstance(TEXT("VoiceTest"), Args[0], Map, false, false, true, false, false, /*bots*/ false, 0, false, false);
 		UE_LOG(LogUTVoiceTest, Display, TEXT("VOICETEST create requested ruleset=%s map=%s"), *Args[0], *Args[1]);
 	}
 
