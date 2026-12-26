@@ -13,6 +13,7 @@
 #include "UTLocalPlayer.h"
 #include "UTBasePlayerController.h"
 #include "UTOnlineGameSearchBase.h"
+#include "UTOnlineGameSettingsBase.h"
 #include "OnlineSubsystem.h"
 #include "OnlineSessionSettings.h"
 #include "Interfaces/OnlineSessionInterface.h"
