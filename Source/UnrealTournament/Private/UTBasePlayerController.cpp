@@ -1426,9 +1426,20 @@ void AUTBasePlayerController::ClientEnableNetworkVoice_Implementation(bool bEnab
 	ToggleSpeaking(WantsOpenMic());
 }
 
+#if UT_VOICE_TEST_CAPTURE
+// TEST ONLY (compiled out of normal builds): lets a test client send voice although the server never announced support,
+// to prove that the server survives such a client.
+static TAutoConsoleVariable<int32> CVarVoiceTestIgnoreMarker(TEXT("ut.VoiceTestIgnoreMarker"), 0, TEXT("TEST ONLY: send voice without the server's marker"));
+#endif
+
 void AUTBasePlayerController::ToggleSpeaking(bool bSpeaking)
 {
-	if (bSpeaking && !bServerVoiceCapable)
+#if UT_VOICE_TEST_CAPTURE
+	const bool bIgnoreMarker = CVarVoiceTestIgnoreMarker.GetValueOnGameThread() != 0;
+#else
+	const bool bIgnoreMarker = false;
+#endif
+	if (bSpeaking && !bServerVoiceCapable && !bIgnoreMarker)
 	{
 		// Old server (or marker not received yet): voice would get this client disconnected.
 		return;
