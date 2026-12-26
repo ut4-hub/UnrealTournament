@@ -31,8 +31,16 @@ public class OnlineSubsystemUT : ModuleRules
 				"Slate",
 				"SlateCore",
 				"ApplicationCore",
+				"XMPP",
 			}
 		);
+
+		// TEST ONLY: allows an unencrypted ws:// chat address (private test servers). Off unless the build
+		// environment sets UT_SOCIAL_TEST_WS=1; no release script sets it.
+		PrivateDefinitions.Add(
+			System.Environment.GetEnvironmentVariable("UT_SOCIAL_TEST_WS") == "1"
+				? "UT_SOCIAL_TEST_WS=1"
+				: "UT_SOCIAL_TEST_WS=0");
 
 		// TEST ONLY: replaces the microphone by a WAV file (-VoiceTestWav=). Off unless the build
 		// environment explicitly sets UT_VOICE_TEST_CAPTURE=1; no release script sets it.

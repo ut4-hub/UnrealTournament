@@ -13,6 +13,7 @@
 #include "Interfaces/OnlineUserInterface.h"
 #include "Widgets/Input/SEditableTextBox.h"
 #include "Widgets/Layout/SScrollBox.h"
+#include "UTSocialApi.h"
 #endif
 
 #if !UE_SERVER
@@ -72,7 +73,31 @@ void SUTFriendsWidget::Construct(const FArguments& InArgs)
 					SAssignNew(ListBox, SVerticalBox)
 				]
 			]
+			+ SVerticalBox::Slot().AutoHeight().Padding(0, 8, 0, 0)
+			[
+				SAssignNew(ChatTitle, STextBlock).Font(FCoreStyle::GetDefaultFontStyle("Bold", 12))
+			]
+			+ SVerticalBox::Slot().FillHeight(1.f)
+			[
+				SNew(SScrollBox)
+				+ SScrollBox::Slot()
+				[
+					SAssignNew(ChatLines, SVerticalBox)
+				]
+			]
+			+ SVerticalBox::Slot().AutoHeight()
+			[
+				SAssignNew(ChatInput, SEditableTextBox)
+				.HintText(NSLOCTEXT("UTFriends", "ChatHint", "Type a message and press Enter"))
+				.OnTextCommitted_Lambda([this](const FText&, ETextCommit::Type Type) { if (Type == ETextCommit::OnEnter) { SendChatFromInput(); } })
+			]
 		]);
+
+	if (TSharedPtr<IUTSocial, ESPMode::ThreadSafe> Social = IUTSocial::Get())
+	{
+		SocialChatHandle = Social->OnChatReceived().AddSP(this, &SUTFriendsWidget::OnChatArrived);
+		SocialStateHandle = Social->OnSocialStateChanged().AddSP(this, &SUTFriendsWidget::Rebuild);
+	}
 
 	if (IOnlineSubsystem* OSS = IOnlineSubsystem::Get())
 	{
@@ -95,6 +120,11 @@ void SUTFriendsWidget::Construct(const FArguments& InArgs)
 SUTFriendsWidget::~SUTFriendsWidget()
 {
 #if !WITH_SOCIAL
+	if (TSharedPtr<IUTSocial, ESPMode::ThreadSafe> Social = IUTSocial::Get())
+	{
+		Social->OnChatReceived().Remove(SocialChatHandle);
+		Social->OnSocialStateChanged().Remove(SocialStateHandle);
+	}
 	if (IOnlineSubsystem* OSS = IOnlineSubsystem::Get())
 	{
 		IOnlineFriendsPtr Friends = OSS->GetFriendsInterface();
@@ -116,6 +146,18 @@ void SUTFriendsWidget::SetStatus(const FString& Text)
 // Action: 0 remove/decline/cancel, 1 accept, 2 block, 3 unblock
 FReply SUTFriendsWidget::Act(const FUniqueNetIdRef& Id, int32 Action)
 {
+	if (Action == 4)
+	{
+		ChatFriendId = Id->ToString();
+		IOnlineSubsystem* S = IOnlineSubsystem::Get();
+		IOnlineFriendsPtr F = S ? S->GetFriendsInterface() : nullptr;
+		TSharedPtr<FOnlineFriend> Fr = F.IsValid() ? F->GetFriend(0, *Id, TEXT("default")) : nullptr;
+		ChatFriendName = Fr.IsValid() ? Fr->GetDisplayName() : ChatFriendId.Left(8);
+		if (TSharedPtr<IUTSocial, ESPMode::ThreadSafe> Social = IUTSocial::Get()) { Social->ClearUnread(ChatFriendId); }
+		Rebuild();
+		RebuildChat();
+		return FReply::Handled();
+	}
 	IOnlineSubsystem* OSS = IOnlineSubsystem::Get();
 	IOnlineFriendsPtr Friends = OSS ? OSS->GetFriendsInterface() : nullptr;
 	if (!Friends.IsValid()) { return FReply::Handled(); }
@@ -165,6 +207,46 @@ FReply SUTFriendsWidget::OnAddClicked()
 	return FReply::Handled();
 }
 
+void SUTFriendsWidget::OnChatArrived(const FString& FriendId)
+{
+	TSharedPtr<IUTSocial, ESPMode::ThreadSafe> Social = IUTSocial::Get();
+	if (Social.IsValid() && FriendId == ChatFriendId) { Social->ClearUnread(FriendId); RebuildChat(); }
+	Rebuild();
+}
+
+void SUTFriendsWidget::SendChatFromInput()
+{
+	TSharedPtr<IUTSocial, ESPMode::ThreadSafe> Social = IUTSocial::Get();
+	if (!Social.IsValid() || ChatFriendId.IsEmpty() || !ChatInput.IsValid()) { return; }
+	FString Err;
+	const FString Text = ChatInput->GetText().ToString();
+	if (Social->SendChat(ChatFriendId, Text, Err)) { ChatInput->SetText(FText::GetEmpty()); SetStatus(FString()); }
+	else if (!Err.IsEmpty()) { SetStatus(Err); }
+	RebuildChat();
+}
+
+void SUTFriendsWidget::RebuildChat()
+{
+	if (!ChatLines.IsValid() || !ChatTitle.IsValid()) { return; }
+	ChatLines->ClearChildren();
+	TSharedPtr<IUTSocial, ESPMode::ThreadSafe> Social = IUTSocial::Get();
+	if (ChatFriendId.IsEmpty())
+	{
+		ChatTitle->SetText(FText::GetEmpty());
+		return;
+	}
+	ChatTitle->SetText(FText::FromString(FString::Printf(TEXT("Chat with %s%s"), *ChatFriendName, (Social.IsValid() && Social->IsConnected()) ? TEXT("") : TEXT("  (chat offline)"))));
+	if (!Social.IsValid()) { return; }
+	for (const IUTSocial::FChatLine& L : Social->GetHistory(ChatFriendId))
+	{
+		// plain text only; never interpreted as markup
+		ChatLines->AddSlot().AutoHeight()
+		[
+			SNew(STextBlock).AutoWrapText(true).Text(FText::FromString((L.bFromMe ? FString(TEXT("me: ")) : (ChatFriendName + TEXT(": "))) + L.Text))
+		];
+	}
+}
+
 void SUTFriendsWidget::Rebuild()
 {
 	if (!ListBox.IsValid()) { return; }
@@ -177,12 +259,21 @@ void SUTFriendsWidget::Rebuild()
 		return;
 	}
 	TWeakPtr<SUTFriendsWidget> Weak = SharedThis(this);
+	TSharedPtr<IUTSocial, ESPMode::ThreadSafe> Social = IUTSocial::Get();
 	auto AddRow = [&](const FString& Name, const FUniqueNetIdRef& Id, const TCHAR* Note, TArray<TPair<FString, int32>> Buttons)
 	{
+		FString Label = FString(Note) + Name;
+		if (Social.IsValid())
+		{
+			FString Status;
+			if (Social->GetFriendStatus(Id->ToString(), Status)) { Label += Status.IsEmpty() ? TEXT("  (online)") : (TEXT("  (") + Status + TEXT(")")); }
+			const int32 Unread = Social->GetUnread(Id->ToString());
+			if (Unread > 0) { Label += FString::Printf(TEXT("  [%d new]"), Unread); }
+		}
 		TSharedRef<SHorizontalBox> Row = SNew(SHorizontalBox)
 			+ SHorizontalBox::Slot().FillWidth(1.f).VAlign(VAlign_Center)
 			[
-				SNew(STextBlock).Text(FText::FromString(FString(Note) + Name))
+				SNew(STextBlock).Text(FText::FromString(Label)).AutoWrapText(true)
 			];
 		for (const TPair<FString, int32>& B : Buttons)
 		{
@@ -209,7 +300,7 @@ void SUTFriendsWidget::Rebuild()
 		}
 	};
 	Section(TEXT("Requests"), EInviteStatus::PendingInbound, TEXT(""), { {TEXT("Accept"), 1}, {TEXT("Decline"), 0}, {TEXT("Block"), 2} });
-	Section(TEXT("Friends"), EInviteStatus::Accepted, TEXT(""), { {TEXT("Remove"), 0}, {TEXT("Block"), 2} });
+	Section(TEXT("Friends"), EInviteStatus::Accepted, TEXT(""), { {TEXT("Chat"), 4}, {TEXT("Remove"), 0}, {TEXT("Block"), 2} });
 	Section(TEXT("Sent requests"), EInviteStatus::PendingOutbound, TEXT(""), { {TEXT("Cancel"), 0} });
 
 	if (OSS->GetIdentityInterface().IsValid() && OSS->GetIdentityInterface()->GetUniquePlayerId(0).IsValid())

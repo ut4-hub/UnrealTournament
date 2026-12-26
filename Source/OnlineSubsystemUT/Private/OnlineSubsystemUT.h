@@ -63,6 +63,9 @@ public:
 	// shipped configs and the UT4MasterServer Files/Engine.ini template both work.
 	FString GetServiceBaseUrl(const FString& ServiceName) const;
 
+	/** Presence and friend chat over XMPP (null on dedicated servers). */
+	TSharedPtr<class FOnlineSocialUT, ESPMode::ThreadSafe> GetSocial() const { return SocialInterface; }
+
 private:
 	FOnlineIdentityUTPtr IdentityInterface;
 	FOnlineSessionUTPtr SessionInterface;
@@ -70,6 +73,7 @@ private:
 	// Friends and display names over the master's REST API (see OnlineFriendsUT.h).
 	TSharedPtr<class FOnlineUserUT, ESPMode::ThreadSafe> UserInterface;
 	TSharedPtr<class FOnlineFriendsUT, ESPMode::ThreadSafe> FriendsInterface;
+	TSharedPtr<class FOnlineSocialUT, ESPMode::ThreadSafe> SocialInterface;
 	FDelegateHandle LoginHandle, LogoutHandle;
 
 	// Engine voice (see OnlineVoiceUT.h). Initialised lazily on first GetVoiceInterface().

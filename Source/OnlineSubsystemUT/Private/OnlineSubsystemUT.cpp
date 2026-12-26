@@ -4,6 +4,7 @@
 #include "OnlineVoiceUT.h"
 #include "OnlineFriendsUT.h"
 #include "OnlineUserUT.h"
+#include "OnlineSocialUT.h"
 #include "OnlineSubsystem.h"
 #include "Misc/ConfigCacheIni.h"
 #include "CoreGlobals.h"
@@ -18,16 +19,23 @@ bool FOnlineSubsystemUT::Init()
 		UserInterface = MakeShared<FOnlineUserUT, ESPMode::ThreadSafe>(this);
 		FriendsInterface = MakeShared<FOnlineFriendsUT, ESPMode::ThreadSafe>(this, UserInterface.ToSharedRef());
 		// The list is read after login and re-read periodically; it is dropped on logout.
+		SocialInterface = MakeShared<FOnlineSocialUT, ESPMode::ThreadSafe>(this);
 		TWeakPtr<FOnlineFriendsUT, ESPMode::ThreadSafe> WeakFriends = FriendsInterface;
+		TWeakPtr<FOnlineSocialUT, ESPMode::ThreadSafe> WeakSocial = SocialInterface;
 		LoginHandle = IdentityInterface->AddOnLoginCompleteDelegate_Handle(0, FOnLoginCompleteDelegate::CreateLambda(
-			[WeakFriends](int32, bool bOk, const FUniqueNetId&, const FString&)
+			[WeakFriends, WeakSocial](int32, bool bOk, const FUniqueNetId&, const FString&)
 			{
-				if (bOk) { if (auto F = WeakFriends.Pin()) { F->StartPolling(); F->ReadFriendsList(0, TEXT("default")); } }
+				if (bOk)
+				{
+					if (auto F = WeakFriends.Pin()) { F->StartPolling(); F->ReadFriendsList(0, TEXT("default")); }
+					if (auto S = WeakSocial.Pin()) { S->Start(); }
+				}
 			}));
 		LogoutHandle = IdentityInterface->AddOnLogoutCompleteDelegate_Handle(0, FOnLogoutCompleteDelegate::CreateLambda(
-			[WeakFriends](int32, bool)
+			[WeakFriends, WeakSocial](int32, bool)
 			{
 				if (auto F = WeakFriends.Pin()) { F->StopPolling(); F->ClearAll(); }
+				if (auto S = WeakSocial.Pin()) { S->Stop(); }
 			}));
 	}
 	UE_LOG_ONLINE(Warning, TEXT("OnlineSubsystemUT initialized (master server: %s)"), *GetServiceBaseUrl(TEXT("account")));
@@ -43,11 +51,13 @@ bool FOnlineSubsystemUT::Shutdown()
 	VoiceInterface.Reset();
 	bVoiceInterfaceInitialized = false;
 	if (FriendsInterface.IsValid()) { FriendsInterface->StopPolling(); }
+	if (SocialInterface.IsValid()) { SocialInterface->Stop(); }
 	if (IdentityInterface.IsValid())
 	{
 		IdentityInterface->ClearOnLoginCompleteDelegate_Handle(0, LoginHandle);
 		IdentityInterface->ClearOnLogoutCompleteDelegate_Handle(0, LogoutHandle);
 	}
+	SocialInterface.Reset();
 	FriendsInterface.Reset();
 	UserInterface.Reset();
 	IdentityInterface.Reset();
@@ -115,7 +125,7 @@ IOnlineAchievementsPtr FOnlineSubsystemUT::GetAchievementsInterface() const { re
 IOnlineSharingPtr FOnlineSubsystemUT::GetSharingInterface() const { return nullptr; }
 IOnlineUserPtr FOnlineSubsystemUT::GetUserInterface() const { return UserInterface; }
 IOnlineMessagePtr FOnlineSubsystemUT::GetMessageInterface() const { return nullptr; }
-IOnlinePresencePtr FOnlineSubsystemUT::GetPresenceInterface() const { return nullptr; }
+IOnlinePresencePtr FOnlineSubsystemUT::GetPresenceInterface() const { return SocialInterface; }
 IOnlineChatPtr FOnlineSubsystemUT::GetChatInterface() const { return nullptr; }
 IOnlineStatsPtr FOnlineSubsystemUT::GetStatsInterface() const { return nullptr; }
 IOnlineTurnBasedPtr FOnlineSubsystemUT::GetTurnBasedInterface() const { return nullptr; }
@@ -162,4 +172,10 @@ FString FOnlineSubsystemUT::GetServiceBaseUrl(const FString& ServiceName) const
 		return TEXT("https://ut4.pick.haus");
 	}
 	return FString::Printf(TEXT("%s://%s"), *Protocol, *Domain);
+}
+
+TSharedPtr<IUTSocial, ESPMode::ThreadSafe> IUTSocial::Get()
+{
+	IOnlineSubsystem* Sub = IOnlineSubsystem::Get(UT_SUBSYSTEM);
+	return Sub ? static_cast<FOnlineSubsystemUT*>(Sub)->GetSocial() : nullptr;
 }
