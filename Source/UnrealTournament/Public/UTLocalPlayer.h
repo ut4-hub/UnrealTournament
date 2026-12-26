@@ -715,6 +715,10 @@ public:
 	virtual void ReturnToMainMenu();
 
 	// Updates this user's online presence
+	/** host:port of the server this client is connected to, "" in the menus. */
+	FString CurrentJoinAddress() const;
+	void OnMapLoadedForPresence(UWorld* LoadedWorld);
+	FDelegateHandle PostLoadMapHandle;
 	void UpdatePresence(FString NewPresenceString, bool bAllowInvites, bool bAllowJoinInProgress, bool bAllowJoinViaPresence, bool bAllowJoinViaPresenceFriendsOnly);
 
 	// Does the player have pending social notifications - should the social bang be shown?
