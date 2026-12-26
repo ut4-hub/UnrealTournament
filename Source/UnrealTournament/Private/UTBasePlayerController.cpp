@@ -1,6 +1,8 @@
 // Copyright 1998-2016 Epic Games, Inc. All Rights Reserved.
 #include "UTBasePlayerController.h"
 #include "UnrealTournament.h"
+#include "OnlineSubsystem.h"
+#include "Interfaces/VoiceInterface.h"
 #include "UTChatMessage.h"
 #include "Engine/Console.h"
 #include "UTOnlineGameSearchBase.h"
@@ -11,6 +13,11 @@
 #include "UTGameViewportClient.h"
 #include "UTRconAdminInfo.h"
 #include "UTLocalPlayer.h"
+#include "UTVoicePolicy.h"
+#include "UTIpNetDriver.h"
+#if !UE_SERVER
+#include "Framework/Application/SlateApplication.h"
+#endif
 #include "UTProfileSettings.h"
 #include "UTGameInstance.h"
 #include "Online/UTParty.h"
@@ -33,6 +40,13 @@ AUTBasePlayerController::AUTBasePlayerController(const FObjectInitializer& Objec
 
 void AUTBasePlayerController::Destroyed()
 {
+#if !UE_SERVER
+	if (VoiceActivationHandle.IsValid() && FSlateApplication::IsInitialized())
+	{
+		FSlateApplication::Get().OnApplicationActivationStateChanged().Remove(VoiceActivationHandle);
+		VoiceActivationHandle.Reset();
+	}
+#endif
 	ClientCloseAllUI(true); // need to leave dialogs open for connection failures that might already be up
 
 	GetWorldTimerManager().ClearAllTimersForObject(this);
@@ -402,6 +416,10 @@ bool AUTBasePlayerController::AllowSay(AUTPlayerState* Speaker, const FString& M
 
 void AUTBasePlayerController::ClientSay_Implementation(AUTPlayerState* Speaker, const FString& Message, FName Destination)
 {
+	if (HandleVoiceMarker(Speaker, Message, Destination))
+	{
+		return;
+	}
 
 	if ( AllowSay(Speaker, Message, Destination) )
 	{
@@ -1155,6 +1173,13 @@ void AUTBasePlayerController::ReceivedPlayer()
 	SendStatsIDToServer();
 	SendCosmeticsToServer();
 
+#if !UE_SERVER
+	if (UTLocalPlayer && !VoiceActivationHandle.IsValid() && FSlateApplication::IsInitialized())
+	{
+		VoiceActivationHandle = FSlateApplication::Get().OnApplicationActivationStateChanged().AddUObject(this, &AUTBasePlayerController::OnVoiceApplicationActivation);
+	}
+#endif
+
 	if (GetNetMode() == NM_Client || GetNetMode() == NM_Standalone)
 	{
 		InitializeHeartbeatManager();
@@ -1391,10 +1416,119 @@ void AUTBasePlayerController::ClientStopMovie_Implementation()
 #endif
 }
 
-void AUTBasePlayerController::ClientEnableNetworkVoice_Implementation(bool bEnable)
+bool AUTBasePlayerController::WantsOpenMic()
 {
 	UUTProfileSettings* ProfileSettings = GetProfileSettings();
-	ToggleSpeaking(ProfileSettings ? !ProfileSettings->bPushToTalk : bEnable);
+	return ProfileSettings && !ProfileSettings->bPushToTalk;
+}
+
+void AUTBasePlayerController::ClientEnableNetworkVoice_Implementation(bool bEnable)
+{
+	// The server's opinion (bEnable) is ignored: the mic opens only by the player's own open-mic
+	// setting, and stays closed while the profile is not loaded.
+	ToggleSpeaking(WantsOpenMic());
+}
+
+#if UT_VOICE_TEST_CAPTURE
+// TEST ONLY (compiled out of normal builds): lets a test client send voice although the server never announced support,
+// to prove that the server survives such a client.
+static TAutoConsoleVariable<int32> CVarVoiceTestIgnoreMarker(TEXT("ut.VoiceTestIgnoreMarker"), 0, TEXT("TEST ONLY: send voice without the server's marker"));
+#endif
+
+void AUTBasePlayerController::ToggleSpeaking(bool bSpeaking)
+{
+#if UT_VOICE_TEST_CAPTURE
+	const bool bIgnoreMarker = CVarVoiceTestIgnoreMarker.GetValueOnGameThread() != 0;
+#else
+	const bool bIgnoreMarker = false;
+#endif
+	if (bSpeaking && !bServerVoiceCapable && !bIgnoreMarker)
+	{
+		// Old server (or marker not received yet): voice would get this client disconnected.
+		return;
+	}
+	Super::ToggleSpeaking(bSpeaking);
+}
+
+bool AUTBasePlayerController::HandleVoiceMarker(AUTPlayerState* Speaker, const FString& Message, FName Destination)
+{
+	// Only a server-originated system message (no speaker) counts; player chat always has a speaker.
+	if (Speaker != nullptr || Destination != ChatDestinations::System || !Message.Equals(FUTVoicePolicy::GetServerMarker(), ESearchCase::CaseSensitive))
+	{
+		return false;
+	}
+	if (IsLocalPlayerController() && !bServerVoiceCapable)
+	{
+		bServerVoiceCapable = true;
+		UE_LOG(UT, Log, TEXT("Voice: server confirmed voice support"));
+		RegisterVoiceTalkers();
+		GetWorldTimerManager().SetTimer(VoiceRegisterTimer, this, &AUTBasePlayerController::RegisterVoiceTalkers, 1.0f, true);
+		ToggleSpeaking(WantsOpenMic());
+	}
+	return true;
+}
+
+void AUTBasePlayerController::RegisterVoiceTalkers()
+{
+	IOnlineSubsystem* Sub = IOnlineSubsystem::Get();
+	IOnlineVoicePtr Voice = Sub ? Sub->GetVoiceInterface() : nullptr;
+	if (!Voice.IsValid() || !IsLocalPlayerController() || GetWorld() == nullptr) { return; }
+	if (!bVoiceLocalRegistered)
+	{
+		// does not open the microphone (FOnlineVoiceUT)
+		bVoiceLocalRegistered = Voice->RegisterLocalTalker(0);
+	}
+	const AGameStateBase* GS = GetWorld()->GetGameState();
+	if (GS)
+	{
+		for (APlayerState* PS : GS->PlayerArray)
+		{
+			if (PS && PS != PlayerState && PS->GetUniqueId().IsValid())
+			{
+				Voice->RegisterRemoteTalker(*PS->GetUniqueId());
+			}
+		}
+	}
+}
+
+void AUTBasePlayerController::SendVoiceMarkerIfAnnounced()
+{
+	if (!IsLocalPlayerController())
+	{
+		const bool bRuleDriver = Cast<UUTIpNetDriver>(GetNetDriver()) != nullptr;
+		static bool bLoggedMissingDriver = false;
+		if (!bRuleDriver && !bLoggedMissingDriver)
+		{
+			bLoggedMissingDriver = true;
+			// one clear line; the whole process keeps voice off (nobody enforces the team rule without the driver)
+			UE_LOG(UT, Error, TEXT("VOICE DISABLED: the voice rule driver (UTIpNetDriver) is not the game net driver on this server. Check NetDriverDefinitions (GameNetDriver) in the packaged Engine config."));
+		}
+		if (!FUTVoicePolicy::MayAnnounceVoice(bRuleDriver, bClientAnnouncedVoice))
+		{
+			return;
+		}
+		ClientSay(nullptr, FUTVoicePolicy::GetServerMarker(), ChatDestinations::System);
+	}
+}
+
+void AUTBasePlayerController::PreClientTravel(const FString& PendingURL, ETravelType TravelType, bool bIsSeamlessTravel)
+{
+	// Mic closed on travel; the next connection must be confirmed again.
+	ToggleSpeaking(false);
+	bServerVoiceCapable = false;
+	GetWorldTimerManager().ClearTimer(VoiceRegisterTimer);
+	bVoiceLocalRegistered = false;
+	Super::PreClientTravel(PendingURL, TravelType, bIsSeamlessTravel);
+}
+
+void AUTBasePlayerController::OnVoiceApplicationActivation(bool bIsActive)
+{
+	// The voice interface closes the microphone when focus is lost. Regaining focus never opens it
+	// again by itself; only open-mic players get it back (push to talk needs a new key press).
+	if (bIsActive && bServerVoiceCapable && WantsOpenMic())
+	{
+		ToggleSpeaking(true);
+	}
 }
 
 void AUTBasePlayerController::StartVOIPTalking()

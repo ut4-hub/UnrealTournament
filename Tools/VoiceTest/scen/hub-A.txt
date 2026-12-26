@@ -1,0 +1,4 @@
+45 ut.VoiceTestDump A-start
+60 ut.VoiceTestTalk 1
+90 ut.VoiceTestTalk 0
+100 ut.VoiceTestDump A-end

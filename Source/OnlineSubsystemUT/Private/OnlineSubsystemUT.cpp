@@ -1,6 +1,7 @@
 #include "OnlineSubsystemUT.h"
 #include "OnlineIdentityUT.h"
 #include "OnlineSessionUT.h"
+#include "OnlineVoiceUT.h"
 #include "OnlineSubsystem.h"
 #include "Misc/ConfigCacheIni.h"
 #include "CoreGlobals.h"
@@ -9,12 +10,19 @@ bool FOnlineSubsystemUT::Init()
 {
 	IdentityInterface = MakeShared<FOnlineIdentityUT, ESPMode::ThreadSafe>(this);
 	SessionInterface = MakeShared<FOnlineSessionUT, ESPMode::ThreadSafe>(this);
+	VoiceInterface = MakeShared<FOnlineVoiceUT, ESPMode::ThreadSafe>(this);
 	UE_LOG_ONLINE(Warning, TEXT("OnlineSubsystemUT initialized (master server: %s)"), *GetServiceBaseUrl(TEXT("account")));
 	return true;
 }
 
 bool FOnlineSubsystemUT::Shutdown()
 {
+	if (VoiceInterface.IsValid() && bVoiceInterfaceInitialized)
+	{
+		VoiceInterface->Shutdown();
+	}
+	VoiceInterface.Reset();
+	bVoiceInterfaceInitialized = false;
 	IdentityInterface.Reset();
 	SessionInterface.Reset();
 	return FOnlineSubsystemImpl::Shutdown();
@@ -22,6 +30,10 @@ bool FOnlineSubsystemUT::Shutdown()
 
 bool FOnlineSubsystemUT::Tick(float DeltaTime)
 {
+	if (VoiceInterface.IsValid() && bVoiceInterfaceInitialized)
+	{
+		VoiceInterface->Tick(DeltaTime);
+	}
 	return FOnlineSubsystemImpl::Tick(DeltaTime);
 }
 
@@ -53,7 +65,19 @@ IOnlineSharedCloudPtr FOnlineSubsystemUT::GetSharedCloudInterface() const { retu
 IOnlineUserCloudPtr FOnlineSubsystemUT::GetUserCloudInterface() const { return nullptr; }
 IOnlineEntitlementsPtr FOnlineSubsystemUT::GetEntitlementsInterface() const { return nullptr; }
 IOnlineLeaderboardsPtr FOnlineSubsystemUT::GetLeaderboardsInterface() const { return nullptr; }
-IOnlineVoicePtr FOnlineSubsystemUT::GetVoiceInterface() const { return nullptr; }
+IOnlineVoicePtr FOnlineSubsystemUT::GetVoiceInterface() const
+{
+	// Same lifecycle as OnlineSubsystemNull: Init() on first use (needs Session + Identity to exist).
+	if (VoiceInterface.IsValid() && !bVoiceInterfaceInitialized)
+	{
+		bVoiceInterfaceInitialized = true;
+		if (!VoiceInterface->Init())
+		{
+			VoiceInterface.Reset();
+		}
+	}
+	return VoiceInterface;
+}
 IOnlineExternalUIPtr FOnlineSubsystemUT::GetExternalUIInterface() const { return nullptr; }
 IOnlineTimePtr FOnlineSubsystemUT::GetTimeInterface() const { return nullptr; }
 IOnlineTitleFilePtr FOnlineSubsystemUT::GetTitleFileInterface() const { return nullptr; }

@@ -17,6 +17,14 @@
 	-->
 	<key>NSLocalNetworkUsageDescription</key>
 	<string>Unreal Tournament connects to game servers and the master server on your local network.</string>
+	<!--
+		Voice chat. The microphone is opened only while push to talk is held (or if the player
+		turns on open mic in the settings). Without this key macOS ends the app the first time
+		the microphone is touched. The app is signed ad-hoc and unsandboxed, so no audio-input
+		entitlement is needed.
+	-->
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Unreal Tournament uses the microphone for voice chat, only while you hold the push to talk key (or if you turn on open mic).</string>
 	<key>NSHighResolutionCapable</key>
 	<false/>
 	<key>ITSAppUsesNonExemptEncryption</key>

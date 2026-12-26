@@ -1,0 +1,57 @@
+RUN SHEET: one 4-client run (voice in team match, friends and presence). Total about 6 minutes, 330 s of client time.
+Needs: private master (with chat settings), private chat server, private hub started with the rule driver override,
+test server and test clients (built with the test define), one login code per client, memory gate on the client host,
+a gap in the Blitz queue. Clients A,B,C,D (accounts vta..vtd) start 15 s apart, scripts t-A..t-D in scen/ (times are
+seconds after each client's own start; the absolute times below are what matters). Command:
+  run_clients.sh t1 <master> 330 -nullrhi vta:a:scen/t-A.txt vtb:b:scen/t-B.txt vtc:c:scen/t-C.txt vtd:d:scen/t-D.txt
+Before starting anything: the hub log must contain "VoiceRelay: the voice rule driver listens (ok=1)" (hub) and the
+hub Game.ini must pass the override to instances; otherwise do not start the clients.
+
+ABSOLUTE TIMELINE (s after A starts)
+   0..45   clients log in (A 0, B 15, C 30, D 45)
+   20-40   friends: A asks B (t 20), B accepts (t 35); C asks D (t 70), D accepts (t 75)
+   65      C mutes B (in the hub, before any match)
+   45      A creates a TDM match; B joins at 70, C at 90, D joins as spectator at 110 (hub to instance travel)
+  100      A sends B a chat line
+  125-155  dumps: teams, presence, friend states, joinable address
+  160-175  A talks (A is alone on its team)
+  180-195  B talks (C has B muted since the hub)
+  200-215  C talks
+  220-235  D (spectator) talks
+  240      C and D go back to the hub (leave in the middle)
+  265      C joins D's server through the friend's join address; D joins the match as spectator again
+  285-300  B talks again (after C's second map change)
+  305-320  C talks again
+  335-340  final dumps; clients stop at 330-345 (timeout)
+
+PASS / FAIL (counts from the voice windows table: packets sent by the talker in its window vs received)
+ V0  server log: "VoiceRelay: the voice rule driver is in use" before the first match packet, and no "VOICE DISABLED" line. FAIL otherwise.
+ V1  team only: with teams from the dumps, a talker is heard by every other player of its own team (>= 95 percent of sent packets) and by nobody of the other team (0). A alone on its team: heard by nobody.
+ V2  spectator: D's talk reaches nobody (0 at A, B, C); D hears no player (0 packets from A, B, C at D).
+ V3  mute across the map change: B talks, C receives 0 (mute set in the hub, match is another process); the relay counter "refused mute" is not what blocks it (the client side mute is) and B's packet still reach nobody else of the other team.
+ V4  leave and rejoin: after C and D came back, window 285-300: C receives 0 from B; window 305-320: B receives >= 95 percent of C's packets (new connection announces again). No crash, no disconnect other than the planned ones.
+ V5  loss and mic: per talker 14 kbit/s (about 50 packets/s, 1.7 kB/s); the microphone sends only inside the windows (closed before and after, also after the map change).
+ V6  no crash or error lines of the voice code in the four client logs and the instance log; relay counters at the end: unannounced=0, sender=0.
+ F1  request: A's dump shows B as friend "pending" before and accepted after; B's dump shows the request, then accepted. Same for C and D.
+ F2  presence: after accept, A sees B online with the state text, and C sees D online; text matches "In Match" / hub state; the friend dump of a client with no friend shows none.
+ F3  chat: B's dump shows the history line "hello-from-a" from A; nothing from non friends.
+ F4  join a friend: C's dump (after t 265) and C's log show travel to D's address, C is in D's match (VoiceTestDump team and players) and the voice rule applies there too. If D's presence carried no address the dump says "join=''" and this is FAIL (gap, to fix in code).
+Not covered here (separate runs, ask first): stock client in the match; new client on an old server; real microphones; Windows and Mac.
+
+VARIANT: 3 CLIENTS (about 7 GB less; scripts scen/u-A.txt, u-B.txt, u-D.txt; A starts at 0, B at 15, D at 30; clients run 270 s)
+  run_clients.sh u1 <master> 270 -nullrhi vta:a:scen/u-A.txt vtb:b:scen/u-B.txt vtd:d:scen/u-D.txt
+  Same start conditions (V0 log line first). A and B are two players, D a spectator. B tries "ChangeTeam 0" at its t 80; whether
+  it ends up on A's team is read from the dumps (the server may refuse a move that unbalances the teams).
+  A has muted B in the hub (t 35).
+  Timeline (s after A starts): friends A-B at 20-35; A creates at 45, B joins 70, D joins as spectator 90; chat 90;
+  dumps 105-120; A talks 130-145; B talks 165-180; D leaves to the hub at 220 and rejoins the friend B's server through the
+  friend join address at 240; A talks again 225-240; final dumps 270-285.
+  Same team (dump says so): V1 positive (the other player is heard at 95 percent or better) and V3 (A muted B in the hub: A receives 0 from B
+    while D, a spectator, receives 0 too) are proven in one go; if B receives A's packets the positive half of V1 is proven too.
+  Different teams (the move was refused): only the dangerous half is proven (enemy receives 0 in both directions, spectator receives 0
+    and is heard by nobody); the positive half and the mute test stay open for the 4-client run.
+  Not proven by the variant in any case: spectator-to-spectator, a second map change for a muted pair, three players on a team.
+
+ADD-ON (only after the coordinator's separate go): STOCK CLIENT against the server with the rule driver
+  One stock (unmodified) client joins the match server directly (OLD_CLIENT mode of the run script). Pass: it logs in, gets welcomed, stays connected
+  for the whole run (no disconnect line), moves around; the server log shows no marker sent to it and VoiceRelay "unannounced" counts its voice (if any) as refused. Fail: any disconnect or error.

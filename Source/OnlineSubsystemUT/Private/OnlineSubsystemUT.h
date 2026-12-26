@@ -5,6 +5,7 @@
 
 class FOnlineIdentityUT;
 class FOnlineSessionUT;
+class FOnlineVoiceUT;
 typedef TSharedPtr<class FOnlineSessionUT, ESPMode::ThreadSafe> FOnlineSessionUTPtr;
 typedef TSharedPtr<class FOnlineIdentityUT, ESPMode::ThreadSafe> FOnlineIdentityUTPtr;
 
@@ -65,6 +66,10 @@ public:
 private:
 	FOnlineIdentityUTPtr IdentityInterface;
 	FOnlineSessionUTPtr SessionInterface;
+
+	// Engine voice (see OnlineVoiceUT.h). Initialised lazily on first GetVoiceInterface().
+	mutable TSharedPtr<FOnlineVoiceUT, ESPMode::ThreadSafe> VoiceInterface;
+	mutable bool bVoiceInterfaceInitialized = false;
 };
 
 typedef TSharedPtr<FOnlineSubsystemUT, ESPMode::ThreadSafe> FOnlineSubsystemUTPtr;

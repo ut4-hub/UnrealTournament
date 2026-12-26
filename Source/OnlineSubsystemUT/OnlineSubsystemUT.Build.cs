@@ -25,7 +25,20 @@ public class OnlineSubsystemUT : ModuleRules
 				"Networking",
 				"OnlineSubsystem",
 				"OnlineSubsystemUtils",
+				"Voice",
+				"AudioMixer",
+				"SignalProcessing",
+				"Slate",
+				"SlateCore",
+				"ApplicationCore",
 			}
 		);
+
+		// TEST ONLY: replaces the microphone by a WAV file (-VoiceTestWav=). Off unless the build
+		// environment explicitly sets UT_VOICE_TEST_CAPTURE=1; no release script sets it.
+		PrivateDefinitions.Add(
+			System.Environment.GetEnvironmentVariable("UT_VOICE_TEST_CAPTURE") == "1"
+				? "UT_VOICE_TEST_CAPTURE=1"
+				: "UT_VOICE_TEST_CAPTURE=0");
 	}
 }

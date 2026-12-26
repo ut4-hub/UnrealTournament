@@ -1,0 +1,6 @@
+40 ut.VoiceTestMute vta
+60 ut.VoiceTestJoin
+150 ut.VoiceTestDump C-150
+170 open @HUB@
+190 ut.VoiceTestJoin
+275 ut.VoiceTestDump C-275
