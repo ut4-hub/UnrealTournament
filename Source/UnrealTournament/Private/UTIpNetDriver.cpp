@@ -10,11 +10,25 @@
 
 DEFINE_LOG_CATEGORY_STATIC(LogUTVoiceRelay, Log, All);
 
+namespace
+{
+	// Counters for one line every 10 s while voice flows (no player names, no ids).
+	struct FRelayStats { int32 In = 0, Relayed = 0, DroppedPolicy = 0, DroppedMute = 0, DroppedSender = 0, DroppedUnannounced = 0; double Last = 0; };
+	FRelayStats GStats;
+}
+
 void UUTIpNetDriver::ReplicateVoicePacket(TSharedPtr<FVoicePacket> VoicePacket, UNetConnection* CameFromConn)
 {
 	if (!VoicePacket.IsValid())
 	{
 		return;
+	}
+	GStats.In++;
+	if (GStats.Last == 0) { GStats.Last = FPlatformTime::Seconds(); UE_LOG(LogUTVoiceRelay, Display, TEXT("VoiceRelay: the voice rule driver is in use")); }
+	else if (FPlatformTime::Seconds() - GStats.Last > 10.0)
+	{
+		UE_LOG(LogUTVoiceRelay, Display, TEXT("VoiceRelay: in=%d relayed=%d refused: rule=%d mute=%d sender=%d unannounced=%d"), GStats.In, GStats.Relayed, GStats.DroppedPolicy, GStats.DroppedMute, GStats.DroppedSender, GStats.DroppedUnannounced);
+		GStats = FRelayStats(); GStats.Last = FPlatformTime::Seconds();
 	}
 	const FUniqueNetIdPtr SenderId = VoicePacket->GetSender();
 	if (!SenderId.IsValid())
@@ -39,12 +53,13 @@ void UUTIpNetDriver::ReplicateVoicePacket(TSharedPtr<FVoicePacket> VoicePacket, 
 	// Announced voice support is required to talk too: it proves the sender runs a voice-aware build.
 	if (CameFromConn && !TalkerPC->bClientAnnouncedVoice)
 	{
+		GStats.DroppedUnannounced++;
 		return;
 	}
 	// The id inside the packet must be the connection's own id.
 	if (!(TalkerPC->PlayerState->GetUniqueId() == FUniqueNetIdRepl(SenderId)))
 	{
-		UE_LOG(LogUTVoiceRelay, Warning, TEXT("Dropped voice packet whose sender id does not match its connection"));
+		GStats.DroppedSender++;
 		return;
 	}
 
@@ -64,15 +79,18 @@ void UUTIpNetDriver::ReplicateVoicePacket(TSharedPtr<FVoicePacket> VoicePacket, 
 		}
 		if (!FUTVoicePolicy::CanHear(Context, FUTVoicePolicy::GetParty(ListenerPC), Talker))
 		{
+			GStats.DroppedPolicy++;
 			continue;
 		}
 		// Engine side: voice handshake done + listener's own mutes (manual mutes stay in force).
 		if (!Conn->ShouldReplicateVoicePacketFrom(*SenderId))
 		{
+			GStats.DroppedMute++;
 			continue;
 		}
 		if (UVoiceChannel* Channel = Conn->GetVoiceChannel())
 		{
+			GStats.Relayed++;
 			Channel->AddVoicePacket(VoicePacket);
 		}
 	}
