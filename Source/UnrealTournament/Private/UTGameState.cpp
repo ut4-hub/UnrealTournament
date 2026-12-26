@@ -1746,9 +1746,19 @@ bool AUTGameState::IsMapOfferedToClients(UWorld* World, const FString& MapPackag
 		for (const FPackageRedirectReference& Redirect : BaseGM->RedirectReferences)
 		{
 			const FString RedirectName = FPaths::GetBaseFilename(Redirect.PackageName);
-			if (RedirectName.Equals(MapName, ESearchCase::IgnoreCase) || RedirectName.StartsWith(MapName + TEXT("-"), ESearchCase::IgnoreCase))
+			// The redirect names a pak: either the map itself or "<Map>-<Platform>NoEditor". Nothing looser:
+			// FR-Heist and FR-Heist+ (or CTF-EyeofRa and CTF-EyeofRa58) are different maps.
+			if (RedirectName.Equals(MapName, ESearchCase::IgnoreCase))
 			{
 				return true;
+			}
+			static const TCHAR* PlatformTags[] = { TEXT("LinuxNoEditor"), TEXT("MacNoEditor"), TEXT("WindowsNoEditor") };
+			for (const TCHAR* Tag : PlatformTags)
+			{
+				if (RedirectName.Equals(MapName + TEXT("-") + Tag, ESearchCase::IgnoreCase))
+				{
+					return true;
+				}
 			}
 		}
 	}
