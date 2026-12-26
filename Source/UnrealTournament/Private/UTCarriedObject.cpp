@@ -436,6 +436,11 @@ void AUTCarriedObject::SetHolder(AUTCharacter* NewHolder)
 	HoldingPawn = NewHolder;
 	HoldingPawn->UTCharacterMovement->bForceTeamCollision = false;
 	AttachTo(HoldingPawn->GetMesh());
+	if (HoldingPawn == nullptr)
+	{
+		// attaching moved us into a pain volume and the object was sent home (NoLongerHeld cleared the holder): nothing left to set up
+		return;
+	}
 	Holder = Cast<AUTPlayerState>(HoldingPawn->GetPlayerState<APlayerState>());
 	PickedUpTime = GetWorld()->GetTimeSeconds();
 
@@ -1013,6 +1018,12 @@ void AUTCarriedObject::EnteredPainVolume(AUTPainVolume* PainVolume)
 	}
 	if (GetLocalRole() == ROLE_Authority)
 	{
+		if (bReturningFromPainVolume)
+		{
+			// already on the way home: the move home overlapped a pain volume again
+			return;
+		}
+		TGuardValue<bool> ReturningGuard(bReturningFromPainVolume, true);
 		SendHomeWithNotify();
 	}
 	else
