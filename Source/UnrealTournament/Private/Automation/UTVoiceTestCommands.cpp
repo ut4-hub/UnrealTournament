@@ -16,6 +16,8 @@
 #include "UTLobbyPlayerState.h"
 #include "UTLobbyGameState.h"
 #include "UTLobbyMatchInfo.h"
+#include "Misc/CoreDelegates.h"
+#include "Misc/CommandLine.h"
 
 DEFINE_LOG_CATEGORY_STATIC(LogUTVoiceTest, Log, All);
 
@@ -131,6 +133,17 @@ namespace
 		});
 		UE_LOG(LogUTVoiceTest, Display, TEXT("VOICETEST script started: %d steps"), S->Steps.Num());
 	}
+
+	/** -AuthCodeFile=<path>: the login code is read from a file so it never appears on a command line. */
+	FDelegateHandle GAuthFileHook = FCoreDelegates::OnPostEngineInit.AddLambda([]()
+	{
+		FString Path, Code;
+		if (FParse::Value(FCommandLine::Get(), TEXT("AuthCodeFile="), Path) && FFileHelper::LoadFileToString(Code, *Path))
+		{
+			Code.TrimStartAndEndInline();
+			FCommandLine::Append(*FString::Printf(TEXT(" -AUTH_PASSWORD=%s"), *Code));
+		}
+	});
 
 	FAutoConsoleCommand CmdDump(TEXT("ut.VoiceTestDump"), TEXT("log who talks and who is muted"), FConsoleCommandWithArgsDelegate::CreateLambda(Dump));
 	FAutoConsoleCommand CmdCreate(TEXT("ut.VoiceTestCreate"), TEXT("<ruleset> <map>: create a hub match"), FConsoleCommandWithArgsDelegate::CreateLambda(Create));
