@@ -306,17 +306,19 @@ void FOnlineFriendsUT::ReadBlocked(TFunction<void(bool)> Done)
 		TSharedPtr<FOnlineFriendsUT, ESPMode::ThreadSafe> Self = Weak.Pin();
 		if (!Self.IsValid()) { return; }
 		TArray<FString> Ids;
-		TArray<TSharedPtr<FJsonValue>> Arr;
+		TSharedPtr<FJsonObject> Root;
 		TSharedRef<TJsonReader<>> Reader = TJsonReaderFactory<>::Create(Body);
-		if (bOk && FJsonSerializer::Deserialize(Reader, Arr))
+		// The master answers {"blockedUsers":["<id>", ...]}.
+		const TArray<TSharedPtr<FJsonValue>>* Arr = nullptr;
+		if (bOk && FJsonSerializer::Deserialize(Reader, Root) && Root.IsValid() && Root->TryGetArrayField(TEXT("blockedUsers"), Arr))
 		{
-			for (const TSharedPtr<FJsonValue>& V : Arr)
+			for (const TSharedPtr<FJsonValue>& V : *Arr)
 			{
 				FString Id;
 				if (V->TryGetString(Id) && IsPlainId(Id)) { Ids.Add(Id); }
 			}
 		}
-		else if (bOk) { bOk = false; }
+		else { bOk = false; }
 		if (!bOk) { Done(false); return; }
 		Self->Users->EnsureNames(0, Ids, [Weak, Ids, Done](bool)
 		{
