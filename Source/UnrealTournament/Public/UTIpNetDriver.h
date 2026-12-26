@@ -16,5 +16,6 @@ class UNREALTOURNAMENT_API UUTIpNetDriver : public UIpNetDriver
 {
 	GENERATED_BODY()
 public:
+	virtual bool InitListen(FNetworkNotify* InNotify, FURL& ListenURL, bool bReuseAddressAndPort, FString& Error) override;
 	virtual void ReplicateVoicePacket(TSharedPtr<class FVoicePacket> VoicePacket, class UNetConnection* CameFromConn) override;
 };
