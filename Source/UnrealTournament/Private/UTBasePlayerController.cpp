@@ -14,6 +14,7 @@
 #include "UTRconAdminInfo.h"
 #include "UTLocalPlayer.h"
 #include "UTVoicePolicy.h"
+#include "UTIpNetDriver.h"
 #if !UE_SERVER
 #include "Framework/Application/SlateApplication.h"
 #endif
@@ -1494,6 +1495,13 @@ void AUTBasePlayerController::SendVoiceMarkerIfAnnounced()
 {
 	if (bClientAnnouncedVoice && !IsLocalPlayerController())
 	{
+		// Without the server's own voice rule driver nobody checks who may hear whom (and old clients would be
+		// cut off by a voice bunch): then voice stays off for everybody.
+		if (!Cast<UUTIpNetDriver>(GetNetDriver()))
+		{
+			UE_LOG(UT, Warning, TEXT("Voice: the voice rule driver is not the game net driver; voice stays off on this server"));
+			return;
+		}
 		ClientSay(nullptr, FUTVoicePolicy::GetServerMarker(), ChatDestinations::System);
 	}
 }
