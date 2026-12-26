@@ -1,0 +1,13 @@
+35 ut.VoiceTestMute vtb
+40 ut.SocialTestAdd @ID_vtd@
+60 ut.VoiceTestJoin
+120 ut.SocialTestDump C-120
+125 ut.VoiceTestDump C-125
+170 ut.VoiceTestTalk 1
+185 ut.VoiceTestTalk 0
+210 open @HUB@
+235 ut.SocialTestJoin @ID_vtd@
+275 ut.VoiceTestTalk 1
+290 ut.VoiceTestTalk 0
+310 ut.VoiceTestDump C-310
+315 ut.SocialTestDump C-315
