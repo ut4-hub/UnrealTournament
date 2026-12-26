@@ -569,6 +569,13 @@ void AUTLobbyGameState::LaunchGameInstance(AUTLobbyMatchInfo* MatchOwner, FStrin
 		// Add in additional command line params
 		if (!AdditionalInstanceCommandLine.IsEmpty()) Options += TEXT(" ") + AdditionalInstanceCommandLine;
 		
+		// The hub's own net driver choice goes to its match servers too (the voice rule driver must be used there as well).
+		FString NetDriverOverrides;
+		if (FParse::Value(FCommandLine::Get(), TEXT("NetDriverOverrides="), NetDriverOverrides) && !NetDriverOverrides.IsEmpty() && !AdditionalInstanceCommandLine.Contains(TEXT("NetDriverOverrides=")))
+		{
+			Options += TEXT(" -NetDriverOverrides=") + NetDriverOverrides;
+		}
+
 		FString SLevel;
 		if (FParse::Value(FCommandLine::Get(), TEXT("SLevel="), SLevel))
 		{
