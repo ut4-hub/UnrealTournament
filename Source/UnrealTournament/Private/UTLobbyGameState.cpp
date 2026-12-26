@@ -569,6 +569,17 @@ void AUTLobbyGameState::LaunchGameInstance(AUTLobbyMatchInfo* MatchOwner, FStrin
 		// Add in additional command line params
 		if (!AdditionalInstanceCommandLine.IsEmpty()) Options += TEXT(" ") + AdditionalInstanceCommandLine;
 		
+		// Game instances are new processes. If the hub runs with -nowrite (the hub launcher's saved
+		// Config/<platform>/Engine.ini holds the master domain, advertised address, map list), pass it
+		// on. Without it the engine rewrites the saved ini on a config flush, finds nothing that
+		// differs from the defaults and DELETES it; the first instance had the settings, every later
+		// instance fell back to compiled defaults (wrong master, no advertised address, no map filter),
+		// so the client could not find the instance on the master and never travelled.
+		if (FParse::Param(FCommandLine::Get(), TEXT("nowrite")))
+		{
+			Options += TEXT(" -nowrite");
+		}
+
 		FString SLevel;
 		if (FParse::Value(FCommandLine::Get(), TEXT("SLevel="), SLevel))
 		{
