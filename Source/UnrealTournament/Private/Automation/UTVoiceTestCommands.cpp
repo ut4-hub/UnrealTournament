@@ -12,6 +12,10 @@
 #include "GameFramework/PlayerState.h"
 #include "UTLocalPlayer.h"
 #include "UTBasePlayerController.h"
+#include "UTOnlineGameSearchBase.h"
+#include "OnlineSubsystem.h"
+#include "OnlineSessionSettings.h"
+#include "Interfaces/OnlineSessionInterface.h"
 #include "UTPlayerState.h"
 #include "UTLobbyPC.h"
 #include "UTLobbyPlayerState.h"
@@ -95,6 +99,32 @@ namespace
 		}
 	}
 
+	/** The real join path: ask the master for servers (as the server browser does) and JoinSession the first one. */
+	TSharedPtr<FUTOnlineGameSearchBase> GBrowseSearch;
+	FDelegateHandle GBrowseHandle;
+	void Browse(const TArray<FString>& Args)
+	{
+		IOnlineSubsystem* Sub = IOnlineSubsystem::Get();
+		IOnlineSessionPtr Sessions = Sub ? Sub->GetSessionInterface() : nullptr;
+		UUTLocalPlayer* LP = GEngine ? Cast<UUTLocalPlayer>(GEngine->GetFirstGamePlayer(GWorld)) : nullptr;
+		if (!Sessions.IsValid() || !LP) { UE_LOG(LogUTVoiceTest, Warning, TEXT("VOICETEST browse: no session interface or local player")); return; }
+		GBrowseSearch = MakeShareable(new FUTOnlineGameSearchBase(false));
+		GBrowseSearch->MaxSearchResults = 100;
+		GBrowseSearch->bIsLanQuery = false;
+		GBrowseSearch->QuerySettings.Set(SETTING_GAMEINSTANCE, 1, EOnlineComparisonOp::NotEquals);
+		GBrowseSearch->QuerySettings.Set(SETTING_RANKED, 1, EOnlineComparisonOp::NotEquals);
+		TWeakObjectPtr<UUTLocalPlayer> WeakLP = LP;
+		GBrowseHandle = Sessions->AddOnFindSessionsCompleteDelegate_Handle(FOnFindSessionsCompleteDelegate::CreateLambda([Sessions, WeakLP](bool bOk)
+		{
+			Sessions->ClearOnFindSessionsCompleteDelegate_Handle(GBrowseHandle);
+			const int32 N = GBrowseSearch.IsValid() ? GBrowseSearch->SearchResults.Num() : 0;
+			UE_LOG(LogUTVoiceTest, Display, TEXT("VOICETEST browse found %d servers (ok=%d)"), N, bOk);
+			if (bOk && N > 0 && WeakLP.IsValid()) { WeakLP->JoinSession(GBrowseSearch->SearchResults[0], false); }
+		}));
+		Sessions->FindSessions(0, GBrowseSearch.ToSharedRef());
+		UE_LOG(LogUTVoiceTest, Display, TEXT("VOICETEST browse started"));
+	}
+
 	void Talk(const TArray<FString>& Args)
 	{
 		// the same path as the push-to-talk key, without needing a loaded profile
@@ -148,6 +178,7 @@ namespace
 	FAutoConsoleCommand CmdCreate(TEXT("ut.VoiceTestCreate"), TEXT("<ruleset> <map>: create a hub match"), FConsoleCommandWithArgsDelegate::CreateStatic(&Create));
 	FAutoConsoleCommand CmdJoin(TEXT("ut.VoiceTestJoin"), TEXT("join the first hub match"), FConsoleCommandWithArgsDelegate::CreateStatic(&Join));
 	FAutoConsoleCommand CmdMute(TEXT("ut.VoiceTestMute"), TEXT("<name part>: toggle the manual mute"), FConsoleCommandWithArgsDelegate::CreateStatic(&Mute));
+	FAutoConsoleCommand CmdBrowse(TEXT("ut.VoiceTestBrowse"), TEXT("find a server through the master and join it with JoinSession"), FConsoleCommandWithArgsDelegate::CreateStatic(&Browse));
 	FAutoConsoleCommand CmdTalk(TEXT("ut.VoiceTestTalk"), TEXT("1|0: push to talk down or up"), FConsoleCommandWithArgsDelegate::CreateStatic(&Talk));
 	FAutoConsoleCommand CmdScript(TEXT("ut.VoiceTestScript"), TEXT("<file>: run timed console commands"), FConsoleCommandWithArgsDelegate::CreateStatic(&RunScript));
 }
