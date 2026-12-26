@@ -1,6 +1,8 @@
 // Copyright 1998-2016 Epic Games, Inc. All Rights Reserved.
 #include "UTBasePlayerController.h"
 #include "UnrealTournament.h"
+#include "OnlineSubsystem.h"
+#include "Interfaces/VoiceInterface.h"
 #include "UTChatMessage.h"
 #include "Engine/Console.h"
 #include "UTOnlineGameSearchBase.h"
@@ -1458,9 +1460,34 @@ bool AUTBasePlayerController::HandleVoiceMarker(AUTPlayerState* Speaker, const F
 	{
 		bServerVoiceCapable = true;
 		UE_LOG(UT, Log, TEXT("Voice: server confirmed voice support"));
+		RegisterVoiceTalkers();
+		GetWorldTimerManager().SetTimer(VoiceRegisterTimer, this, &AUTBasePlayerController::RegisterVoiceTalkers, 1.0f, true);
 		ToggleSpeaking(WantsOpenMic());
 	}
 	return true;
+}
+
+void AUTBasePlayerController::RegisterVoiceTalkers()
+{
+	IOnlineSubsystem* Sub = IOnlineSubsystem::Get();
+	IOnlineVoicePtr Voice = Sub ? Sub->GetVoiceInterface() : nullptr;
+	if (!Voice.IsValid() || !IsLocalPlayerController() || GetWorld() == nullptr) { return; }
+	if (!bVoiceLocalRegistered)
+	{
+		// does not open the microphone (FOnlineVoiceUT)
+		bVoiceLocalRegistered = Voice->RegisterLocalTalker(0);
+	}
+	const AGameStateBase* GS = GetWorld()->GetGameState();
+	if (GS)
+	{
+		for (APlayerState* PS : GS->PlayerArray)
+		{
+			if (PS && PS != PlayerState && PS->GetUniqueId().IsValid())
+			{
+				Voice->RegisterRemoteTalker(*PS->GetUniqueId());
+			}
+		}
+	}
 }
 
 void AUTBasePlayerController::SendVoiceMarkerIfAnnounced()
@@ -1476,6 +1503,8 @@ void AUTBasePlayerController::PreClientTravel(const FString& PendingURL, ETravel
 	// Mic closed on travel; the next connection must be confirmed again.
 	ToggleSpeaking(false);
 	bServerVoiceCapable = false;
+	GetWorldTimerManager().ClearTimer(VoiceRegisterTimer);
+	bVoiceLocalRegistered = false;
 	Super::PreClientTravel(PendingURL, TravelType, bIsSeamlessTravel);
 }
 

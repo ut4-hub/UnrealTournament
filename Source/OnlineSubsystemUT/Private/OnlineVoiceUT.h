@@ -31,6 +31,16 @@ public:
 	virtual void StartNetworkedVoice(uint8 LocalUserNum) override;
 	virtual void StopNetworkedVoice(uint8 LocalUserNum) override;
 	virtual bool RegisterLocalTalker(uint32 LocalUserNum) override;
+
+	// The engine only registers, mutes and unmutes remote talkers while a named online session exists, so
+	// a player who connects by address (or whose session flow was skipped) would neither hear anyone nor be
+	// able to mute anyone. The game connection decides who is in the match, not the session list, so these do
+	// the same work without that check.
+	virtual bool RegisterRemoteTalker(const FUniqueNetId& UniqueId) override;
+	virtual bool UnregisterRemoteTalker(const FUniqueNetId& UniqueId) override;
+	virtual bool MuteRemoteTalker(uint8 LocalUserNum, const FUniqueNetId& PlayerId, bool bIsSystemWide) override;
+	virtual bool UnmuteRemoteTalker(uint8 LocalUserNum, const FUniqueNetId& PlayerId, bool bIsSystemWide) override;
+	virtual void ProcessMuteChangeNotification() override;
 	virtual TSharedPtr<class FVoicePacket> GetLocalPacket(uint32 LocalUserNum) override;
 
 	/** Number of local talkers whose capture is currently open (for tests and diagnostics). */
