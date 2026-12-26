@@ -1493,13 +1493,18 @@ void AUTBasePlayerController::RegisterVoiceTalkers()
 
 void AUTBasePlayerController::SendVoiceMarkerIfAnnounced()
 {
-	if (bClientAnnouncedVoice && !IsLocalPlayerController())
+	if (!IsLocalPlayerController())
 	{
-		// Without the server's own voice rule driver nobody checks who may hear whom (and old clients would be
-		// cut off by a voice bunch): then voice stays off for everybody.
-		if (!Cast<UUTIpNetDriver>(GetNetDriver()))
+		const bool bRuleDriver = Cast<UUTIpNetDriver>(GetNetDriver()) != nullptr;
+		static bool bLoggedMissingDriver = false;
+		if (!bRuleDriver && !bLoggedMissingDriver)
 		{
-			UE_LOG(UT, Warning, TEXT("Voice: the voice rule driver is not the game net driver; voice stays off on this server"));
+			bLoggedMissingDriver = true;
+			// one clear line; the whole process keeps voice off (nobody enforces the team rule without the driver)
+			UE_LOG(UT, Error, TEXT("VOICE DISABLED: the voice rule driver (UTIpNetDriver) is not the game net driver on this server. Check NetDriverDefinitions (GameNetDriver) in the packaged Engine config."));
+		}
+		if (!FUTVoicePolicy::MayAnnounceVoice(bRuleDriver, bClientAnnouncedVoice))
+		{
 			return;
 		}
 		ClientSay(nullptr, FUTVoicePolicy::GetServerMarker(), ChatDestinations::System);

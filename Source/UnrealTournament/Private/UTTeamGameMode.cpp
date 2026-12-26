@@ -1,6 +1,7 @@
 // Copyright 1998-2016 Epic Games, Inc. All Rights Reserved.
 #include "UTTeamGameMode.h"
 #include "UnrealTournament.h"
+#include "UTIpNetDriver.h"
 #include "UTTeamInfo.h"
 #include "UTTeamPlayerStart.h"
 #include "SlateBasics.h"
@@ -348,6 +349,38 @@ bool AUTTeamGameMode::MovePlayerToTeam(AController* Player, AUTPlayerState* PS, 
 
 		// Voice: team-only voice is enforced per packet by the server voice relay (UUTIpNetDriver /
 		// FUTVoicePolicy) from live team state, so nothing needs updating here on a team switch.
+		// Fail closed: when that driver is not the game net driver (missing or wrong config), fall back to the
+		// original mute lists so the other team can still not listen in.
+		if (!Cast<UUTIpNetDriver>(GetWorld()->GetNetDriver()))
+		{
+			// Clear the player's gameplay mute list.
+			APlayerController* PlayerController = Cast<APlayerController>(Player);
+			AUTGameState* MyGameState = GetWorld()->GetGameState<AUTGameState>();
+			if (PlayerController && MyGameState)
+			{
+				for (FConstPlayerControllerIterator Iterator = GetWorld()->GetPlayerControllerIterator(); Iterator; ++Iterator)
+				{
+					AUTPlayerController* NextPlayer = Cast<AUTPlayerController>(*Iterator);
+					if (NextPlayer)
+					{
+						TSharedPtr<const FUniqueNetId> Id = NextPlayer->PlayerState->GetUniqueId().GetUniqueNetId();
+						bool bIsMuted = Id.IsValid() && PlayerController->IsPlayerMuted(Id.ToSharedRef().Get());
+
+						bool bOnSameTeam = MyGameState->OnSameTeam(PlayerController, NextPlayer);
+						if (bIsMuted && bOnSameTeam)
+						{
+							PlayerController->GameplayUnmutePlayer(NextPlayer->PlayerState->GetUniqueId());
+							NextPlayer->GameplayUnmutePlayer(PlayerController->PlayerState->GetUniqueId());
+						}
+						if (!bIsMuted && !bOnSameTeam)
+						{
+							PlayerController->GameplayMutePlayer(NextPlayer->PlayerState->GetUniqueId());
+							NextPlayer->GameplayMutePlayer(PlayerController->PlayerState->GetUniqueId());
+						}
+					}
+				}
+			}
+		}
 
 		return true;
 	}
