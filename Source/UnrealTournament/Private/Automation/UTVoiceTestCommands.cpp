@@ -91,7 +91,7 @@ namespace
 		AUTLobbyPlayerState* PS = PC ? Cast<AUTLobbyPlayerState>(PC->PlayerState) : nullptr;
 		AUTLobbyGameState* GS = TestWorld() ? TestWorld()->GetGameState<AUTLobbyGameState>() : nullptr;
 		if (!PS || !GS || GS->AvailableMatches.Num() == 0) { UE_LOG(LogUTVoiceTest, Warning, TEXT("VOICETEST join: no match to join yet")); return; }
-		PS->ServerJoinMatch(GS->AvailableMatches[0], false);
+		PS->ServerJoinMatch(GS->AvailableMatches[0], Args.Num() > 0 && Args[0] == TEXT("spectate"));
 		UE_LOG(LogUTVoiceTest, Display, TEXT("VOICETEST join requested"));
 	}
 
