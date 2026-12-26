@@ -155,12 +155,12 @@ namespace
 		}
 	});
 
-	FAutoConsoleCommand CmdDump(TEXT("ut.VoiceTestDump"), TEXT("log who talks and who is muted"), FConsoleCommandWithArgsDelegate::CreateLambda(Dump));
-	FAutoConsoleCommand CmdCreate(TEXT("ut.VoiceTestCreate"), TEXT("<ruleset> <map>: create a hub match"), FConsoleCommandWithArgsDelegate::CreateLambda(Create));
-	FAutoConsoleCommand CmdJoin(TEXT("ut.VoiceTestJoin"), TEXT("join the first hub match"), FConsoleCommandWithArgsDelegate::CreateLambda(Join));
-	FAutoConsoleCommand CmdMute(TEXT("ut.VoiceTestMute"), TEXT("<name part>: toggle the manual mute"), FConsoleCommandWithArgsDelegate::CreateLambda(Mute));
-	FAutoConsoleCommand CmdTalk(TEXT("ut.VoiceTestTalk"), TEXT("1|0: push to talk down or up"), FConsoleCommandWithArgsDelegate::CreateLambda(Talk));
-	FAutoConsoleCommand CmdScript(TEXT("ut.VoiceTestScript"), TEXT("<file>: run timed console commands"), FConsoleCommandWithArgsDelegate::CreateLambda(RunScript));
+	FAutoConsoleCommand CmdDump(TEXT("ut.VoiceTestDump"), TEXT("log who talks and who is muted"), FConsoleCommandWithArgsDelegate::CreateStatic(&Dump));
+	FAutoConsoleCommand CmdCreate(TEXT("ut.VoiceTestCreate"), TEXT("<ruleset> <map>: create a hub match"), FConsoleCommandWithArgsDelegate::CreateStatic(&Create));
+	FAutoConsoleCommand CmdJoin(TEXT("ut.VoiceTestJoin"), TEXT("join the first hub match"), FConsoleCommandWithArgsDelegate::CreateStatic(&Join));
+	FAutoConsoleCommand CmdMute(TEXT("ut.VoiceTestMute"), TEXT("<name part>: toggle the manual mute"), FConsoleCommandWithArgsDelegate::CreateStatic(&Mute));
+	FAutoConsoleCommand CmdTalk(TEXT("ut.VoiceTestTalk"), TEXT("1|0: push to talk down or up"), FConsoleCommandWithArgsDelegate::CreateStatic(&Talk));
+	FAutoConsoleCommand CmdScript(TEXT("ut.VoiceTestScript"), TEXT("<file>: run timed console commands"), FConsoleCommandWithArgsDelegate::CreateStatic(&RunScript));
 }
 
 #endif
