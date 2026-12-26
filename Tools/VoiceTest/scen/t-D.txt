@@ -1,0 +1,8 @@
+30 ut.SocialTestAcceptAll
+65 ut.VoiceTestJoin spectate
+110 ut.VoiceTestDump D-110
+175 ut.VoiceTestTalk 1
+190 ut.VoiceTestTalk 0
+195 open @HUB@
+220 ut.VoiceTestJoin spectate
+295 ut.VoiceTestDump D-295

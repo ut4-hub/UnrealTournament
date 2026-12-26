@@ -1,0 +1,8 @@
+20 ut.SocialTestAdd @ID_vtb@
+45 ut.VoiceTestCreate TDM auto
+100 ut.SocialTestChat @ID_vtb@ hello-from-a
+130 ut.VoiceTestDump A-130
+140 ut.SocialTestDump A-140
+160 ut.VoiceTestTalk 1
+175 ut.VoiceTestTalk 0
+335 ut.VoiceTestDump A-335
