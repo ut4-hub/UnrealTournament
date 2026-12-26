@@ -2,6 +2,7 @@
 
 #include "UTLocalPlayer.h"
 #include "UnrealTournament.h"
+#include "UTSocialApi.h"
 #include "UTCharacter.h"
 #include "Online.h"
 #include "OnlineSubsystemTypes.h"
@@ -3708,6 +3709,19 @@ void UUTLocalPlayer::UpdatePresence(FString NewPresenceString, bool bAllowInvite
 						}
 					}
 				}
+			}
+
+			if (TSharedPtr<IUTSocial, ESPMode::ThreadSafe> Social = IUTSocial::Get())
+			{
+				// where the friends can join: the server this client is connected to (none in the menus)
+				FString JoinAddress;
+				UWorld* W = GetWorld();
+				UNetDriver* Driver = W ? W->GetNetDriver() : nullptr;
+				if (Driver && Driver->ServerConnection)
+				{
+					JoinAddress = FString::Printf(TEXT("%s:%d"), *Driver->ServerConnection->URL.Host, Driver->ServerConnection->URL.Port);
+				}
+				Social->SetOwnJoinAddress(JoinAddress);
 			}
 
 			TSharedPtr<FOnlineUserPresence> CurrentPresence;

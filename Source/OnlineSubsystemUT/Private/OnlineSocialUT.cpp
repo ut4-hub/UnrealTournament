@@ -180,7 +180,12 @@ void FOnlineSocialUT::Connect(const FString& Url, const FString& Domain)
 			TSharedRef<FOnlineUserPresence> Out = MakeShared<FOnlineUserPresence>();
 			Out->bIsOnline = P->bIsAvailable;
 			Out->Status.State = P->bIsAvailable ? EOnlinePresenceState::Online : EOnlinePresenceState::Offline;
-			Out->Status.StatusStr = CleanText(P->StatusStr, 120);
+			// status text, then optionally a unit separator and the host:port of the friend's server
+			FString Text = P->StatusStr, Join;
+			int32 Sep = INDEX_NONE;
+			if (Text.FindChar(TCHAR(0x1f), Sep)) { Join = Text.Mid(Sep + 1).Left(80); Text = Text.Left(Sep); }
+			Out->Status.StatusStr = CleanText(Text, 120);
+			if (P->bIsAvailable && IsValidHostPort(Join)) { Self->JoinCache.Add(From.Id, Join); } else { Self->JoinCache.Remove(From.Id); }
 			if (P->bIsAvailable) { Self->PresenceCache.Add(From.Id, Out); } else { Self->PresenceCache.Remove(From.Id); }
 			Self->TriggerOnPresenceReceivedDelegates(*FUniqueNetIdUT::Create(From.Id), Out);
 			Self->StateChanged.Broadcast();
@@ -272,7 +277,7 @@ void FOnlineSocialUT::PushOwnPresence()
 		FXmppUserPresence P;
 		P.Status = EXmppPresenceStatus::Online;
 		P.bIsAvailable = true;
-		P.StatusStr = OwnStatus.StatusStr;
+		P.StatusStr = OwnStatus.StatusStr + (OwnJoin.IsEmpty() ? FString() : FString(TEXT("\x1f")) + OwnJoin);
 		Pres->UpdatePresence(P);
 	}
 }
@@ -300,6 +305,34 @@ TArray<IUTSocial::FChatLine> FOnlineSocialUT::GetHistory(const FString& FriendAc
 {
 	const TArray<FChatLine>* H = History.Find(FriendAccountId);
 	return H ? *H : TArray<FChatLine>();
+}
+
+bool FOnlineSocialUT::IsValidHostPort(const FString& In)
+{
+	// letters, digits, dot and hyphen for the host, then ":" and a port; nothing else (it is typed into a travel URL)
+	FString Host, Port;
+	if (In.Len() < 3 || In.Len() > 80 || !In.Split(TEXT(":"), &Host, &Port) || Host.IsEmpty() || Port.IsEmpty() || Port.Len() > 5 || !Port.IsNumeric()) { return false; }
+	const int32 P = FCString::Atoi(*Port);
+	if (P < 1 || P > 65535) { return false; }
+	for (TCHAR C : Host)
+	{
+		if (!(FChar::IsAlnum(C) || C == '.' || C == '-')) { return false; }
+	}
+	return true;
+}
+
+void FOnlineSocialUT::SetOwnJoinAddress(const FString& HostPort)
+{
+	const FString New = IsValidHostPort(HostPort) ? HostPort : FString();
+	if (New != OwnJoin) { OwnJoin = New; PushOwnPresence(); }
+}
+
+bool FOnlineSocialUT::GetFriendJoinAddress(const FString& FriendAccountId, FString& OutHostPort) const
+{
+	const FString* J = JoinCache.Find(FriendAccountId);
+	if (!J) { return false; }
+	OutHostPort = *J;
+	return true;
 }
 
 bool FOnlineSocialUT::GetFriendStatus(const FString& FriendAccountId, FString& OutStatus) const

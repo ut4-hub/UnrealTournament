@@ -146,6 +146,17 @@ void SUTFriendsWidget::SetStatus(const FString& Text)
 // Action: 0 remove/decline/cancel, 1 accept, 2 block, 3 unblock
 FReply SUTFriendsWidget::Act(const FUniqueNetIdRef& Id, int32 Action)
 {
+	if (Action == 5)
+	{
+		TSharedPtr<IUTSocial, ESPMode::ThreadSafe> Social = IUTSocial::Get();
+		FString Address;
+		ULocalPlayer* LP = GEngine ? GEngine->GetFirstGamePlayer(GWorld) : nullptr;
+		if (Social.IsValid() && Social->GetFriendJoinAddress(Id->ToString(), Address) && LP && LP->PlayerController)
+		{
+			LP->PlayerController->ClientTravel(Address, TRAVEL_Absolute);
+		}
+		return FReply::Handled();
+	}
 	if (Action == 4)
 	{
 		ChatFriendId = Id->ToString();
@@ -270,6 +281,8 @@ void SUTFriendsWidget::Rebuild()
 			const int32 Unread = Social->GetUnread(Id->ToString());
 			if (Unread > 0) { Label += FString::Printf(TEXT("  [%d new]"), Unread); }
 		}
+		FString JoinAddress;
+		if (Social.IsValid() && Social->GetFriendJoinAddress(Id->ToString(), JoinAddress)) { Buttons.Insert({ TEXT("Join"), 5 }, 0); }
 		TSharedRef<SHorizontalBox> Row = SNew(SHorizontalBox)
 			+ SHorizontalBox::Slot().FillWidth(1.f).VAlign(VAlign_Center)
 			[

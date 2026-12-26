@@ -60,8 +60,8 @@ namespace
 		if (F.IsValid()) { F->GetFriendsList(0, TEXT("default"), List); }
 		for (const TSharedRef<FOnlineFriend>& Fr : List)
 		{
-			FString Status; const bool bOnline = Social.IsValid() && Social->GetFriendStatus(Fr->GetUserId()->ToString(), Status);
-			Line += FString::Printf(TEXT(" [%s %s id=%s online=%d status='%s' unread=%d]"), *Fr->GetDisplayName(), EInviteStatus::ToString(Fr->GetInviteStatus()), *Fr->GetUserId()->ToString(), bOnline, *Status, Social.IsValid() ? Social->GetUnread(Fr->GetUserId()->ToString()) : 0);
+			FString Status, JoinAddr; Social.IsValid() && Social->GetFriendJoinAddress(Fr->GetUserId()->ToString(), JoinAddr); const bool bOnline = Social.IsValid() && Social->GetFriendStatus(Fr->GetUserId()->ToString(), Status);
+			Line += FString::Printf(TEXT(" [%s %s id=%s online=%d status='%s' join='%s' unread=%d]"), *Fr->GetDisplayName(), EInviteStatus::ToString(Fr->GetInviteStatus()), *Fr->GetUserId()->ToString(), bOnline, *Status, *JoinAddr, Social.IsValid() ? Social->GetUnread(Fr->GetUserId()->ToString()) : 0);
 		}
 		UE_LOG(LogUTSocialTest, Display, TEXT("%s"), *Line);
 		if (Social.IsValid())
@@ -87,6 +87,17 @@ namespace
 		UE_LOG(LogUTSocialTest, Display, TEXT("SOCIALTEST chat sent=%d err='%s'"), bOk, *Err);
 	}
 
+	void Join(const TArray<FString>& Args)
+	{
+		TSharedPtr<IUTSocial, ESPMode::ThreadSafe> Social = IUTSocial::Get();
+		FString Address;
+		ULocalPlayer* LP = GEngine ? GEngine->GetFirstGamePlayer(GWorld) : nullptr;
+		const bool bHave = Social.IsValid() && Args.Num() && Social->GetFriendJoinAddress(Args[0], Address);
+		UE_LOG(LogUTSocialTest, Display, TEXT("SOCIALTEST join address known=%d %s"), bHave, *Address);
+		if (bHave && LP && LP->PlayerController) { LP->PlayerController->ClientTravel(Address, TRAVEL_Absolute); }
+	}
+
+	FAutoConsoleCommand CmdJoin(TEXT("ut.SocialTestJoin"), TEXT("<account id>: join the server a friend announced"), FConsoleCommandWithArgsDelegate::CreateStatic(&Join));
 	FAutoConsoleCommand CmdAdd(TEXT("ut.SocialTestAdd"), TEXT("<account id>: send a friend request"), FConsoleCommandWithArgsDelegate::CreateStatic(&Add));
 	FAutoConsoleCommand CmdAccept(TEXT("ut.SocialTestAcceptAll"), TEXT("accept every incoming friend request"), FConsoleCommandWithArgsDelegate::CreateStatic(&AcceptAll));
 	FAutoConsoleCommand CmdDump(TEXT("ut.SocialTestDump"), TEXT("<label>: log friends, presence and chat"), FConsoleCommandWithArgsDelegate::CreateStatic(&Dump));

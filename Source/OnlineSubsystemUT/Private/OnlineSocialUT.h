@@ -34,6 +34,9 @@ public:
 	virtual TArray<FChatLine> GetHistory(const FString& FriendAccountId) const override;
 	virtual int32 GetUnread(const FString& FriendAccountId) const override;
 	virtual void ClearUnread(const FString& FriendAccountId) override;
+	virtual void SetOwnJoinAddress(const FString& HostPort) override;
+	virtual bool GetFriendJoinAddress(const FString& FriendAccountId, FString& OutHostPort) const override;
+	static bool IsValidHostPort(const FString& In);
 	virtual bool GetFriendStatus(const FString& FriendAccountId, FString& OutStatus) const override;
 	virtual FOnChatReceived& OnChatReceived() override { return ChatReceived; }
 	virtual FOnSocialStateChanged& OnSocialStateChanged() override { return StateChanged; }
@@ -66,6 +69,8 @@ private:
 	FOnlineUserPresenceStatus OwnStatus;
 	TMap<FString, TSharedRef<FOnlineUserPresence>> PresenceCache;
 	TMap<FString, TArray<IUTSocial::FChatLine>> History;
+	TMap<FString, FString> JoinCache;
+	FString OwnJoin;
 	TMap<FString, int32> Unread;
 	TArray<double> SendTimes;   // for the send rate limit
 	IUTSocial::FOnChatReceived ChatReceived;

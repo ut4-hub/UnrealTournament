@@ -26,6 +26,11 @@ public:
 	/** Presence text of an online friend ("" if offline or unknown). */
 	virtual bool GetFriendStatus(const FString& FriendAccountId, FString& OutStatus) const = 0;
 
+	/** Own join address (host:port of the game server the player is on, "" = none); shared with friends only. */
+	virtual void SetOwnJoinAddress(const FString& HostPort) = 0;
+	/** The address a friend announced, validated (host:port, nothing else). */
+	virtual bool GetFriendJoinAddress(const FString& FriendAccountId, FString& OutHostPort) const = 0;
+
 	DECLARE_MULTICAST_DELEGATE_OneParam(FOnChatReceived, const FString& /*FriendAccountId*/);
 	virtual FOnChatReceived& OnChatReceived() = 0;
 	DECLARE_MULTICAST_DELEGATE(FOnSocialStateChanged);
