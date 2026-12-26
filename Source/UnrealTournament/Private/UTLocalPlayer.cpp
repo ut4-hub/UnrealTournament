@@ -6954,8 +6954,8 @@ FText UUTLocalPlayer::GetBestTutorialTime(FName TutorialName)
 
 FReply UUTLocalPlayer::ToggleFriendsAndChat()
 {
-#if PLATFORM_LINUX
-	// Need launcher so this doesn't work on linux right now
+#if WITH_SOCIAL && PLATFORM_LINUX
+	// Epic's social UI needs the launcher; the own friends panel (SUTFriendsWidget) does not.
 	return FReply::Handled();
 #endif
 #if !UE_SERVER

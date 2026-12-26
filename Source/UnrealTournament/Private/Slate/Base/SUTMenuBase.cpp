@@ -791,7 +791,7 @@ TSharedRef<SWidget> SUTMenuBase::BuildOnlinePresence()
 					SNew(SUTButton)
 					.ButtonStyle(SUTStyle::Get(), "UT.Button.MenuBar")
 					.OnClicked(this, &SUTMenuBase::ToggleFriendsAndChat)
-#if PLATFORM_LINUX
+#if WITH_SOCIAL && PLATFORM_LINUX
 					.ToolTipText(NSLOCTEXT("ToolTips", "TPFriendsNotSupported", "Friends list not supported yet on this platform."))
 #else
 					.ToolTipText(NSLOCTEXT("ToolTips","TPFriends","Show / Hide your friends list."))

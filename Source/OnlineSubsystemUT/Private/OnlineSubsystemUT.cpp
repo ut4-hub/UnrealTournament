@@ -2,6 +2,8 @@
 #include "OnlineIdentityUT.h"
 #include "OnlineSessionUT.h"
 #include "OnlineVoiceUT.h"
+#include "OnlineFriendsUT.h"
+#include "OnlineUserUT.h"
 #include "OnlineSubsystem.h"
 #include "Misc/ConfigCacheIni.h"
 #include "CoreGlobals.h"
@@ -11,6 +13,23 @@ bool FOnlineSubsystemUT::Init()
 	IdentityInterface = MakeShared<FOnlineIdentityUT, ESPMode::ThreadSafe>(this);
 	SessionInterface = MakeShared<FOnlineSessionUT, ESPMode::ThreadSafe>(this);
 	VoiceInterface = MakeShared<FOnlineVoiceUT, ESPMode::ThreadSafe>(this);
+	if (!IsDedicated())
+	{
+		UserInterface = MakeShared<FOnlineUserUT, ESPMode::ThreadSafe>(this);
+		FriendsInterface = MakeShared<FOnlineFriendsUT, ESPMode::ThreadSafe>(this, UserInterface.ToSharedRef());
+		// The list is read after login and re-read periodically; it is dropped on logout.
+		TWeakPtr<FOnlineFriendsUT, ESPMode::ThreadSafe> WeakFriends = FriendsInterface;
+		LoginHandle = IdentityInterface->AddOnLoginCompleteDelegate_Handle(0, FOnLoginCompleteDelegate::CreateLambda(
+			[WeakFriends](int32, bool bOk, const FUniqueNetId&, const FString&)
+			{
+				if (bOk) { if (auto F = WeakFriends.Pin()) { F->StartPolling(); F->ReadFriendsList(0, TEXT("default")); } }
+			}));
+		LogoutHandle = IdentityInterface->AddOnLogoutCompleteDelegate_Handle(0, FOnLogoutCompleteDelegate::CreateLambda(
+			[WeakFriends](int32, bool)
+			{
+				if (auto F = WeakFriends.Pin()) { F->StopPolling(); F->ClearAll(); }
+			}));
+	}
 	UE_LOG_ONLINE(Warning, TEXT("OnlineSubsystemUT initialized (master server: %s)"), *GetServiceBaseUrl(TEXT("account")));
 	return true;
 }
@@ -23,6 +42,14 @@ bool FOnlineSubsystemUT::Shutdown()
 	}
 	VoiceInterface.Reset();
 	bVoiceInterfaceInitialized = false;
+	if (FriendsInterface.IsValid()) { FriendsInterface->StopPolling(); }
+	if (IdentityInterface.IsValid())
+	{
+		IdentityInterface->ClearOnLoginCompleteDelegate_Handle(0, LoginHandle);
+		IdentityInterface->ClearOnLogoutCompleteDelegate_Handle(0, LogoutHandle);
+	}
+	FriendsInterface.Reset();
+	UserInterface.Reset();
 	IdentityInterface.Reset();
 	SessionInterface.Reset();
 	return FOnlineSubsystemImpl::Shutdown();
@@ -58,7 +85,7 @@ IOnlineIdentityPtr FOnlineSubsystemUT::GetIdentityInterface() const
 }
 
 IOnlineSessionPtr FOnlineSubsystemUT::GetSessionInterface() const { return SessionInterface; }
-IOnlineFriendsPtr FOnlineSubsystemUT::GetFriendsInterface() const { return nullptr; }
+IOnlineFriendsPtr FOnlineSubsystemUT::GetFriendsInterface() const { return FriendsInterface; }
 IOnlinePartyPtr FOnlineSubsystemUT::GetPartyInterface() const { return nullptr; }
 IOnlineGroupsPtr FOnlineSubsystemUT::GetGroupsInterface() const { return nullptr; }
 IOnlineSharedCloudPtr FOnlineSubsystemUT::GetSharedCloudInterface() const { return nullptr; }
@@ -86,7 +113,7 @@ IOnlinePurchasePtr FOnlineSubsystemUT::GetPurchaseInterface() const { return nul
 IOnlineEventsPtr FOnlineSubsystemUT::GetEventsInterface() const { return nullptr; }
 IOnlineAchievementsPtr FOnlineSubsystemUT::GetAchievementsInterface() const { return nullptr; }
 IOnlineSharingPtr FOnlineSubsystemUT::GetSharingInterface() const { return nullptr; }
-IOnlineUserPtr FOnlineSubsystemUT::GetUserInterface() const { return nullptr; }
+IOnlineUserPtr FOnlineSubsystemUT::GetUserInterface() const { return UserInterface; }
 IOnlineMessagePtr FOnlineSubsystemUT::GetMessageInterface() const { return nullptr; }
 IOnlinePresencePtr FOnlineSubsystemUT::GetPresenceInterface() const { return nullptr; }
 IOnlineChatPtr FOnlineSubsystemUT::GetChatInterface() const { return nullptr; }
