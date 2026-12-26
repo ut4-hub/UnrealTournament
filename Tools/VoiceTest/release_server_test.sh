@@ -12,7 +12,7 @@ docker run -d --name "$NAME" --memory 4g --memory-swap 4g --cpus 2 -u 1000:1000 
   ${SERVER_BIN:+-v "$SERVER_BIN":/server/UnrealTournament/Binaries/Linux/UnrealTournamentServer:ro} \
   ${CONFIG_INI:+-v "$CONFIG_INI":/cfg-engine.ini:ro} -e EXTRA_ARGS="${EXTRA_ARGS:-}" --entrypoint bash "$IMAGE" -c "cd /server && { [ ! -f /cfg-engine.ini ] || { mkdir -p UnrealTournament/Saved/Config/LinuxServer && cp /cfg-engine.ini UnrealTournament/Saved/Config/LinuxServer/Engine.ini; }; } && exec ./UnrealTournament/Binaries/Linux/UnrealTournamentServer UnrealTournament '/Game/RestrictedAssets/Maps/DM-Outpost23?Game=/Script/UnrealTournament.UTTeamDMGameMode?ForceNoBots=1' -port=$PORT -log -stdout -NoLogTimes -unattended -nosound -nowrite ${EXTRA_ARGS:-}" >/dev/null || { echo "FAIL: cannot start"; exit 2; }
 RC=1
-for i in $(seq 1 60); do
+for i in $(seq 1 ${MAXWAIT_STEPS:-200}); do   # 3 s steps; a loaded host needs minutes to load the map
   sleep 3
   LOG=$(docker logs "$NAME" 2>&1)
   if grep -q "VoiceRelay: the voice rule driver listens (ok=1)" <<<"$LOG"; then RC=0; break; fi
