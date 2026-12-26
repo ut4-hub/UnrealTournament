@@ -10,6 +10,8 @@
 #include "UTDroppedPickup.h"
 #include "UTBlitzDeliveryPoint.h"
 #include "UTBlitzFlagSpawner.h"
+#include "UTTeamPathBlocker.h"
+#include "EngineUtils.h"
 
 void AUTAsymCTFSquadAI::Initialize(AUTTeamInfo* InTeam, FName InOrders)
 {
@@ -337,6 +339,36 @@ bool AUTAsymCTFSquadAI::HuntEnemyFlag(AUTBot* B)
 	}
 }
 
+/** true if a team door (AUTTeamPathBlocker) near the bot lets its team through according to the path code but physically still blocks
+ * pawns, e.g. BP_TeamDoor in the attackers' room, which stays locked until the flag is picked up. The path code treats such a door as open
+ * (the blueprint notes that bots will take the flag ASAP and therefore reports the state as unlocked), so a bot that goes for anything else
+ * first walks to the door and waits there until the end of the match.
+ */
+static bool IsOwnTeamDoorStillLocked(const AUTBot* B)
+{
+	if (B == nullptr || B->GetPawn() == nullptr || B->GetWorld() == nullptr)
+	{
+		return false;
+	}
+	const IUTTeamInterface* TeamOwner = Cast<IUTTeamInterface>(B->GetPawn());
+	const uint8 TeamNum = (TeamOwner != nullptr) ? TeamOwner->GetTeamNum() : 255;
+	const FVector MyLoc = B->GetPawn()->GetActorLocation();
+	for (TActorIterator<AUTTeamPathBlocker> It(B->GetWorld()); It; ++It)
+	{
+		AUTTeamPathBlocker* Door = *It;
+		if (IsValid(Door) && (Door->GetActorLocation() - MyLoc).SizeSquared() < FMath::Square(2500.0f) && Door->IsAllowedThrough(TeamNum))
+		{
+			const USceneComponent* Blocker = Door->GetBlockingComponent();
+			const UPrimitiveComponent* BlockerPrim = Cast<UPrimitiveComponent>(Blocker);
+			if (BlockerPrim != nullptr && BlockerPrim->IsRegistered() && BlockerPrim->IsCollisionEnabled() && BlockerPrim->GetCollisionResponseToChannel(ECC_Pawn) == ECR_Block)
+			{
+				return true;
+			}
+		}
+	}
+	return false;
+}
+
 bool AUTAsymCTFSquadAI::CheckSquadObjectives(AUTBot* B)
 {
 	AUTFlagRunGame* Game = GetWorld()->GetAuthGameMode<AUTFlagRunGame>();
@@ -360,6 +392,11 @@ bool AUTAsymCTFSquadAI::CheckSquadObjectives(AUTBot* B)
 		if (B->GetUTChar() != NULL && B->GetUTChar()->GetCarriedObject() != NULL)
 		{
 			return SetFlagCarrierAction(B);
+		}
+		else if (Flag->HoldingPawn == nullptr && Flag->bFriendlyCanPickup && Team->BotIgnoreFlagUntil <= GetWorld()->TimeSeconds && IsOwnTeamDoorStillLocked(B))
+		{
+			// the way out is locked until the flag is picked up, so nothing outside (weapons, pickups, rally) is reachable yet: take the flag first
+			return B->TryPathToward(Flag, true, false, "Get flag: the team door stays locked until it is taken");
 		}
 		else if (B->NeedsWeapon() && (GameObjective == NULL || GameObjective->GetCarriedObject() == NULL || (B->GetPawn()->GetActorLocation() - GameObjective->GetCarriedObject()->GetActorLocation()).Size() > 3000.0f) && B->FindInventoryGoal(0.0f))
 		{
