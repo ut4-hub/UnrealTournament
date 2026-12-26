@@ -17,6 +17,11 @@
 #include "MaterialDomain.h" // MD_Surface moved here in 5.x
 #include "Runtime/Launch/Resources/Version.h"
 
+#if PLATFORM_LINUX && !UE_SERVER && !WITH_EDITOR
+#include "RHI.h"
+#include "HAL/IConsoleManager.h"
+#endif
+
 #if WITH_PROFILE
 #include "OnlineSubsystemMcp.h"
 #include "GameServiceMcp.h"
@@ -85,10 +90,66 @@ void FUTModule::StartupModule()
 
 #else
 
+#if PLATFORM_LINUX && !UE_SERVER
+/**
+ * Linux client, Vulkan on an Intel GPU: turn PSO precaching off.
+ *
+ * Mesa's ANV compiler can spend minutes and several GB of memory on a few very large precached compute shaders
+ * (the MegaLights light-sample generation permutations; the project does not enable MegaLights). The register allocator's
+ * interference graph grows quadratically while it spills, so the client's memory climbs by 5-13 MB per frame
+ * until the container or the machine runs out (measured: 3 GB to over 10 GB within 2 minutes on Meteor Lake; reported on Raptor
+ * Lake and Comet Lake graphics). Without precaching a shader is compiled only when a draw needs it.
+ *
+ * The RHI is initialised before game modules are loaded, so the vendor is known here, and the global compute
+ * precache runs later in FEngineLoop::Init, so the cvar still takes effect. An explicit setting of
+ * r.PSOPrecaching (Engine.ini, command line, device profile, scalability, ConsoleVariables.ini) always wins.
+ */
+static void UTApplyIntelVulkanPSOPrecachePolicy()
+{
+	// GRHIVendorId directly: IsRHIDeviceIntel() check()s that the id is non-zero
+	if (IsRunningDedicatedServer() || RHIGetInterfaceType() != ERHIInterfaceType::Vulkan || GRHIVendorId != 0x8086)
+	{
+		return;
+	}
+
+	// Scope: integrated Intel GPUs that are not Arc. Arc and DG parts (including newer integrated chips that carry the Arc name,
+	// e.g. Meteor Lake) are untested with this setting: with it off they hit a separate, timing dependent crash in the
+	// driver, so they keep the engine default.
+	const FString AdapterName = GRHIAdapterName;
+	const bool bArcOrDG = AdapterName.Contains(TEXT("Arc"), ESearchCase::IgnoreCase) || AdapterName.Contains(TEXT("DG"), ESearchCase::CaseSensitive);
+	if (!GRHIDeviceIsIntegrated || bArcOrDG)
+	{
+		UE_LOG(LogInit, Display, TEXT("Intel Vulkan GPU '%s' (integrated=%d): r.PSOPrecaching left unchanged"), *AdapterName, GRHIDeviceIsIntegrated ? 1 : 0);
+		return;
+	}
+
+	IConsoleVariable* PrecacheCVar = IConsoleManager::Get().FindConsoleVariable(TEXT("r.PSOPrecaching"));
+	if (PrecacheCVar == nullptr)
+	{
+		return;
+	}
+
+	if ((PrecacheCVar->GetFlags() & ECVF_SetByMask) != ECVF_SetByConstructor)
+	{
+		// LogInit Display: the UT category is set to Warning in DefaultEngine.ini, so a Log line there never reaches the log
+		UE_LOG(LogInit, Display, TEXT("Intel Vulkan GPU: r.PSOPrecaching was set explicitly (%s), value %d kept"),
+			GetConsoleVariableSetByName(PrecacheCVar->GetFlags()), PrecacheCVar->GetInt());
+		return;
+	}
+
+	PrecacheCVar->Set(0, ECVF_SetByCode);
+	UE_LOG(LogInit, Display, TEXT("Intel integrated Vulkan GPU on Linux: r.PSOPrecaching set to 0 (avoids multi-GB Mesa ANV compiles of unused precached compute shaders); set r.PSOPrecaching explicitly to override"));
+}
+#endif
+
 void FUTModule::StartupModule()
 {
 	// set up our handler for network versioning
 	FNetworkVersion::GetLocalNetworkVersionOverride.BindStatic(&UTGetNetworkVersion);
+
+#if PLATFORM_LINUX && !UE_SERVER
+	UTApplyIntelVulkanPSOPrecachePolicy();
+#endif
 }
 #endif
 
