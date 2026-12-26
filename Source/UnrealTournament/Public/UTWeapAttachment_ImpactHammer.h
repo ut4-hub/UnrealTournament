@@ -48,8 +48,11 @@ class UNREALTOURNAMENT_API AUTWeapAttachment_ImpactHammer : public AUTWeaponAtta
 				if (FireEffect.IsValidIndex(UTOwner->FireMode) && FireEffect[UTOwner->FireMode] != NULL)
 				{
 					UParticleSystemComponent* PSC = UGameplayStatics::SpawnEmitterAtLocation(GetWorld(), FireEffect[UTOwner->FireMode], SpawnLocation, (UTOwner->FlashLocation.Position - SpawnLocation).Rotation(), true);
-					PSC->SetVectorParameter(NAME_HitLocation, UTOwner->FlashLocation.Position);
-					PSC->SetVectorParameter(NAME_LocalHitLocation, PSC->GetComponentTransform().InverseTransformPosition(UTOwner->FlashLocation.Position));
+					if (PSC != nullptr) // null when nothing can render (-nullrhi, dedicated server)
+					{
+						PSC->SetVectorParameter(NAME_HitLocation, UTOwner->FlashLocation.Position);
+						PSC->SetVectorParameter(NAME_LocalHitLocation, PSC->GetComponentTransform().InverseTransformPosition(UTOwner->FlashLocation.Position));
+					}
 				}
 
 				if ((UTOwner->FlashLocation.Position - LastImpactEffectLocation).Size() >= ImpactEffectSkipDistance || GetWorld()->TimeSeconds - LastImpactEffectTime >= MaxImpactEffectSkipTime)

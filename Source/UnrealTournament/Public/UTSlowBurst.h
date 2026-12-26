@@ -73,7 +73,11 @@ public:
 					if (C != nullptr && C != GetInstigator() && (GS == nullptr || !GS->OnSameTeam(C, GetInstigator())) && (C->GetActorLocation() - GetActorLocation()).Size() < Radius)
 					{
 						AffectedPawns.Add(C);
-						AffectedPawnPSCs.Add(UGameplayStatics::SpawnEmitterAttached(SlowedEffect, C->GetMesh(), NAME_None));
+						UParticleSystemComponent* SlowPSC = UGameplayStatics::SpawnEmitterAttached(SlowedEffect, C->GetMesh(), NAME_None);
+						if (SlowPSC != nullptr) // null when nothing can render (-nullrhi, dedicated server)
+						{
+							AffectedPawnPSCs.Add(SlowPSC);
+						}
 						// we'll apply the time dilation in Tick() since we need to keep updating it for new weapon pickups and the like
 					}
 				}

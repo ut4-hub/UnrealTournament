@@ -504,8 +504,11 @@ void AUTDualWeapon::PlayImpactEffects_Implementation(const FVector& TargetLoc, u
 				FVector AdjustedTargetLoc = ((TargetLoc - LeftSpawnLocation).SizeSquared() > 4000000.f)
 					? LeftSpawnLocation + MaxTracerDist * (TargetLoc - LeftSpawnLocation).GetSafeNormal()
 					: TargetLoc;
-				PSC->SetVectorParameter(NAME_HitLocation, AdjustedTargetLoc);
-				PSC->SetVectorParameter(NAME_LocalHitLocation, PSC->GetComponentTransform().InverseTransformPosition(AdjustedTargetLoc));
+				if (PSC != nullptr) // null when nothing can render (-nullrhi, dedicated server)
+				{
+					PSC->SetVectorParameter(NAME_HitLocation, AdjustedTargetLoc);
+					PSC->SetVectorParameter(NAME_LocalHitLocation, PSC->GetComponentTransform().InverseTransformPosition(AdjustedTargetLoc));
+				}
 			}
 			// perhaps the muzzle flash also contains hit effect (constant beam, etc) so set the parameter on it instead
 			else if (MuzzleFlash.IsValidIndex(LeftHandMuzzleFlashIndex) && MuzzleFlash[LeftHandMuzzleFlashIndex] != NULL)

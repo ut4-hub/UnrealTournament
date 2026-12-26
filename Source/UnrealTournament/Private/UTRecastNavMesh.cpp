@@ -2867,6 +2867,9 @@ void AUTRecastNavMesh::SaveMapLearningData()
 		FArchive* DataAr = NULL;
 		DataAr = new FMemoryWriter(Data, true);
 		DataAr->ArIsSaveGame = true;
+		{
+		// the proxy archive registers itself as the inner archive's proxy and must be gone before the inner archive is deleted
+		// (FArchive's destructor asserts NextProxy == nullptr); hence the scope
 		FObjectAndNameAsStringProxyArchive OuterAr(*DataAr, false);
 		OuterAr << NavMeshMagicNumberVersion1;
 		int32 UE4Ver = OuterAr.UEVer().FileVersionUE4;
@@ -2883,6 +2886,7 @@ void AUTRecastNavMesh::SaveMapLearningData()
 			FString SimplePathName = Spec->GetPathName(GetOuter());
 			OuterAr << SimplePathName;
 			Spec->SerializeScriptProperties(OuterAr);
+		}
 		}
 		delete DataAr;
 		// compress and write to disk
@@ -2938,6 +2942,8 @@ void AUTRecastNavMesh::LoadMapLearningData()
 			}
 			if (DataAr != NULL)
 			{
+				{
+				// scope: the proxy archive must be destroyed before the inner archive is deleted (see SaveMapLearningData)
 				FObjectAndNameAsStringProxyArchive OuterAr(*DataAr, false);
 
 				// FObjectAndNameAsStringProxyArchive does not have versioning, but we need it
@@ -2975,6 +2981,7 @@ void AUTRecastNavMesh::LoadMapLearningData()
 						UE_LOG(UT, Error, TEXT("Failed to load AI map data for %s"), *GetOutermost()->GetName());
 						break;
 					}
+				}
 				}
 				delete DataAr;
 			}
