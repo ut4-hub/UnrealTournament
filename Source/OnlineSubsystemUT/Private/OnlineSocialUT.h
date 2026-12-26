@@ -5,9 +5,9 @@
 #include "Containers/Ticker.h"
 #include "Interfaces/OnlinePresenceInterface.h"
 #include "UTSocialApi.h"
+#include "XmppConnection.h"
 
 class FOnlineSubsystemUT;
-class IXmppConnection;
 
 /**
  * One XMPP connection per logged-in player:
@@ -48,8 +48,8 @@ private:
 	void FetchAddress();
 	void Connect(const FString& Url, const FString& Domain);
 	void ScheduleReconnect();
-	void OnLoginComplete(const struct FXmppUserJid& Jid, bool bOk, const FString& Error);
-	void OnLoginChanged(const struct FXmppUserJid& Jid, enum EXmppLoginStatus::Type State);
+	void OnLoginComplete(const FXmppUserJid& Jid, bool bOk, const FString& Error);
+	void OnLoginChanged(const FXmppUserJid& Jid, EXmppLoginStatus::Type State);
 	void DropConnection();
 	void PushOwnPresence();
 	static FString CleanText(const FString& In, int32 MaxLen);

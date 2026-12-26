@@ -4,6 +4,8 @@
 #include "CoreMinimal.h"
 #include "Containers/Ticker.h"
 #include "Interfaces/OnlineFriendsInterface.h"
+#include "Interfaces/OnlinePresenceInterface.h"
+#include "OnlineError.h"
 #include "OnlineSubsystemUTTypes.h"
 
 class FOnlineSubsystemUT;
