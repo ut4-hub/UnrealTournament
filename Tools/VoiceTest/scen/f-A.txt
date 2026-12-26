@@ -1,0 +1,5 @@
+45 ut.VoiceTestCreate DEATHMATCH auto
+150 ut.VoiceTestDump A-150
+170 ut.VoiceTestTalk 1
+185 ut.VoiceTestTalk 0
+275 ut.VoiceTestDump A-275
