@@ -67,6 +67,11 @@ private:
 	FOnlineIdentityUTPtr IdentityInterface;
 	FOnlineSessionUTPtr SessionInterface;
 
+	// Friends and display names over the master's REST API (see OnlineFriendsUT.h).
+	TSharedPtr<class FOnlineUserUT, ESPMode::ThreadSafe> UserInterface;
+	TSharedPtr<class FOnlineFriendsUT, ESPMode::ThreadSafe> FriendsInterface;
+	FDelegateHandle LoginHandle, LogoutHandle;
+
 	// Engine voice (see OnlineVoiceUT.h). Initialised lazily on first GetVoiceInterface().
 	mutable TSharedPtr<FOnlineVoiceUT, ESPMode::ThreadSafe> VoiceInterface;
 	mutable bool bVoiceInterfaceInitialized = false;

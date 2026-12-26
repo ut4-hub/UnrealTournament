@@ -27,6 +27,17 @@ public:
 	void Construct(const FArguments& InArgs);
 
 private:
+#if !WITH_SOCIAL
+	// Own minimal friends panel over the master server's REST friends (IOnlineFriends).
+	void Rebuild();
+	FReply OnAddClicked();
+	void SetStatus(const FString& Text);
+	FReply Act(const FUniqueNetIdRef& Id, int32 Action);
+	TSharedPtr<class SVerticalBox> ListBox;
+	TSharedPtr<class SEditableTextBox> NameBox;
+	TSharedPtr<class STextBlock> StatusText;
+	FDelegateHandle FriendsChangeHandle, BlockedHandle;
+#endif
 
 	virtual FReply OnKeyDown(const FGeometry& MyGeometry, const FKeyEvent& InKeyEvent) override;
 
