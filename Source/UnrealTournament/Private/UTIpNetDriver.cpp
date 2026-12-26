@@ -17,6 +17,13 @@ namespace
 	FRelayStats GStats;
 }
 
+bool UUTIpNetDriver::InitListen(FNetworkNotify* InNotify, FURL& ListenURL, bool bReuseAddressAndPort, FString& Error)
+{
+	const bool bOk = Super::InitListen(InNotify, ListenURL, bReuseAddressAndPort, Error);
+	UE_LOG(LogUTVoiceRelay, Display, TEXT("VoiceRelay: the voice rule driver listens (ok=%d)"), bOk);
+	return bOk;
+}
+
 void UUTIpNetDriver::ReplicateVoicePacket(TSharedPtr<FVoicePacket> VoicePacket, UNetConnection* CameFromConn)
 {
 	if (!VoicePacket.IsValid())
