@@ -316,6 +316,11 @@ public:
 
 	virtual void EnteredPainVolume(class AUTPainVolume* PainVolume);
 
+protected:
+	/** True while EnteredPainVolume is sending the object home. Moving it home can overlap a pain volume again (attach/teleport updates overlaps), which would re-enter EnteredPainVolume and recurse until the stack overflows. */
+	bool bReturningFromPainVolume = false;
+public:
+
 	UFUNCTION()
 	virtual void AttachTo(USkeletalMeshComponent* AttachToMesh);
 

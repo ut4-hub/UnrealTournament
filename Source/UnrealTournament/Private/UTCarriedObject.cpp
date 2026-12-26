@@ -1013,6 +1013,12 @@ void AUTCarriedObject::EnteredPainVolume(AUTPainVolume* PainVolume)
 	}
 	if (GetLocalRole() == ROLE_Authority)
 	{
+		if (bReturningFromPainVolume)
+		{
+			// already on the way home: the move home overlapped a pain volume again
+			return;
+		}
+		TGuardValue<bool> ReturningGuard(bReturningFromPainVolume, true);
 		SendHomeWithNotify();
 	}
 	else
