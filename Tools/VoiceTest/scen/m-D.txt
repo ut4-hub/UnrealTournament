@@ -1,0 +1,5 @@
+65 ut.VoiceTestJoin spectate
+150 ut.VoiceTestDump D-150
+245 ut.VoiceTestTalk 1
+260 ut.VoiceTestTalk 0
+275 ut.VoiceTestDump D-275
