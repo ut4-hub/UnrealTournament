@@ -2927,6 +2927,15 @@ bool AUTGameMode::PrepareMapVote()
 		}
 	}
 
+	// Never leave the vote empty (for example when the filter removed every map): offer the current map.
+	if (UTGameState->MapVoteList.Num() == 0 && GetWorld() != nullptr)
+	{
+		const FString CurrentPackage = GetWorld()->GetOutermost()->GetName();
+		if (!CurrentPackage.IsEmpty())
+		{
+			UTGameState->CreateMapVoteInfo(CurrentPackage, FPaths::GetBaseFilename(CurrentPackage), TEXT(""));
+		}
+	}
 	return (UTGameState->MapVoteList.Num() > 0);
 }
 

@@ -878,7 +878,7 @@ void AUTLobbyGameState::ScanAssetRegistry(TArray<FAssetData>& MapAssets)
 	for (const FAssetData& Asset : MapAssets)
 	{
 		FString MapPackageName = Asset.PackageName.ToString();
-		if (!MapPackageName.StartsWith(TEXT("/Engine/")) && IFileManager::Get().FileSize(*FPackageName::LongPackageNameToFilename(MapPackageName, FPackageName::GetMapPackageExtension())) > 0)
+		if (!MapPackageName.StartsWith(TEXT("/Engine/")) && IFileManager::Get().FileSize(*FPackageName::LongPackageNameToFilename(MapPackageName, FPackageName::GetMapPackageExtension())) > 0 && IsMapOfferedToClients(GetWorld(), MapPackageName))
 		{
 			AllowedGameData.Add(FAllowedData( EGameDataType::Map, MapPackageName));
 		}
@@ -976,6 +976,10 @@ void AUTLobbyGameState::FindAllPlayableMaps(TArray<FAssetData>& MapAssets)
 		ScanAssetRegistry(MapAssets);
 		for (const FAssetData& Asset : MapAssets)
 		{
+			if (!IsMapOfferedToClients(GetWorld(), Asset.PackageName.ToString()))
+			{
+				continue; // clients cannot load it (not in the shipped set, no download redirect)
+			}
 			AUTReplicatedMapInfo* MapInfo = CreateMapInfo(Asset);
 			if (MapInfo)
 			{
