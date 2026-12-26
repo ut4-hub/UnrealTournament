@@ -314,6 +314,34 @@ public:
 	UFUNCTION(exec)
 	void StopVOIPTalking();
 
+	/** SERVER: this client announced voice support in its connect URL (not replicated). */
+	bool bClientAnnouncedVoice = false;
+
+	/** CLIENT: the server confirmed voice support with the marker message. Per connection: a new
+	 *  connection creates a new controller, and PreClientTravel clears it. */
+	bool bServerVoiceCapable = false;
+
+	/** Never opens the microphone unless the server confirmed voice support. */
+	virtual void ToggleSpeaking(bool bSpeaking) override;
+
+	virtual void PreClientTravel(const FString& PendingURL, ETravelType TravelType, bool bIsSeamlessTravel) override;
+
+	/** Called by the game mode after login: sends the voice marker to clients that announced voice. */
+	void SendVoiceMarkerIfAnnounced();
+
+	/** Consumes the voice marker; returns true if Message was the marker (it is then never shown). */
+	bool HandleVoiceMarker(class AUTPlayerState* Speaker, const FString& Message, FName Destination);
+
+	/** Open-mic opt-in only (profile setting): true when push to talk is off. */
+	bool WantsOpenMic();
+
+	virtual void OnVoiceApplicationActivation(bool bIsActive);
+
+protected:
+	FDelegateHandle VoiceActivationHandle;
+
+public:
+
 	// Returns true if any UI is active
 	UFUNCTION(exec, BlueprintCallable, Category = "UI")
 	bool AreMenusOpen();

@@ -346,34 +346,8 @@ bool AUTTeamGameMode::MovePlayerToTeam(AController* Player, AUTPlayerState* PS, 
 
 		PS->ForceNetUpdate();
 
-		// Clear the player's gameplay mute list.
-		APlayerController* PlayerController = Cast<APlayerController>(Player);
-		AUTGameState* MyGameState = GetWorld()->GetGameState<AUTGameState>();
-		if (PlayerController && MyGameState)
-		{
-			for (FConstPlayerControllerIterator Iterator = GetWorld()->GetPlayerControllerIterator(); Iterator; ++Iterator)
-			{
-				AUTPlayerController* NextPlayer = Cast<AUTPlayerController>(*Iterator);
-				if (NextPlayer)
-				{
-					TSharedPtr<const FUniqueNetId> Id = NextPlayer->PlayerState->GetUniqueId().GetUniqueNetId();
-					bool bIsMuted = Id.IsValid() && PlayerController->IsPlayerMuted(Id.ToSharedRef().Get());
-
-					bool bOnSameTeam = MyGameState->OnSameTeam(PlayerController, NextPlayer);
-					if (bIsMuted && bOnSameTeam) 
-					{
-						PlayerController->GameplayUnmutePlayer(NextPlayer->PlayerState->GetUniqueId());
-						NextPlayer->GameplayUnmutePlayer(PlayerController->PlayerState->GetUniqueId());
-					}
-					if (!bIsMuted && !bOnSameTeam) 
-					{
-						PlayerController->GameplayMutePlayer(NextPlayer->PlayerState->GetUniqueId());
-						NextPlayer->GameplayMutePlayer(PlayerController->PlayerState->GetUniqueId());
-					}
-					
-				}
-			}
-		}
+		// Voice: team-only voice is enforced per packet by the server voice relay (UUTIpNetDriver /
+		// FUTVoicePolicy) from live team state, so nothing needs updating here on a team switch.
 
 		return true;
 	}

@@ -1,5 +1,6 @@
 // Copyright 1998-2016 Epic Games, Inc. All Rights Reserved.
 #include "UTBaseGameMode.h"
+#include "UTVoicePolicy.h"
 #include "UnrealTournament.h"
 #include "SlateBasics.h"
 #include "Slate/SlateGameResources.h"
@@ -298,6 +299,12 @@ APlayerController* AUTBaseGameMode::Login(class UPlayer* NewPlayer, ENetRole InR
 
 	APlayerController* PC = Super::Login(NewPlayer, InRemoteRole, Portal, Options, UniqueId, ErrorMessage);
 	AUTPlayerState * PS = PC ? Cast<AUTPlayerState>(PC->PlayerState) : nullptr;
+	if (AUTBasePlayerController* VoicePC = Cast<AUTBasePlayerController>(PC))
+	{
+		// Voice is relayed only to clients that announce support (see UTVoicePolicy.h).
+		VoicePC->bClientAnnouncedVoice = UGameplayStatics::ParseOption(Options, FUTVoicePolicy::GetClientOption()) == TEXT("1");
+		UE_LOG(UTConnection, Log, TEXT("Voice: client %s voice support"), VoicePC->bClientAnnouncedVoice ? TEXT("announced") : TEXT("did not announce"));
+	}
 	// Init player's ClanTag
 	if (PS)
 	{
@@ -340,6 +347,11 @@ void AUTBaseGameMode::PostLogin(APlayerController* NewPlayer)
 			PC->ClientRequireContentItem(It.Key(), It.Value());
 		}
 		PC->ClientRequireContentItemListComplete();
+	}
+
+	if (PC)
+	{
+		PC->SendVoiceMarkerIfAnnounced();
 	}
 
 	if ( NewPlayer && NewPlayer->PlayerState && !NewPlayer->PlayerState->GetPlayerName().IsEmpty() )

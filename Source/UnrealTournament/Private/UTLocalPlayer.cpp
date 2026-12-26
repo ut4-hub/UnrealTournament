@@ -84,6 +84,7 @@
 #include "UTReplicatedGameRuleset.h"
 #include "SUTDifficultyLevel.h"
 #include "UTVoiceChatFeature.h"
+#include "UTVoicePolicy.h"
 #include "SUTDLCWarningDialog.h"
 
 #include "Online/OnlineSessionNames.h" // SETTING_* macros moved here
@@ -228,6 +229,15 @@ void UUTLocalPlayer::InitializeOnlineSubsystem()
 	if (VoiceInt.IsValid())
 	{
 		SpeakerDelegate = VoiceInt->AddOnPlayerTalkingStateChangedDelegate_Handle(FOnPlayerTalkingStateChangedDelegate::CreateUObject(this, &UUTLocalPlayer::OnPlayerTalkingStateChanged));
+	}
+
+	// Announce voice support in every connect URL. Only when the voice interface really works and
+	// the player has voice enabled: the server relays voice only to clients that announced it, and a
+	// client that cannot decode a voice packet would be disconnected by the engine.
+	{
+		UUTGameUserSettings* VoiceSettings = Cast<UUTGameUserSettings>(GEngine->GetGameUserSettings());
+		const bool bAnnounceVoice = VoiceInt.IsValid() && (VoiceSettings == nullptr || VoiceSettings->IsVoiceChatEnabled());
+		SetDefaultURLOption(FUTVoicePolicy::GetClientOption(), bAnnounceVoice ? TEXT("1") : TEXT("0"));
 	}
 }
 
@@ -7765,6 +7775,42 @@ void UUTLocalPlayer::GameMutePlayer(const FString& PlayerId)
 void UUTLocalPlayer::UpdateVoiceMuteList()
 {
 	static const FName VoiceChatFeatureName("VoiceChat");
+	if (!IModularFeatures::Get().IsModularFeatureAvailable(VoiceChatFeatureName))
+	{
+		// Engine voice: manual mutes go through the player controller (local mute + server mute, so
+		// the server also stops relaying that player). The server's team/spectator rule is separate
+		// and is not affected by these.
+		AUTBasePlayerController* VoicePC = Cast<AUTBasePlayerController>(PlayerController);
+		AUTGameState* VoiceGS = GetWorld() ? GetWorld()->GetGameState<AUTGameState>() : nullptr;
+		if (VoicePC && VoiceGS && CurrentProfileSettings)
+		{
+			for (APlayerState* Other : VoiceGS->PlayerArray)
+			{
+				AUTPlayerState* OtherPS = Cast<AUTPlayerState>(Other);
+				if (!OtherPS || OtherPS == VoicePC->PlayerState || !OtherPS->GetUniqueId().IsValid())
+				{
+					continue;
+				}
+				const bool bShouldBeMuted =
+					GameMuteList.Find(OtherPS->GetUniqueId().ToString()) != INDEX_NONE ||
+					CurrentProfileSettings->ComFilter == EComFilter::NoComs ||
+					(CurrentProfileSettings->ComFilter == EComFilter::FriendComs && !OtherPS->bIsFriend) ||
+					(CurrentProfileSettings->ComFilter == EComFilter::TeamComs && !VoiceGS->bTeamGame);
+				const bool bIsMuted = VoicePC->IsPlayerMuted(*OtherPS->GetUniqueId().GetUniqueNetId());
+				if (bShouldBeMuted && !bIsMuted)
+				{
+					VoicePC->ClientMutePlayer(OtherPS->GetUniqueId());
+					VoicePC->ServerMutePlayer(OtherPS->GetUniqueId());
+				}
+				else if (!bShouldBeMuted && bIsMuted)
+				{
+					VoicePC->ClientUnmutePlayer(OtherPS->GetUniqueId());
+					VoicePC->ServerUnmutePlayer(OtherPS->GetUniqueId());
+				}
+			}
+		}
+		return;
+	}
 	if (IModularFeatures::Get().IsModularFeatureAvailable(VoiceChatFeatureName))
 	{
 		UTVoiceChatFeature* VoiceChat = &IModularFeatures::Get().GetModularFeature<UTVoiceChatFeature>(VoiceChatFeatureName);

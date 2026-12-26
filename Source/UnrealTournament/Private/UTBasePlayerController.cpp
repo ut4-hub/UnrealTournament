@@ -11,6 +11,10 @@
 #include "UTGameViewportClient.h"
 #include "UTRconAdminInfo.h"
 #include "UTLocalPlayer.h"
+#include "UTVoicePolicy.h"
+#if !UE_SERVER
+#include "Framework/Application/SlateApplication.h"
+#endif
 #include "UTProfileSettings.h"
 #include "UTGameInstance.h"
 #include "Online/UTParty.h"
@@ -33,6 +37,13 @@ AUTBasePlayerController::AUTBasePlayerController(const FObjectInitializer& Objec
 
 void AUTBasePlayerController::Destroyed()
 {
+#if !UE_SERVER
+	if (VoiceActivationHandle.IsValid() && FSlateApplication::IsInitialized())
+	{
+		FSlateApplication::Get().OnApplicationActivationStateChanged().Remove(VoiceActivationHandle);
+		VoiceActivationHandle.Reset();
+	}
+#endif
 	ClientCloseAllUI(true); // need to leave dialogs open for connection failures that might already be up
 
 	GetWorldTimerManager().ClearAllTimersForObject(this);
@@ -402,6 +413,10 @@ bool AUTBasePlayerController::AllowSay(AUTPlayerState* Speaker, const FString& M
 
 void AUTBasePlayerController::ClientSay_Implementation(AUTPlayerState* Speaker, const FString& Message, FName Destination)
 {
+	if (HandleVoiceMarker(Speaker, Message, Destination))
+	{
+		return;
+	}
 
 	if ( AllowSay(Speaker, Message, Destination) )
 	{
@@ -1155,6 +1170,13 @@ void AUTBasePlayerController::ReceivedPlayer()
 	SendStatsIDToServer();
 	SendCosmeticsToServer();
 
+#if !UE_SERVER
+	if (UTLocalPlayer && !VoiceActivationHandle.IsValid() && FSlateApplication::IsInitialized())
+	{
+		VoiceActivationHandle = FSlateApplication::Get().OnApplicationActivationStateChanged().AddUObject(this, &AUTBasePlayerController::OnVoiceApplicationActivation);
+	}
+#endif
+
 	if (GetNetMode() == NM_Client || GetNetMode() == NM_Standalone)
 	{
 		InitializeHeartbeatManager();
@@ -1391,10 +1413,69 @@ void AUTBasePlayerController::ClientStopMovie_Implementation()
 #endif
 }
 
-void AUTBasePlayerController::ClientEnableNetworkVoice_Implementation(bool bEnable)
+bool AUTBasePlayerController::WantsOpenMic()
 {
 	UUTProfileSettings* ProfileSettings = GetProfileSettings();
-	ToggleSpeaking(ProfileSettings ? !ProfileSettings->bPushToTalk : bEnable);
+	return ProfileSettings && !ProfileSettings->bPushToTalk;
+}
+
+void AUTBasePlayerController::ClientEnableNetworkVoice_Implementation(bool bEnable)
+{
+	// The server's opinion (bEnable) is ignored: the mic opens only by the player's own open-mic
+	// setting, and stays closed while the profile is not loaded.
+	ToggleSpeaking(WantsOpenMic());
+}
+
+void AUTBasePlayerController::ToggleSpeaking(bool bSpeaking)
+{
+	if (bSpeaking && !bServerVoiceCapable)
+	{
+		// Old server (or marker not received yet): voice would get this client disconnected.
+		return;
+	}
+	Super::ToggleSpeaking(bSpeaking);
+}
+
+bool AUTBasePlayerController::HandleVoiceMarker(AUTPlayerState* Speaker, const FString& Message, FName Destination)
+{
+	// Only a server-originated system message (no speaker) counts; player chat always has a speaker.
+	if (Speaker != nullptr || Destination != ChatDestinations::System || !Message.Equals(FUTVoicePolicy::GetServerMarker(), ESearchCase::CaseSensitive))
+	{
+		return false;
+	}
+	if (IsLocalPlayerController() && !bServerVoiceCapable)
+	{
+		bServerVoiceCapable = true;
+		UE_LOG(UT, Log, TEXT("Voice: server confirmed voice support"));
+		ToggleSpeaking(WantsOpenMic());
+	}
+	return true;
+}
+
+void AUTBasePlayerController::SendVoiceMarkerIfAnnounced()
+{
+	if (bClientAnnouncedVoice && !IsLocalPlayerController())
+	{
+		ClientSay(nullptr, FUTVoicePolicy::GetServerMarker(), ChatDestinations::System);
+	}
+}
+
+void AUTBasePlayerController::PreClientTravel(const FString& PendingURL, ETravelType TravelType, bool bIsSeamlessTravel)
+{
+	// Mic closed on travel; the next connection must be confirmed again.
+	ToggleSpeaking(false);
+	bServerVoiceCapable = false;
+	Super::PreClientTravel(PendingURL, TravelType, bIsSeamlessTravel);
+}
+
+void AUTBasePlayerController::OnVoiceApplicationActivation(bool bIsActive)
+{
+	// The voice interface closes the microphone when focus is lost. Regaining focus never opens it
+	// again by itself; only open-mic players get it back (push to talk needs a new key press).
+	if (bIsActive && bServerVoiceCapable && WantsOpenMic())
+	{
+		ToggleSpeaking(true);
+	}
 }
 
 void AUTBasePlayerController::StartVOIPTalking()

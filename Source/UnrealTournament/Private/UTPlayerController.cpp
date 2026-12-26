@@ -4050,6 +4050,10 @@ int32 AUTPlayerController::GetWeaponGroup(AUTWeapon* InWeapon)
 
 void AUTPlayerController::ClientSay_Implementation(AUTPlayerState* Speaker, const FString& Message, FName Destination)
 {
+	if (HandleVoiceMarker(Speaker, Message, Destination))
+	{
+		return;
+	}
 	if (AllowSay(Speaker, Message, Destination))
 	{
 		UUTGameUserSettings* GS = Cast<UUTGameUserSettings>(GEngine->GetGameUserSettings());
@@ -4923,7 +4927,8 @@ void AUTPlayerController::FlushVOIP()
 
 void AUTPlayerController::RestartVOIP()
 {
-	ToggleSpeaking(true);
+	// Only an open-mic player gets the microphone back; with push to talk it stays closed until the key is pressed.
+	ToggleSpeaking(WantsOpenMic());
 }
 
 void AUTPlayerController::VoiceDebug(const FString& Command)
