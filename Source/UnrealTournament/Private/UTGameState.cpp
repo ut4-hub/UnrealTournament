@@ -1701,6 +1701,71 @@ void AUTGameState::GetAvailableGameData(TArray<UClass*>& GameModes, TArray<UClas
 /**
  *	returns a list of MapAssets give a constrained set of map prefixes.
  **/
+bool AUTGameState::IsMapOfferedToClients(UWorld* World, const FString& MapPackageName)
+{
+	if (!IsRunningDedicatedServer())
+	{
+		return true;
+	}
+	static TArray<FString> ShippedMaps;
+	static bool bLoaded = false;
+	if (!bLoaded)
+	{
+		bLoaded = true;
+		if (GConfig != nullptr)
+		{
+			// One comma separated line, in Engine.ini (the file the hub launcher writes; instances inherit it, and it can also
+			// be given as -ini:Engine:[/Script/UnrealTournament.UTGameState]:ShippedClientMapsList=...). The saved Game.ini
+			// is deleted by the engine at start, so it is not used. Game.ini is still read as a fallback for a packaged DefaultGame.ini.
+			FString List;
+			if (GConfig->GetString(TEXT("/Script/UnrealTournament.UTGameState"), TEXT("ShippedClientMapsList"), List, GEngineIni)
+				|| GConfig->GetString(TEXT("/Script/UnrealTournament.UTGameState"), TEXT("ShippedClientMapsList"), List, GGameIni))
+			{
+				List.ParseIntoArray(ShippedMaps, TEXT(","), true);
+				for (FString& M : ShippedMaps) { M.TrimStartAndEndInline(); }
+			}
+		}
+		UE_LOG(UT, Warning, TEXT("ShippedClientMaps: %d maps configured%s"), ShippedMaps.Num(), ShippedMaps.Num() == 0 ? TEXT(" (no filtering)") : TEXT(""));
+	}
+	if (ShippedMaps.Num() == 0)
+	{
+		return true;
+	}
+	const FString MapName = FPaths::GetBaseFilename(MapPackageName);
+	for (const FString& Shipped : ShippedMaps)
+	{
+		if (MapName.Equals(Shipped, ESearchCase::IgnoreCase))
+		{
+			return true;
+		}
+	}
+	// Not shipped: still fine if clients can download its pak from a redirect (community maps).
+	AUTBaseGameMode* BaseGM = (World != nullptr) ? World->GetAuthGameMode<AUTBaseGameMode>() : nullptr;
+	if (BaseGM != nullptr)
+	{
+		for (const FPackageRedirectReference& Redirect : BaseGM->RedirectReferences)
+		{
+			const FString RedirectName = FPaths::GetBaseFilename(Redirect.PackageName);
+			// The redirect names a pak: either the map itself or "<Map>-<Platform>NoEditor". Nothing looser:
+			// FR-Heist and FR-Heist+ (or CTF-EyeofRa and CTF-EyeofRa58) are different maps.
+			if (RedirectName.Equals(MapName, ESearchCase::IgnoreCase))
+			{
+				return true;
+			}
+			static const TCHAR* PlatformTags[] = { TEXT("LinuxNoEditor"), TEXT("MacNoEditor"), TEXT("WindowsNoEditor") };
+			for (const TCHAR* Tag : PlatformTags)
+			{
+				if (RedirectName.Equals(MapName + TEXT("-") + Tag, ESearchCase::IgnoreCase))
+				{
+					return true;
+				}
+			}
+		}
+	}
+	UE_LOG(UT, Log, TEXT("Map %s is not offered to clients: not in ShippedClientMaps and no download redirect"), *MapPackageName);
+	return false;
+}
+
 void AUTGameState::ScanForMaps(const TArray<FString>& AllowedMapPrefixes, TArray<FAssetData>& MapList)
 {
 	TArray<FAssetData> MapAssets;
@@ -1722,7 +1787,7 @@ void AUTGameState::ScanForMaps(const TArray<FString>& AllowedMapPrefixes, TArray
 				}
 			}
 
-			if (bMapIsAllowed)
+			if (bMapIsAllowed && IsMapOfferedToClients(GetWorld(), MapPackageName))
 			{
 				MapList.Add(Asset);
 			}

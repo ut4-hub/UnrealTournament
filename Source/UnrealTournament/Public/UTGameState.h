@@ -664,6 +664,15 @@ public:
 
 	virtual void ScanForMaps(const TArray<FString>& AllowedMapPrefixes, TArray<FAssetData>& MapList);
 
+	/**
+	 * Dedicated servers only: can every client load this map? True if the map is in the shipped client set
+	 * ([/Script/UnrealTournament.UTGameState] ShippedClientMapsList=a,b,c in Engine.ini, generated from the
+	 * client packages by ut4-install scripts/release59/shipped-maps.py) or the game mode has a download redirect
+	 * for its pak (RedirectReferences). With no list configured, or not on a dedicated server, every map counts.
+	 * Used to keep map votes and the hub map list free of maps the clients cannot load (PackageMissing).
+	 */
+	static bool IsMapOfferedToClients(UWorld* World, const FString& MapPackageName);
+
 	// Create a replicated map info from a map's asset registry data
 	virtual AUTReplicatedMapInfo* CreateMapInfo(const FAssetData& MapAsset);
 
