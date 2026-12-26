@@ -37,3 +37,17 @@ PASS / FAIL (counts from the voice windows table: packets sent by the talker in 
  F3  chat: B's dump shows the history line "hello-from-a" from A; nothing from non friends.
  F4  join a friend: C's dump (after t 265) and C's log show travel to D's address, C is in D's match (VoiceTestDump team and players) and the voice rule applies there too. If D's presence carried no address the dump says "join=''" and this is FAIL (gap, to fix in code).
 Not covered here (separate runs, ask first): stock client in the match; new client on an old server; real microphones; Windows and Mac.
+
+VARIANT: 3 CLIENTS (about 7 GB less; scripts scen/u-A.txt, u-B.txt, u-D.txt; A starts at 0, B at 15, D at 30; clients run 270 s)
+  run_clients.sh u1 <master> 270 -nullrhi vta:a:scen/u-A.txt vtb:b:scen/u-B.txt vtd:d:scen/u-D.txt
+  Same start conditions (V0 log line first). A and B are two players, D a spectator. B tries "ChangeTeam 0" at its t 80; whether
+  it ends up on A's team is read from the dumps (the server may refuse a move that unbalances the teams).
+  A has muted B in the hub (t 35).
+  Timeline (s after A starts): friends A-B at 20-35; A creates at 45, B joins 70, D joins as spectator 90; chat 90;
+  dumps 105-120; A talks 130-145; B talks 165-180; D leaves to the hub at 220 and rejoins the friend B's server through the
+  friend join address at 240; A talks again 225-240; final dumps 270-285.
+  Same team (dump says so): V1 positive (the other player is heard at 95 percent or better) and V3 (A muted B in the hub: A receives 0 from B
+    while D, a spectator, receives 0 too) are proven in one go; if B receives A's packets the positive half of V1 is proven too.
+  Different teams (the move was refused): only the dangerous half is proven (enemy receives 0 in both directions, spectator receives 0
+    and is heard by nobody); the positive half and the mute test stay open for the 4-client run.
+  Not proven by the variant in any case: spectator-to-spectator, a second map change for a muted pair, three players on a team.
