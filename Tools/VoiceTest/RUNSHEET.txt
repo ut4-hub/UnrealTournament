@@ -51,3 +51,7 @@ VARIANT: 3 CLIENTS (about 7 GB less; scripts scen/u-A.txt, u-B.txt, u-D.txt; A s
   Different teams (the move was refused): only the dangerous half is proven (enemy receives 0 in both directions, spectator receives 0
     and is heard by nobody); the positive half and the mute test stay open for the 4-client run.
   Not proven by the variant in any case: spectator-to-spectator, a second map change for a muted pair, three players on a team.
+
+ADD-ON (only after the coordinator's separate go): STOCK CLIENT against the server with the rule driver
+  One stock (unmodified) client joins the match server directly (OLD_CLIENT mode of the run script). Pass: it logs in, gets welcomed, stays connected
+  for the whole run (no disconnect line), moves around; the server log shows no marker sent to it and VoiceRelay "unannounced" counts its voice (if any) as refused. Fail: any disconnect or error.
