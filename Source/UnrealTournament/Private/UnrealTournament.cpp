@@ -17,7 +17,7 @@
 #include "MaterialDomain.h" // MD_Surface moved here in 5.x
 #include "Runtime/Launch/Resources/Version.h"
 
-#if PLATFORM_LINUX && !UE_SERVER && !WITH_EDITOR
+#if PLATFORM_LINUX && !UE_SERVER
 #include "RHI.h"
 #include "HAL/IConsoleManager.h"
 #endif
@@ -51,6 +51,41 @@ static uint32 UTGetNetworkVersion()
 }
 
 const FString ITEM_STAT_PREFIX = TEXT("ITEM_");
+
+#if PLATFORM_LINUX && !UE_SERVER
+/**
+ * Linux client and editor, Vulkan on an AMD GPU: turn occlusion queries off.
+ *
+ * RADV (seen with Mesa 26.1.5 on a Radeon 680M) never completed an occlusion query that the render thread waits on, which
+ * hung the client after a heavy map loaded. Without occlusion culling every mesh behind a wall is still drawn, which costs
+ * frame time (much higher on busy views), so only the GPUs of the affected driver pay it; Intel and NVIDIA keep culling.
+ * Set r.AllowOcclusionQueries on the command line or in ConsoleVariables.ini to override.
+ */
+static void UTApplyAMDVulkanOcclusionPolicy()
+{
+	if (IsRunningDedicatedServer() || RHIGetInterfaceType() != ERHIInterfaceType::Vulkan || GRHIVendorId != 0x1002)
+	{
+		return;
+	}
+
+	IConsoleVariable* OcclusionCVar = IConsoleManager::Get().FindConsoleVariable(TEXT("r.AllowOcclusionQueries"));
+	if (OcclusionCVar == nullptr)
+	{
+		return;
+	}
+
+	// anything above the project setting is an explicit choice of the player or of a test run
+	if ((OcclusionCVar->GetFlags() & ECVF_SetByMask) > ECVF_SetByProjectSetting)
+	{
+		UE_LOG(LogInit, Display, TEXT("AMD Vulkan GPU: r.AllowOcclusionQueries was set explicitly (%s), value %d kept"),
+			GetConsoleVariableSetByName(OcclusionCVar->GetFlags()), OcclusionCVar->GetInt());
+		return;
+	}
+
+	OcclusionCVar->Set(0, ECVF_SetByCode);
+	UE_LOG(LogInit, Display, TEXT("AMD Vulkan GPU on Linux: r.AllowOcclusionQueries set to 0 (RADV occlusion query hang)"));
+}
+#endif
 
 // init editor hooks
 #if WITH_EDITOR
@@ -86,6 +121,10 @@ void FUTModule::StartupModule()
 	FNetworkVersion::GetLocalNetworkVersionOverride.BindStatic(&UTGetNetworkVersion);
 
 	GConfig->LoadFile(FPaths::GeneratedConfigDir() + TEXT("Mod.ini"));
+
+#if PLATFORM_LINUX && !UE_SERVER
+	UTApplyAMDVulkanOcclusionPolicy();
+#endif
 }
 
 #else
@@ -139,38 +178,6 @@ static void UTApplyIntelVulkanPSOPrecachePolicy()
 
 	PrecacheCVar->Set(0, ECVF_SetByCode);
 	UE_LOG(LogInit, Display, TEXT("Intel integrated Vulkan GPU on Linux: r.PSOPrecaching set to 0 (avoids multi-GB Mesa ANV compiles of unused precached compute shaders); set r.PSOPrecaching explicitly to override"));
-}
-/**
- * Linux client, Vulkan on an AMD GPU: turn occlusion queries off.
- *
- * RADV (seen with Mesa 26.1.5 on a Radeon 680M) never completed an occlusion query that the render thread waits on, which
- * hung the client after a heavy map loaded. Without occlusion culling every mesh behind a wall is still drawn, which costs
- * frame time (much higher on busy views), so only the GPUs of the affected driver pay it; Intel and NVIDIA keep culling.
- * Set r.AllowOcclusionQueries on the command line or in ConsoleVariables.ini to override.
- */
-static void UTApplyAMDVulkanOcclusionPolicy()
-{
-	if (IsRunningDedicatedServer() || RHIGetInterfaceType() != ERHIInterfaceType::Vulkan || GRHIVendorId != 0x1002)
-	{
-		return;
-	}
-
-	IConsoleVariable* OcclusionCVar = IConsoleManager::Get().FindConsoleVariable(TEXT("r.AllowOcclusionQueries"));
-	if (OcclusionCVar == nullptr)
-	{
-		return;
-	}
-
-	// anything above the project setting is an explicit choice of the player or of a test run
-	if ((OcclusionCVar->GetFlags() & ECVF_SetByMask) > ECVF_SetByProjectSetting)
-	{
-		UE_LOG(LogInit, Display, TEXT("AMD Vulkan GPU: r.AllowOcclusionQueries was set explicitly (%s), value %d kept"),
-			GetConsoleVariableSetByName(OcclusionCVar->GetFlags()), OcclusionCVar->GetInt());
-		return;
-	}
-
-	OcclusionCVar->Set(0, ECVF_SetByCode);
-	UE_LOG(LogInit, Display, TEXT("AMD Vulkan GPU on Linux: r.AllowOcclusionQueries set to 0 (RADV occlusion query hang)"));
 }
 #endif
 
