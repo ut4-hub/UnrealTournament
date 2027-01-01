@@ -1784,6 +1784,23 @@ void AUTCharacter::StartRagdoll()
 		return;
 	}
 
+	// Anim events (montage delegates and notifies) can run inside the mesh's PostAnimEvaluation(). The RefreshBoneTransforms()
+	// calls below would re-enter it and hit its recursion check, so start the ragdoll on the next tick instead.
+	if (GetMesh()->IsPostEvaluatingAnimation())
+	{
+		TWeakObjectPtr<AUTCharacter> WeakThis(this);
+		GetWorldTimerManager().SetTimerForNextTick(FTimerDelegate::CreateLambda([WeakThis]()
+		{
+			AUTCharacter* This = WeakThis.Get();
+			// the character may have stopped feigning death in the meantime
+			if (This != nullptr && (This->IsDead() || This->bFeigningDeath))
+			{
+				This->StartRagdoll();
+			}
+		}));
+		return;
+	}
+
 	// force standing
 	UTCharacterMovement->UnCrouch(true);
 	if (RootComponent == GetMesh() && GetMesh()->IsSimulatingPhysics())
