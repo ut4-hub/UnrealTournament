@@ -84,6 +84,9 @@ class UUTRadialMenu_DropInventory;
 
 class UUTUMGHudWidget;
 class AUTGameVolume;
+class AUTPickup;
+class AUTGameObjective;
+class AUTRallyPoint;
 
 UCLASS(Config=Game)
 class UNREALTOURNAMENT_API AUTHUD : public AHUD
@@ -299,6 +302,9 @@ public:
 
 	UPROPERTY(BlueprintReadOnly, Category = "HUD")
 		uint32 bDrawMinimap : 1;
+
+	/** PORTFIX: minimap texture re-rendered once mid-match (first render can race navmesh load) */
+	uint32 bMinimapRerendered : 1;
 
 	/** Scale and clip minimap X direction by this factor. */
 	UPROPERTY(BlueprintReadOnly, Category = "HUD")
@@ -561,6 +567,21 @@ public:
 	// Cache of measured (pre-RenderScale) minimap label sizes, keyed by game volume. The measured size
 	// depends only on the static volume name and font, so it is computed once per volume.
 	TMap<TWeakObjectPtr<AUTGameVolume>, FVector2D> MinimapVolumeLabelSizeCache;
+
+	// --- Minimap actor cache ------------------------------------------------------------------------
+	// The interactive minimap used to run TActorIterator sweeps over the whole world every HUD frame.
+	// These actors are (nearly) static level actors, so cache the lists and refresh only when the
+	// streaming-level set changes or on a slow periodic timer. Weak pointers keep entries safe to skip
+	// once an actor is destroyed (e.g. energy pickups removed in Blitz).
+	TArray<TWeakObjectPtr<AUTPickup>> MinimapCachedPickups;
+	TArray<TWeakObjectPtr<AUTGameObjective>> MinimapCachedObjectives;
+	TArray<TWeakObjectPtr<AUTRallyPoint>> MinimapCachedRallyPoints;
+	TArray<TWeakObjectPtr<AUTGameVolume>> MinimapCachedGameVolumes;
+	int32 MinimapCacheNumLevels = -1;
+	float MinimapCacheLastRefreshTime = -1.0f;
+
+	/** (Re)builds the cached minimap actor lists if they are stale. Called from DrawMinimap(). */
+	virtual void UpdateMinimapActorCache();
 
 	// Creates a suffix string based on a value (st, nd, rd, th).
 	FText GetPlaceSuffix(int32 Value);

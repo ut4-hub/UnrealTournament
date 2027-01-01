@@ -2475,7 +2475,11 @@ bool AUTWeapon::StackPickup_Implementation(AUTInventory* ContainedInv)
 		{
 			return StackLockerPickup(ContainedInv);
 		}
-		Amount = Cast<AUTWeapon>(ContainedInv)->Ammo;
+		AUTWeapon* ContainedWeapon = Cast<AUTWeapon>(ContainedInv);
+		if (ContainedWeapon != nullptr)
+		{
+			Amount = ContainedWeapon->Ammo;
+		}
 	}
 	AddAmmo(Amount);
 	return true;
@@ -3527,6 +3531,23 @@ void AUTWeapon::RegisterAllComponents()
 	for (USceneComponent* Child : AllSceneComponents)
 	{
 		Child->bAutoRegister = bAttachingToOwner;
+
+		// UT: When a weapon is brought up mid-match its components (first-person mesh,
+		// muzzle-flash / overlay UParticleSystemComponents) are registered through this
+		// custom path, which bypasses the normal RegisterComponentWithWorld flow that
+		// requests a PSO precache. Without an explicit request the renderer trips
+		// ensure(!IsComponentPSOPrecachingEnabled() || bPSOPrecacheCalled) in
+		// PSOPrecache.cpp during CreateSceneProxy, crashing on map load (e.g. FR-Loh).
+		// PrecachePSOs() is a no-op when component PSO precaching is disabled, so this is
+		// safe to call unconditionally; it ensures bPSOPrecacheCalled is set before the
+		// scene proxy is created.
+		if (bAttachingToOwner)
+		{
+			if (UPrimitiveComponent* PrimChild = Cast<UPrimitiveComponent>(Child))
+			{
+				PrimChild->PrecachePSOs();
+			}
+		}
 	}
 
 	Super::RegisterAllComponents();

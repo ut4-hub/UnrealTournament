@@ -118,6 +118,11 @@ void UUTChestOpeningScreen::ShuffleSpinnerRewardArray()
 void UUTChestOpeningScreen::ProcessNewCurrentlySelectedReward(FChestResultEntryRow& CurrentlySelectedReward)
 {
 #if WITH_PROFILE
+	if (CurrentlySelectedReward.RewardItem == nullptr)
+	{
+		return;
+	}
+
 	if (CurrentlySelectedReward.Quantity > 1)
 	{
 		Text_RewardName->SetText(FText::Format(NSLOCTEXT("ChestOpeningScreen", "FinalCount", "{0} x {1}"), CurrentlySelectedReward.RewardItem->GetDisplayName(), FText::AsNumber(CurrentlySelectedReward.Quantity)));
@@ -205,31 +210,40 @@ void UUTChestOpeningScreen::FireSpinner(const UUtMcpCardPackItem* PackToOpen, co
 			const UUTRewardDisplayData& RewardData = UUTGameUIData::Get().GetRewardDisplayData();
 			RewardData.FindLootCrateRewardById(Reward, ItemDef);
 
-			ActualReward.RewardItem = ItemDef;
-			ActualReward.Quantity = Reward.Quantity;
-			ActualReward.TemplateId = Reward.ItemId;
-			ActualReward.RewardRarity = ItemDef->GetItemRarity();
-
-			TSoftObjectPtr<UObject> IconAsset = ItemDef->GetIconAsset();
-			UUTGlobals::Get().StreamableManager.RequestAsyncLoad(IconAsset.ToSoftObjectPath(),
-				[this, IconAsset]
-				{
-					this->LoadedImages.AddUnique(IconAsset.Get());
-				},
-				TEnumValue(EUTAsyncLoadingPriority::HighPriorityForGameFlow));
-
-			UUtMcpTokenDefinition* TokenItemDef = Cast<UUtMcpTokenDefinition>(ItemDef);
-			if (TokenItemDef && !TokenItemDef->LootCrateDisplayAsset.ToString().IsEmpty())
+			if (ItemDef != nullptr)
 			{
-				UUTGlobals::Get().StreamableManager.RequestAsyncLoad(TokenItemDef->LootCrateDisplayAsset.ToSoftObjectPath(),
-				[this, TokenItemDef]
-				{
-					this->LoadedImages.AddUnique(TokenItemDef->LootCrateDisplayAsset.Get());
-				},
-				TEnumValue(EUTAsyncLoadingPriority::HighPriorityForGameFlow));
-			}
+				ActualReward.RewardItem = ItemDef;
+				ActualReward.Quantity = Reward.Quantity;
+				ActualReward.TemplateId = Reward.ItemId;
+				ActualReward.RewardRarity = ItemDef->GetItemRarity();
 
-			SpinnerItemArray.Add(ActualReward);
+				TSoftObjectPtr<UObject> IconAsset = ItemDef->GetIconAsset();
+				UUTGlobals::Get().StreamableManager.RequestAsyncLoad(IconAsset.ToSoftObjectPath(),
+					[WeakThis = TWeakObjectPtr<UUTChestOpeningScreen>(this), IconAsset]
+					{
+						if (WeakThis.IsValid())
+						{
+							WeakThis->LoadedImages.AddUnique(IconAsset.Get());
+						}
+					},
+					TEnumValue(EUTAsyncLoadingPriority::HighPriorityForGameFlow));
+
+				UUtMcpTokenDefinition* TokenItemDef = Cast<UUtMcpTokenDefinition>(ItemDef);
+				if (TokenItemDef && !TokenItemDef->LootCrateDisplayAsset.ToString().IsEmpty())
+				{
+					UUTGlobals::Get().StreamableManager.RequestAsyncLoad(TokenItemDef->LootCrateDisplayAsset.ToSoftObjectPath(),
+					[WeakThis = TWeakObjectPtr<UUTChestOpeningScreen>(this), TokenItemDef]
+					{
+						if (WeakThis.IsValid() && TokenItemDef != nullptr)
+						{
+							WeakThis->LoadedImages.AddUnique(TokenItemDef->LootCrateDisplayAsset.Get());
+						}
+					},
+					TEnumValue(EUTAsyncLoadingPriority::HighPriorityForGameFlow));
+				}
+
+				SpinnerItemArray.Add(ActualReward);
+			}
 		}
 		else
 #endif
@@ -242,31 +256,40 @@ void UUTChestOpeningScreen::FireSpinner(const UUtMcpCardPackItem* PackToOpen, co
 			const UUTRewardDisplayData& RewardData = UUTGameUIData::Get().GetRewardDisplayData();
 			RewardData.FindLootCrateRewardById(Reward, ItemDef);
 
-			ActualReward.RewardItem = ItemDef;
-			ActualReward.Quantity = Reward.Quantity;
-			ActualReward.TemplateId = Reward.ItemId;
-			ActualReward.RewardRarity = ItemDef->GetItemRarity();
-
-			TSoftObjectPtr<UObject> IconAsset = ItemDef->GetIconAsset();
-			UUTGlobals::Get().StreamableManager.RequestAsyncLoad(IconAsset.ToSoftObjectPath(),
-				[this, IconAsset]
-				{
-					this->LoadedImages.AddUnique(IconAsset.Get());
-				},
-				TEnumValue(EUTAsyncLoadingPriority::HighPriorityForGameFlow));
-
-			UUtMcpTokenDefinition* TokenItemDef = Cast<UUtMcpTokenDefinition>(ItemDef);
-			if (TokenItemDef && !TokenItemDef->LootCrateDisplayAsset.ToString().IsEmpty())
+			if (ItemDef != nullptr)
 			{
-				UUTGlobals::Get().StreamableManager.RequestAsyncLoad(TokenItemDef->LootCrateDisplayAsset.ToSoftObjectPath(),
-				[this, TokenItemDef]
-				{
-					this->LoadedImages.AddUnique(TokenItemDef->LootCrateDisplayAsset.Get());
-				},
-				TEnumValue(EUTAsyncLoadingPriority::HighPriorityForGameFlow));
-			}
+				ActualReward.RewardItem = ItemDef;
+				ActualReward.Quantity = Reward.Quantity;
+				ActualReward.TemplateId = Reward.ItemId;
+				ActualReward.RewardRarity = ItemDef->GetItemRarity();
 
-			SpinnerItemArray.Add(ActualReward);
+				TSoftObjectPtr<UObject> IconAsset = ItemDef->GetIconAsset();
+				UUTGlobals::Get().StreamableManager.RequestAsyncLoad(IconAsset.ToSoftObjectPath(),
+					[WeakThis = TWeakObjectPtr<UUTChestOpeningScreen>(this), IconAsset]
+					{
+						if (WeakThis.IsValid())
+						{
+							WeakThis->LoadedImages.AddUnique(IconAsset.Get());
+						}
+					},
+					TEnumValue(EUTAsyncLoadingPriority::HighPriorityForGameFlow));
+
+				UUtMcpTokenDefinition* TokenItemDef = Cast<UUtMcpTokenDefinition>(ItemDef);
+				if (TokenItemDef && !TokenItemDef->LootCrateDisplayAsset.ToString().IsEmpty())
+				{
+					UUTGlobals::Get().StreamableManager.RequestAsyncLoad(TokenItemDef->LootCrateDisplayAsset.ToSoftObjectPath(),
+					[WeakThis = TWeakObjectPtr<UUTChestOpeningScreen>(this), TokenItemDef]
+					{
+						if (WeakThis.IsValid() && TokenItemDef != nullptr)
+						{
+							WeakThis->LoadedImages.AddUnique(TokenItemDef->LootCrateDisplayAsset.Get());
+						}
+					},
+					TEnumValue(EUTAsyncLoadingPriority::HighPriorityForGameFlow));
+				}
+
+				SpinnerItemArray.Add(ActualReward);
+			}
 		}
 
 		ShuffleSpinnerRewardArray();
@@ -293,6 +316,10 @@ void UUTChestOpeningScreen::ShowNextImage()
 {
 #if WITH_PROFILE
 	const int32 ImageCount = SpinnerItemArray.Num();
+	if (!SpinnerItemArray.IsValidIndex(SpinnerImageIdx))
+	{
+		return;
+	}
 	FChestResultEntryRow* CurrentlySelectedReward = &SpinnerItemArray[SpinnerImageIdx];
 
 	if (SpinnerState == EUTSpinState::Spinning)
@@ -333,26 +360,29 @@ void UUTChestOpeningScreen::ShowNextImage()
 
 			GlowingText_FinalReward->SetRarityBP(CurrentlySelectedReward->RewardRarity, CurrentlySelectedReward->RewardRarity == EUTItemRarity::Common);
 
-			if (ActualReward.Quantity > 1)
+			if (ActualReward.RewardItem != nullptr)
 			{
-				Text_FinalName->SetText(FText::Format(NSLOCTEXT("ChestOpeningScreen", "FinalCount", "{0} x {1}"), CurrentlySelectedReward->RewardItem->GetDisplayName(), FText::AsNumber(ActualReward.Quantity)));
-			}
-			else
-			{
-				Text_FinalName->SetText(ActualReward.RewardItem->GetDisplayName());
-			}
+				if (ActualReward.Quantity > 1)
+				{
+					Text_FinalName->SetText(FText::Format(NSLOCTEXT("ChestOpeningScreen", "FinalCount", "{0} x {1}"), ActualReward.RewardItem->GetDisplayName(), FText::AsNumber(ActualReward.Quantity)));
+				}
+				else
+				{
+					Text_FinalName->SetText(ActualReward.RewardItem->GetDisplayName());
+				}
 
-			Text_FinalType->SetText(Text_RewardType->GetText());
-			Reward_FinalSubImage->SetImageWithDefinition(*ActualReward.RewardItem);
+				Text_FinalType->SetText(Text_RewardType->GetText());
+				Reward_FinalSubImage->SetImageWithDefinition(*ActualReward.RewardItem);
 
-			UUtMcpTokenDefinition* TokenItemDefinition = Cast<UUtMcpTokenDefinition>(ActualReward.RewardItem);
-			if (TokenItemDefinition && TokenItemDefinition->LootCrateDisplayAsset.IsValid())
-			{
-				Image_FinalResult->SetBrushFromLazyTexture(TokenItemDefinition->LootCrateDisplayAsset);
-			}
-			else
-			{
-				Image_FinalResult->SetBrushFromItemDefinition(ActualReward.RewardItem);
+				UUtMcpTokenDefinition* TokenItemDefinition = Cast<UUtMcpTokenDefinition>(ActualReward.RewardItem);
+				if (TokenItemDefinition && TokenItemDefinition->LootCrateDisplayAsset.IsValid())
+				{
+					Image_FinalResult->SetBrushFromLazyTexture(TokenItemDefinition->LootCrateDisplayAsset);
+				}
+				else
+				{
+					Image_FinalResult->SetBrushFromItemDefinition(ActualReward.RewardItem);
+				}
 			}
 
 
@@ -404,11 +434,19 @@ void UUTChestOpeningScreen::LoadFluffRewardsInternal(TArray<FChestResultEntryRow
 		{
 			int32 RandomIdx = FMath::RandRange(0, ArraySize - 1);
 
+			if (RewardArray[RandomIdx].RewardItem == nullptr)
+			{
+				continue;
+			}
+
 			TSoftObjectPtr<UObject> IconAsset = RewardArray[RandomIdx].RewardItem->GetIconAsset();
 			UUTGlobals::Get().StreamableManager.RequestAsyncLoad(IconAsset.ToSoftObjectPath(),
-				[this, IconAsset]
+				[WeakThis = TWeakObjectPtr<UUTChestOpeningScreen>(this), IconAsset]
 				{
-					this->LoadedImages.AddUnique(IconAsset.Get());
+					if (WeakThis.IsValid())
+					{
+						WeakThis->LoadedImages.AddUnique(IconAsset.Get());
+					}
 				}, 
 				TEnumValue(EUTAsyncLoadingPriority::HighPriorityForGameFlow));
 
@@ -416,9 +454,12 @@ void UUTChestOpeningScreen::LoadFluffRewardsInternal(TArray<FChestResultEntryRow
 			if (TokenItemDef && !TokenItemDef->LootCrateDisplayAsset.ToString().IsEmpty())
 			{
 				UUTGlobals::Get().StreamableManager.RequestAsyncLoad(TokenItemDef->LootCrateDisplayAsset.ToSoftObjectPath(),
-				[this, TokenItemDef]
+				[WeakThis = TWeakObjectPtr<UUTChestOpeningScreen>(this), TokenItemDef]
 				{
-					this->LoadedImages.AddUnique(TokenItemDef->LootCrateDisplayAsset.Get());
+					if (WeakThis.IsValid() && TokenItemDef != nullptr)
+					{
+						WeakThis->LoadedImages.AddUnique(TokenItemDef->LootCrateDisplayAsset.Get());
+					}
 				},
 				TEnumValue(EUTAsyncLoadingPriority::HighPriorityForGameFlow));
 			}
@@ -502,6 +543,11 @@ void UUTChestOpeningScreen::LoadPotentialRewards()
 
 	for (FUTLootCrateRewardDisplay Reward : AllLootRewards)
 	{
+		if (Reward.ReplacementReward == nullptr)
+		{
+			continue;
+		}
+
 		FChestResultEntryRow EntryItem;
 
 		EntryItem.RewardItem = Reward.ReplacementReward;

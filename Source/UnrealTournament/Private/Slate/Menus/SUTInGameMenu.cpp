@@ -23,6 +23,7 @@
 #include "UTAnalytics.h"
 #include "Runtime/Analytics/Analytics/Public/Interfaces/IAnalyticsProvider.h"
 #include "../Dialogs/SUTQuickPickDialog.h"
+#include "../Dialogs/SUTReportLogDialog.h"
 #include "UTLobbyGameState.h"
 #include "BlueprintContextLibrary.h"
 #include "PartyContext.h"
@@ -90,8 +91,28 @@ void SUTInGameMenu::BuildLeftMenuBar()
 				]
 			]
 		];
+
+		LeftMenuBar->AddSlot()
+		.Padding(5.0f,0.0f,0.0f,0.0f)
+		.AutoWidth()
+		[
+			SNew(SUTButton)
+			.ButtonStyle(SUTStyle::Get(), "UT.Button.MenuBar")
+			.OnClicked(this, &SUTInGameMenu::OnReportBugClick)
+			.ContentPadding(FMargin(25.0,0.0,25.0,5.0))
+			[
+				SNew(SHorizontalBox)
+				+SHorizontalBox::Slot()
+				.VAlign(VAlign_Center)
+				[
+					SNew(STextBlock)
+					.Text(NSLOCTEXT("SUTMenuBase", "MenuBar_ReportBug", "REPORT A BUG"))
+					.TextStyle(SUTStyle::Get(), "UT.Font.MenuBarText")
+				]
+			]
+		];
 	}
-	
+
 	FSlateApplication::Get().PlaySound(SUTStyle::PauseSound,0);
 }
 
@@ -266,6 +287,15 @@ FReply SUTInGameMenu::OnMapVoteClick()
 	if ( GameState )
 	{
 		PlayerOwner->OpenMapVote(GameState);
+	}
+	return FReply::Handled();
+}
+
+FReply SUTInGameMenu::OnReportBugClick()
+{
+	if (PlayerOwner.IsValid())
+	{
+		PlayerOwner->OpenDialog(SNew(SUTReportLogDialog).PlayerOwner(PlayerOwner));
 	}
 	return FReply::Handled();
 }

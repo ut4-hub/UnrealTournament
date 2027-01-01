@@ -32,10 +32,11 @@ void AUTServerBeaconLobbyClient::OnConnected()
 	{
 		UE_LOG(UT,Verbose,TEXT("Becoming a dedicated instances"));
 		AUTGameState* GameState = GetWorld()->GetGameState<AUTGameState>();
-		int32 NumPlayers = UTGameMode != NULL ? UTGameMode->GameSession->MaxPlayers : 0;
+		int32 NumPlayers = (UTGameMode != NULL && UTGameMode->GameSession != NULL) ? UTGameMode->GameSession->MaxPlayers : 0;
 		bool bTeamGame = UTGameMode != NULL ? UTGameMode->bTeamGame : false;
-		FString Description = UTGameMode->GetGameRulesDescription();
-		Lobby_IsDedicatedInstance(GameInstanceGUID, HubKey, GameState ? GameState->ServerName : TEXT("My Instance"), UTGameMode->DisplayName.ToString(), Description, NumPlayers, bTeamGame );
+		FString Description = UTGameMode != NULL ? UTGameMode->GetGameRulesDescription() : TEXT("");
+		FString GameModeName = UTGameMode != NULL ? UTGameMode->DisplayName.ToString() : TEXT("");
+		Lobby_IsDedicatedInstance(GameInstanceGUID, HubKey, GameState ? GameState->ServerName : TEXT("My Instance"), GameModeName, Description, NumPlayers, bTeamGame );
 	}
 
 	if (UTGameMode)

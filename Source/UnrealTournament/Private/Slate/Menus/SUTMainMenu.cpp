@@ -13,6 +13,7 @@
 #include "../Dialogs/SUTInputBoxDialog.h"
 #include "../Dialogs/SUTMessageBoxDialog.h"
 #include "../Dialogs/SUTGameSetupDialog.h"
+#include "../Dialogs/SUTReportLogDialog.h"
 #include "../Widgets/SUTScaleBox.h"
 #include "../Dialogs/SUTDifficultyLevel.h"
 #include "UTGameEngine.h"
@@ -140,6 +141,39 @@ void SUTMainMenu::BuildLeftMenuBar()
 		.AutoWidth()
 		[
 			BuildWatchSubMenu()
+		];
+	}
+}
+
+void SUTMainMenu::BuildRightMenuBar()
+{
+	SUTMenuBase::BuildRightMenuBar();
+
+	// "Report a Bug" lives in the right-aligned utility bar: a 4th left-bar item overflows
+	// off-screen in windowed mode, while the right bar only holds a handful of icons.
+	// BuildDefaultRightMenuBar() calls this first, so the button lands left of them.
+	if (RightMenuBar.IsValid())
+	{
+		RightMenuBar->AddSlot()
+		.Padding(0.0f, 0.0f, 20.0f, 0.0f)
+		.AutoWidth()
+		.VAlign(VAlign_Center)
+		[
+			SNew(SUTButton)
+			.ButtonStyle(SUTStyle::Get(), "UT.Button.MenuBar")
+			.OnClicked(this, &SUTMainMenu::OnReportBugClick)
+			.ContentPadding(FMargin(10.0f, 0.0f, 10.0f, 0.0f))
+			.ToolTipText(NSLOCTEXT("SUTMenuBase", "MenuBar_ReportBug_Tooltip", "Report a problem and upload your game log to help track it down."))
+			[
+				SNew(SHorizontalBox)
+				+SHorizontalBox::Slot().AutoWidth()
+				.VAlign(VAlign_Center)
+				[
+					SNew(STextBlock)
+					.Text(NSLOCTEXT("SUTMenuBase", "MenuBar_ReportBugShort", "REPORT BUG"))
+					.TextStyle(SUTStyle::Get(), "UT.Font.MenuBarText")
+				]
+			]
 		];
 	}
 }
@@ -470,7 +504,8 @@ FReply SUTMainMenu::OnYourReplaysClick()
 
 		if (ReplayBrowser == ActivePanel)
 		{
-			ReplayBrowser->BuildReplayList(PlayerOwner->GetPreferredUniqueNetId().GetUniqueNetId()->ToString());
+			FUniqueNetIdRepl PreferredId = PlayerOwner->GetPreferredUniqueNetId();
+			ReplayBrowser->BuildReplayList(PreferredId.IsValid() ? PreferredId->ToString() : FString());
 		}
 		else
 		{
@@ -552,6 +587,15 @@ FReply SUTMainMenu::OnCommunityClick()
 	return FReply::Handled();
 }
 
+FReply SUTMainMenu::OnReportBugClick()
+{
+	if (PlayerOwner.IsValid())
+	{
+		PlayerOwner->OpenDialog(SNew(SUTReportLogDialog).PlayerOwner(PlayerOwner));
+	}
+	return FReply::Handled();
+}
+
 void SUTMainMenu::ShowCommunity()
 {
 	if ( !WebPanel.IsValid() )
@@ -595,6 +639,44 @@ void SUTMainMenu::OnMenuOpened(const FString& Parameters)
 		OnShowServerBrowser();
 	}
 
+	MaybeAskCrashReportConsent();
+}
+
+void SUTMainMenu::MaybeAskCrashReportConsent()
+{
+	if (!PlayerOwner.IsValid() || GEngine == nullptr)
+	{
+		return;
+	}
+
+	// Only ever ask once; the choice remains changeable in System Settings afterwards.
+	UUTGameUserSettings* Settings = Cast<UUTGameUserSettings>(GEngine->GetGameUserSettings());
+	if (Settings == nullptr || Settings->GetCrashReportConsentAsked())
+	{
+		return;
+	}
+
+	PlayerOwner->ShowMessage(
+		NSLOCTEXT("SUTMainMenu", "CrashReportConsentTitle", "Help Improve Unreal Tournament"),
+		NSLOCTEXT("SUTMainMenu", "CrashReportConsentMsg", "UT can automatically send crash logs anonymously to help fix bugs.  Only the game log and basic system info are sent.\n\nEnable automatic crash reporting?  (You can change this later under System Settings.)"),
+		UTDIALOG_BUTTON_YES + UTDIALOG_BUTTON_NO,
+		FDialogResultDelegate::CreateSP(this, &SUTMainMenu::CrashReportConsentResult));
+}
+
+void SUTMainMenu::CrashReportConsentResult(TSharedPtr<SCompoundWidget> Widget, uint16 ButtonID)
+{
+	if (GEngine == nullptr)
+	{
+		return;
+	}
+
+	UUTGameUserSettings* Settings = Cast<UUTGameUserSettings>(GEngine->GetGameUserSettings());
+	if (Settings != nullptr)
+	{
+		Settings->SetAutoReportCrashes(ButtonID == UTDIALOG_BUTTON_YES);
+		Settings->SetCrashReportConsentAsked(true);
+		Settings->SaveConfig();
+	}
 }
 
 void SUTMainMenu::BuildQuickPlaySubMenu(TSharedPtr<SUTComboButton> Button)

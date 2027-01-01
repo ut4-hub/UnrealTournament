@@ -19,6 +19,7 @@
 #include "UTBotCharacter.h"
 #include "UTEpicDefaultRulesets.h"
 #include "UserActivityTracking.h"
+#include "UTLogUploader.h"
 
 #include "Online/UTPlaylistManager.h"
 #if !UE_SERVER
@@ -42,7 +43,7 @@ static void MipBiasClamp()
 	if (MipBiasVar != NULL)
 	{
 		TConsoleVariableData<float>* FloatVar = MipBiasVar->AsVariableFloat();
-		if (FloatVar->GetValueOnGameThread() > 1.0f)
+		if (FloatVar != NULL && FloatVar->GetValueOnGameThread() > 1.0f)
 		{
 			MipBiasVar->ClearFlags(ECVF_SetByConsole);
 			MipBiasVar->Set(1.0f);
@@ -106,6 +107,7 @@ UUTGameEngine::UUTGameEngine(const FObjectInitializer& ObjectInitializer)
 	DefaultLevelScreenshot = DefaultLevelScreenshotObj.Object;
 
 	bFirstRun = true;
+	bPreviousSessionCrashed = false;
 	bAllowClientNetProfile = false;
 	ReadEULACaption = NSLOCTEXT("UTGameEngine", "ReadEULACaption", "READ ME FIRST");
 	ReadEULAText = NSLOCTEXT("UTGameEngine", "ReadEULAText", "EULA TEXT");
@@ -183,12 +185,22 @@ void UUTGameEngine::Init(IEngineLoop* InEngineLoop)
 	// HACK: UGameUserSettings::ApplyNonResolutionSettings() isn't virtual so we need to force our settings to be applied...
 	GetGameUserSettings()->ApplySettings(true);
 
+	// Crash detection via a running.lock sentinel: created here, removed again in PreExit()
+	// on a clean shutdown.  Must run after settings are loaded (auto-report is opt-in).
+	if (!IsRunningDedicatedServer())
+	{
+		InitCrashReporting();
+	}
+
 	UE_LOG(UT, Log, TEXT("Running %d processors (%d logical cores)"), FPlatformMisc::NumberOfCores(), FPlatformMisc::NumberOfCoresIncludingHyperthreads());
 	if (FPlatformMisc::NumberOfCoresIncludingHyperthreads() < ParallelRendererProcessorRequirement)
 	{
 		UE_LOG(UT, Log, TEXT("Enabling r.RHICmdBypass due to not having %d logical cores"), ParallelRendererProcessorRequirement);
 		IConsoleVariable* BypassVar = IConsoleManager::Get().FindConsoleVariable(TEXT("r.RHICmdBypass"));
-		BypassVar->Set(1);
+		if (BypassVar)
+		{
+			BypassVar->Set(1);
+		}
 	}
 
 	FParse::Value(FCommandLine::Get(), TEXT("ClientProcID="), OwningProcessID);
@@ -217,14 +229,114 @@ void UUTGameEngine::Init(IEngineLoop* InEngineLoop)
 
 void UUTGameEngine::PreExit()
 {
+	// Clean shutdown: remove the crash-detection sentinel so the next launch doesn't
+	// treat this session as crashed.
+	if (!IsRunningDedicatedServer())
+	{
+		IFileManager::Get().Delete(*GetRunningLockFilePath(), false, false, true);
+	}
 
 	if (FUTAnalytics::IsAvailable())
-	{	
+	{
 		FUTAnalytics::FireEvent_ApplicationStop();
 	}
 
 	Super::PreExit();
 	FUTAnalytics::Shutdown();
+}
+
+FString UUTGameEngine::GetRunningLockFilePath()
+{
+	return FPaths::ProjectSavedDir() / TEXT("running.lock");
+}
+
+void UUTGameEngine::InitCrashReporting()
+{
+	const FString LockFilePath = GetRunningLockFilePath();
+
+	// If the lock file survived from a previous run, that session never reached its
+	// clean-shutdown path in PreExit() -- treat it as a crash.
+	bPreviousSessionCrashed = IFileManager::Get().FileExists(*LockFilePath);
+
+	// (Re)create the sentinel for this session.
+	FArchive* LockWriter = IFileManager::Get().CreateFileWriter(*LockFilePath);
+	if (LockWriter != nullptr)
+	{
+		const FString Contents = FString::Printf(TEXT("%s pid=%u\n"), *FDateTime::UtcNow().ToString(), FPlatformProcess::GetCurrentProcessId());
+		FTCHARToUTF8 Utf8(*Contents);
+		LockWriter->Serialize((void*)Utf8.Get(), Utf8.Length());
+		LockWriter->Close();
+		delete LockWriter;
+	}
+	else
+	{
+		// Not fatal -- we just can't detect a crash of this session.
+		UE_LOG(UT, Warning, TEXT("CrashReport: could not create %s; crash detection disabled for this session"), *LockFilePath);
+	}
+
+	// A clean quit removes the sentinel in PreExit(); but a graceful OS termination (e.g. Cmd-Q /
+	// SIGTERM on Mac -> GracefulTerminationHandler) can tear the process down before PreExit() runs,
+	// leaving a stale lock that the NEXT launch mis-reports as a crash.  Clear the sentinel from the
+	// will-terminate delegate too, which fires inside that handler before the process is killed.
+	FCoreDelegates::GetApplicationWillTerminateDelegate().AddLambda([LockFilePath]()
+	{
+		IFileManager::Get().Delete(*LockFilePath, false, false, true);
+	});
+
+	if (bPreviousSessionCrashed)
+	{
+		UE_LOG(UT, Log, TEXT("CrashReport: previous session did not shut down cleanly"));
+		AutoReportPreviousSessionCrash();
+	}
+}
+
+void UUTGameEngine::AutoReportPreviousSessionCrash()
+{
+	// Strictly opt-in (asked once on the main menu, changeable in System Settings).
+	UUTGameUserSettings* Settings = Cast<UUTGameUserSettings>(GetGameUserSettings());
+	if (Settings == nullptr || !Settings->GetAutoReportCrashes())
+	{
+		return;
+	}
+
+	// The engine rotated the crashed session's log to <ProjectName>-backup-<timestamp>.log
+	// before we got here; that backup -- NOT the fresh live log -- is what we want.
+	FString PreviousLogPath;
+	if (!FUTLogUploader::FindPreviousSessionLogFile(PreviousLogPath))
+	{
+		UE_LOG(UT, Warning, TEXT("CrashReport: no previous-session log backup found to upload"));
+		return;
+	}
+
+	// The crash callstack lives in a SEPARATE file (Saved/Crashes/.../CrashContext.runtime-xml), not
+	// in the rotated log -- pull it in so the report actually carries the fault, not just the log tail.
+	FString CrashContextText;
+	if (FUTLogUploader::FindPreviousSessionCrashContext(CrashContextText))
+	{
+		UE_LOG(UT, Log, TEXT("CrashReport: attaching crash callstack from previous session's crash context"));
+	}
+
+	// Fire-and-forget: the upload is async (never blocks startup), the HTTP manager keeps the
+	// request alive, and failures are only logged.  Anonymous: no player field.
+	UE_LOG(UT, Log, TEXT("CrashReport: auto-uploading previous session log %s"), *PreviousLogPath);
+	FHttpRequestPtr Request = FUTLogUploader::StartUpload(PreviousLogPath, FString(), TEXT("auto: crash"),
+		FUTLogUploadCompleteDelegate::CreateLambda([](bool bSucceeded, const FString& ReportId, int32 ResponseCode)
+		{
+			if (bSucceeded)
+			{
+				UE_LOG(UT, Log, TEXT("CrashReport: crash log uploaded, report id %s"), *ReportId);
+			}
+			else
+			{
+				UE_LOG(UT, Warning, TEXT("CrashReport: crash log upload failed (response code %d)"), ResponseCode);
+			}
+		}),
+		CrashContextText);
+
+	if (!Request.IsValid())
+	{
+		UE_LOG(UT, Warning, TEXT("CrashReport: failed to start crash log upload"));
+	}
 }
 
 // @TODO FIXMESTEVE - we want open to be relative like it used to be

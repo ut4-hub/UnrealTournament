@@ -560,6 +560,36 @@ bool UUTProfileSettings::VersionFixup()
 	if (!FMath::IsFinite(MouseAcceleration) || MouseAcceleration < 0.0f) { MouseAcceleration = 0.000005f; }
 	if (!FMath::IsFinite(MouseAccelerationPower) || MouseAccelerationPower < 0.0f) { MouseAccelerationPower = 0.0f; }
 	if (!FMath::IsFinite(MouseAccelerationMax) || MouseAccelerationMax <= 0.0f) { MouseAccelerationMax = 1.0f; }
+	// UE5 PORT FIX (in-match health/armor missing): the same zeroed stub-profile blob also zeroes the
+	// QuickStats alphas and the bQuickStatsHidden/bQuickInfoHidden bits. With bQuickStatsHidden==false
+	// the QuickStats widget becomes the active health/armor display (UTHUDWidget_Paperdoll hides itself
+	// whenever QuickStats is shown), but QuickStatsForegroundAlpha==0 makes every QuickStats icon and
+	// number render fully transparent (ForegroundOpacity multiplies each RenderOpacity) -- so the player
+	// has NO visible health or armor on any map. Sanitize the alphas on load, exactly like PlayerFOV and
+	// MouseSensitivity above. (ResetProfile()'s HUD block sets these too, but that only runs on an
+	// explicit reset, never on load.)
+	if (!FMath::IsFinite(QuickStatsForegroundAlpha) || QuickStatsForegroundAlpha <= 0.0f || QuickStatsForegroundAlpha > 1.0f)
+	{
+		UE_LOG(UT, Warning, TEXT("PORTFIX: profile QuickStatsForegroundAlpha %f invalid on load, resetting to 1.0"), QuickStatsForegroundAlpha);
+		QuickStatsForegroundAlpha = 1.0f;
+	}
+	if (!FMath::IsFinite(QuickStatsBackgroundAlpha) || QuickStatsBackgroundAlpha < 0.0f || QuickStatsBackgroundAlpha > 1.0f)
+	{
+		QuickStatsBackgroundAlpha = 0.15f;
+	}
+	// UE5 PORT FIX (double-tap dodge): the same zeroed stub-profile blob zeroes the dodge timings, and
+	// MaxDodgeClickTime == 0 disables double-tap dodging while the dodge key keeps working. Reset the
+	// dodge settings to their defaults only when the stored window is unusable.
+	if (!FMath::IsFinite(MaxDodgeClickTimeValue) || MaxDodgeClickTimeValue <= 0.0f)
+	{
+		UE_LOG(UT, Warning, TEXT("PORTFIX: profile MaxDodgeClickTimeValue %f invalid on load, resetting dodge settings"), MaxDodgeClickTimeValue);
+		MaxDodgeClickTimeValue = 0.25f;
+		MaxDodgeTapTimeValue = 0.3f;
+		bEnableDoubleTapDodge = true;
+		bSingleTapWallDodge = true;
+		bSingleTapAfterJump = true;
+	}
+
 	// HACK - We aren't supporting weapon skins right now since they are disabled in netplay in editor builds.  So force clear them here just in
 	// case there was stale data.
 	WeaponSkins.Empty();

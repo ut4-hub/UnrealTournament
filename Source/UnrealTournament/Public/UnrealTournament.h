@@ -23,6 +23,22 @@ UNREALTOURNAMENT_API DECLARE_LOG_CATEGORY_EXTERN(UTConnection, Log, All);
 #define COLLISION_TRANSDISK ECC_GameTraceChannel7
 #define COLLISION_GAMEVOLUME ECC_GameTraceChannel8
 
+/** Robust console-variable lookup with per-call-site caching that never caches a miss.
+ * A plain `static auto CVar = IConsoleManager::Get().FindConsoleVariable(...)` caches null forever
+ * if the CVar is registered after the first call (plugin/module load order); this helper re-looks
+ * the variable up until it is found. Pass a function-local static as CachedCVar:
+ *   static IConsoleVariable* CVar = nullptr;
+ *   if (UTFindCVar(CVar, TEXT("foliage.DitheredLOD"))) { CVar->Set(...); }
+ */
+FORCEINLINE IConsoleVariable* UTFindCVar(IConsoleVariable*& CachedCVar, const TCHAR* CVarName)
+{
+	if (CachedCVar == nullptr)
+	{
+		CachedCVar = IConsoleManager::Get().FindConsoleVariable(CVarName);
+	}
+	return CachedCVar;
+}
+
 #include "UTATypes.h"
 #include "UTTeamInterface.h"
 #include "UTResetInterface.h"

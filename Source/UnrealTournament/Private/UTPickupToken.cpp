@@ -14,6 +14,21 @@ AUTPickupToken::AUTPickupToken(const FObjectInitializer& ObjectInitializer) : Su
 	bIsPickedUp = false;
 }
 
+void AUTPickupToken::BeginPlay()
+{
+	Super::BeginPlay();
+
+	// Skill/achievement tokens are tutorial-only actors, but community maps (e.g. FR-Fort5) have them
+	// placed in normal gameplay maps where they show up as stray "energy pack" style pickups.
+	// Outside basic-training games, remove them. Tutorials only run standalone, so a null AuthGameMode
+	// (network client) always means "not a tutorial".
+	AUTGameMode* GM = GetWorld()->GetAuthGameMode<AUTGameMode>();
+	if (GM == nullptr || !GM->bBasicTrainingGame)
+	{
+		Destroy();
+	}
+}
+
 #if WITH_EDITOR
 
 void AUTPickupToken::CheckForErrors()
